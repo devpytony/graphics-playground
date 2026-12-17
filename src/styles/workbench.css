@@ -25,5 +25,21 @@
   background: var(--surface);
   color: var(--text);
 }
-.field-error { color: var(--danger); font-size: .82rem; }
+.workbench .field-error { color: var(--danger); font-size: .82rem; }
 .workbench-controls > details > .button { margin-bottom: .75rem; }
+.tool-fields { display: grid; min-width: 0; gap: .55rem; padding: 0 0 .7rem; }
+.tool-fields .tool-fields { padding-bottom: 0; }
+.tool-fields a { justify-self: start; display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-size: .82rem; }
+.tool-field { display: grid; min-width: 0; gap: .3rem; font-size: .81rem; color: var(--muted); }
+.tool-field input, .tool-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .45rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--text);
+}
+.tool-message { font-size: .8rem; }
+.share-error { margin: .7rem .9rem 0; overflow-wrap: anywhere; }

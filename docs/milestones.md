@@ -25,3 +25,11 @@ The workbench opens the trajectory automatically. A reduced-motion preference di
 Geometry, sampling, and duration changes start a fresh run. Color, guides, zoom, speed, and responsive resizing preserve progress. Infinite playback retains a connected recent trail of up to 100 orbits within the 200,000-point budget. It drops old blocks periodically, with whole-orbit trims for multi-orbit windows and quarter-orbit trims when the budget fits only one orbit. The renderer regenerates the retained index range for repainting and keeps no point history. The workbench includes precise inputs, fit, fullscreen artwork, and KaTeX equations with current values and the closure period.
 
 Verified 57 unit tests, the production build, and Chromium workbench checks for reduced motion, pause/resume, seek/step, visibility, geometry reset, appearance changes, and resize.
+
+## G4 · Live home, gallery, and sharing
+
+The home showcase animates the first four curated presets and switches after a 1.65-second dwell. Both the artwork and the Open experiment action carry the currently shown configuration. A reduced-motion preference shows the completed preset and offers Play preview. The Gallery renders its 12 thumbnails from actual curve samples and lists presets saved on the current browser.
+
+Share links contain a canonical versioned configuration without a local preset name or playback state. The relative path and query are limited to 1,800 characters. The same validation handles malformed links, unsupported versions, wrong-curve links, and JSON files up to 16 KiB. Local storage has room for 40 presets, with clear feedback for blocked, corrupt, or full storage.
+
+Verified 76 unit tests and 22 Chromium checks against the built app. Also checked live preset rotation, matching artwork and button links, manual reduced-motion playback, real thumbnail pixels, and local removal across reloads.

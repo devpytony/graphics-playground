@@ -49,6 +49,7 @@ button, summary, select { cursor: pointer; }
 .brand-mark { display: inline-flex; gap: .16rem; font-weight: 700; }
 .brand-mark span:first-child { color: var(--brand-blue); }
 .brand-mark span:last-child { color: var(--brand-orange); }
+.site-title { display: block; }
 .site-title, .site-header h1 a {
   color: var(--text);
   text-decoration: none;
@@ -177,7 +178,7 @@ button, summary, select { cursor: pointer; }
   .site-shell { width: calc(100% - 1rem); margin: .5rem auto; }
   .site-header { gap: .65rem; }
   .site-nav { gap: .28rem; }
-  .site-nav a { padding-inline: .4rem; font-size: .74rem; }
+  .site-nav a { padding-inline: .3rem; font-size: .72rem; }
   .catalog-grid { grid-template-columns: minmax(0, 1fr); }
   .panel-heading { padding-inline: .65rem; }
   .live-panel > .artwork-stage { margin: .65rem; }

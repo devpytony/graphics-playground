@@ -44,7 +44,9 @@ test('retains progress on resize and appearance updates, and restarts on a geome
   await expect(timeline).toHaveValue(before)
 
   const radius = page.getByRole('spinbutton', { name: 'Fixed radius (R)', exact: true })
-  await radius.fill('8')
+  const rollingRadius = Number(await page.getByRole('spinbutton', { name: 'Rolling radius (r)', exact: true }).inputValue())
+  const fixedRadius = Number(await radius.inputValue())
+  await radius.fill(String(fixedRadius === rollingRadius ? rollingRadius * 2 : rollingRadius))
   await radius.press('Enter')
   await expect(phase).toHaveText('Generating')
   await expect.poll(async () => Number(await timeline.inputValue())).toBeLessThan(Number(before))

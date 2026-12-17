@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { AboutPage } from '../pages/AboutPage'
 import { CurvesPage } from '../pages/CurvesPage'
 import { GalleryPage } from '../pages/GalleryPage'
@@ -19,7 +19,8 @@ const titles: Record<string, string> = {
 export const repositoryUrl = 'https://github.com/devpytony/graphics-playground'
 
 export function App() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const navigation = useNavigationType()
 
   useEffect(() => {
     const page = titles[pathname] ?? 'Page not found'
@@ -27,6 +28,10 @@ export function App() {
       ? 'Graphics Playground · devnull.express'
       : `${page} · Graphics Playground · devnull.express`
   }, [pathname])
+
+  useEffect(() => {
+    if (navigation !== 'POP') window.scrollTo(0, 0)
+  }, [navigation, pathname, search])
 
   return (
     <div className="site-shell">
@@ -53,8 +58,8 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/curves" element={<CurvesPage />} />
-            <Route path="/curves/epicycloid" element={<CurvePage key="epicycloid" kind="epicycloid" />} />
-            <Route path="/curves/epitrochoid" element={<CurvePage key="epitrochoid" kind="epitrochoid" />} />
+            <Route path="/curves/epicycloid" element={<CurvePage key={`epicycloid${search}`} kind="epicycloid" />} />
+            <Route path="/curves/epitrochoid" element={<CurvePage key={`epitrochoid${search}`} kind="epitrochoid" />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<section className="panel page-panel">

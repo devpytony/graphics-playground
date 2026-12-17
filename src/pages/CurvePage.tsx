@@ -1,12 +1,16 @@
 import { useCallback, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useCurveAnimation } from '../components/useCurveAnimation'
 import { createSamplingPlan } from '../modules/curves/algorithms/sampling'
 import { ArtworkViewport } from '../modules/curves/components/ArtworkViewport'
 import { CurveControls } from '../modules/curves/components/CurveControls'
 import { CurveTransport } from '../modules/curves/components/CurveTransport'
 import { MathFormula, MathInsight } from '../modules/curves/components/MathInsight'
+import { PresetTools } from '../modules/curves/components/PresetTools'
+import { ShareTools } from '../modules/curves/components/ShareTools'
 import { defaultConfig, validateConfig, type CurveConfig, type CurveKind } from '../modules/curves/config'
+import { curatedPresets } from '../modules/curves/presets'
+import { decodeSharedConfig } from '../modules/curves/sharing'
 import '../styles/workbench.css'
 
 function sameTrajectory(current: CurveConfig, next: CurveConfig) {
@@ -19,11 +23,22 @@ function sameTrajectory(current: CurveConfig, next: CurveConfig) {
     current.sampling.samplesPerRevolution === next.sampling.samplesPerRevolution
 }
 
+function initialExperiment(kind: CurveKind, search: string) {
+  const shared = decodeSharedConfig(search)
+  const fallback = curatedPresets.find(preset => preset.config.kind === kind)?.config ?? defaultConfig(kind)
+  if (!shared) return { config: fallback, error: '' }
+  if (!shared.ok) return { config: fallback, error: shared.error }
+  if (shared.value.kind !== kind) return { config: fallback, error: 'This link is for a different curve.' }
+  return { config: shared.value, error: '' }
+}
+
 export function CurvePage({ kind }: { kind: CurveKind }) {
-  const [{ config, plan }, setExperiment] = useState(() => {
-    const configuration = defaultConfig(kind)
-    return { config: configuration, plan: createSamplingPlan(configuration) }
-  })
+  const { search } = useLocation()
+  const [initial] = useState(() => initialExperiment(kind, search))
+  const [{ config, plan }, setExperiment] = useState(() => ({
+    config: initial.config,
+    plan: createSamplingPlan(initial.config),
+  }))
   const [error, setError] = useState('')
   const { controller, state, changeSpeed } = useCurveAnimation(plan)
   const name = kind === 'epicycloid' ? 'Epicycloid' : 'Epitrochoid'
@@ -45,6 +60,11 @@ export function CurvePage({ kind }: { kind: CurveKind }) {
     return true
   }, [])
 
+  const loadPreset = useCallback((next: CurveConfig) => {
+    setError('')
+    setExperiment({ config: next, plan: createSamplingPlan(next) })
+  }, [])
+
   return (
     <section className="panel workbench" aria-labelledby="workbench-title">
       <div className="panel-heading">
@@ -60,6 +80,7 @@ export function CurvePage({ kind }: { kind: CurveKind }) {
           ? 'A point on the edge of a rolling circle traces this curve as the circle rolls around a fixed circle.'
           : 'A point attached to a rolling circle traces this curve. Moving that point changes the shape of its loops and petals.'}</p>
       </details>
+      {initial.error && <p className="share-error field-error" role="alert">{initial.error} Showing the default preset.</p>}
       <div className="workbench-grid">
         <div className="workbench-main">
           <ArtworkViewport config={config} plan={plan} range={state.range} label={`${name} artwork`} showPoint={state.phase !== 'idle'} />
@@ -69,10 +90,8 @@ export function CurvePage({ kind }: { kind: CurveKind }) {
         <aside className="workbench-controls" aria-label="Experiment controls">
           <CurveControls config={config} plan={plan} onChange={updateConfig} />
           {error && <p className="field-error" role="alert">{error}</p>}
-          <details className="disclosure">
-            <summary>Presets</summary>
-            <button type="button" className="button" onClick={() => updateConfig(defaultConfig(kind))}>Restore default preset</button>
-          </details>
+          <PresetTools config={config} onSelect={loadPreset} />
+          <ShareTools config={config} />
         </aside>
       </div>
       <MathInsight config={config} plan={plan} />
