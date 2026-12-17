@@ -33,3 +33,13 @@ The home showcase animates the first four curated presets and switches after a 1
 Share links contain a canonical versioned configuration without a local preset name or playback state. The relative path and query are limited to 1,800 characters. The same validation handles malformed links, unsupported versions, wrong-curve links, and JSON files up to 16 KiB. Local storage has room for 40 presets, with clear feedback for blocked, corrupt, or full storage.
 
 Verified 76 unit tests and 22 Chromium checks against the built app. Also checked live preset rotation, matching artwork and button links, manual reduced-motion playback, real thumbnail pixels, and local removal across reloads.
+
+## G5 · Wallpaper Studio and export
+
+Opening Wallpaper Studio pauses playback and captures the current retained curve range. The same framing controls drive the preview and output. Phone (1290 × 2796), Tablet (2360 × 1640), Desktop (3840 × 2160), Square (2160 × 2160), and Custom sizes support independent background, scale, and position. Custom artwork is limited to 4,096 pixels per side and 16 million pixels total.
+
+PNG and SVG are generated from the curve samples at the selected dimensions. Current artwork uses the captured range. Completed trajectory is available for finite runs, and Infinite mode exports the retained window. Artwork exports exclude the guides, grid, and tracing point. PNG includes glow when enabled, and SVG exports the underlying strokes and colors. JSON transfers the validated configuration for reopening in another browser.
+
+Verified a nonblank 3840 × 2160 PNG and a parseable SVG. Chromium produced identical pixels in a 640 × 480 export from desktop DPR 1 and 320px touch DPR 3. Tests also checked preview placement, both size limits, invalid JSON, configuration restore, and Infinite source availability.
+
+The export controller releases the canvas buffer when encoding settles. A browser regression check held a PNG encoder open, canceled the export, and verified that retry became available only after the first operation finished.

@@ -9,10 +9,11 @@ export function paintTrail(
   plan: SamplingPlan,
   range: SampleRange,
   transform: CurveTransform,
+  minimumLineWidth = .35,
 ) {
   const appearance = config.appearance
   context.save()
-  context.lineWidth = Math.max(.35, appearance.lineWidth * transform.unit)
+  context.lineWidth = Math.max(minimumLineWidth, appearance.lineWidth * transform.unit)
   context.globalAlpha = appearance.opacity
   context.lineCap = 'round'
   context.lineJoin = 'round'

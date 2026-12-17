@@ -1,16 +1,17 @@
 import { useCallback, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useCurveAnimation } from '../components/useCurveAnimation'
 import { createSamplingPlan } from '../modules/curves/algorithms/sampling'
 import { ArtworkViewport } from '../modules/curves/components/ArtworkViewport'
 import { CurveControls } from '../modules/curves/components/CurveControls'
 import { CurveTransport } from '../modules/curves/components/CurveTransport'
+import { ExportTools } from '../modules/curves/components/ExportTools'
 import { MathFormula, MathInsight } from '../modules/curves/components/MathInsight'
 import { PresetTools } from '../modules/curves/components/PresetTools'
 import { ShareTools } from '../modules/curves/components/ShareTools'
 import { defaultConfig, validateConfig, type CurveConfig, type CurveKind } from '../modules/curves/config'
 import { curatedPresets } from '../modules/curves/presets'
-import { decodeSharedConfig } from '../modules/curves/sharing'
+import { curveUrl, decodeSharedConfig } from '../modules/curves/sharing'
 import '../styles/workbench.css'
 
 function sameTrajectory(current: CurveConfig, next: CurveConfig) {
@@ -33,8 +34,10 @@ function initialExperiment(kind: CurveKind, search: string) {
 }
 
 export function CurvePage({ kind }: { kind: CurveKind }) {
-  const { search } = useLocation()
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
   const [initial] = useState(() => initialExperiment(kind, search))
+  const [shareError, setShareError] = useState(initial.error)
   const [{ config, plan }, setExperiment] = useState(() => ({
     config: initial.config,
     plan: createSamplingPlan(initial.config),
@@ -62,8 +65,18 @@ export function CurvePage({ kind }: { kind: CurveKind }) {
 
   const loadPreset = useCallback((next: CurveConfig) => {
     setError('')
+    setShareError('')
     setExperiment({ config: next, plan: createSamplingPlan(next) })
   }, [])
+
+  const openExport = useCallback(() => controller.pause(), [controller])
+  const exportRange = useCallback(() => controller.getSnapshot().range, [controller])
+
+  const importConfig = useCallback((next: CurveConfig) => {
+    const target = curveUrl(next)
+    if (target === pathname + search) loadPreset(next)
+    else void navigate(target)
+  }, [loadPreset, navigate, pathname, search])
 
   return (
     <section className="panel workbench" aria-labelledby="workbench-title">
@@ -80,7 +93,7 @@ export function CurvePage({ kind }: { kind: CurveKind }) {
           ? 'A point on the edge of a rolling circle traces this curve as the circle rolls around a fixed circle.'
           : 'A point attached to a rolling circle traces this curve. Moving that point changes the shape of its loops and petals.'}</p>
       </details>
-      {initial.error && <p className="share-error field-error" role="alert">{initial.error} Showing the default preset.</p>}
+      {shareError && <p className="share-error field-error" role="alert">{shareError} Showing the default preset.</p>}
       <div className="workbench-grid">
         <div className="workbench-main">
           <ArtworkViewport config={config} plan={plan} range={state.range} label={`${name} artwork`} showPoint={state.phase !== 'idle'} />
@@ -91,6 +104,7 @@ export function CurvePage({ kind }: { kind: CurveKind }) {
           <CurveControls config={config} plan={plan} onChange={updateConfig} />
           {error && <p className="field-error" role="alert">{error}</p>}
           <PresetTools config={config} onSelect={loadPreset} />
+          <ExportTools config={config} plan={plan} getRange={exportRange} onOpen={openExport} onImport={importConfig} />
           <ShareTools config={config} />
         </aside>
       </div>
