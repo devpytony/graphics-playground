@@ -17,3 +17,11 @@ The configured density is 48–4,000 steps per orbital revolution. The sampler r
 Canvas 2D renders y-up mathematical coordinates onto a DPR-aware viewport. Artwork and guides use separate canvas layers. The renderer commits deterministic stroke chunks and draws the incomplete chunk on the overlay, so changes in frame cadence leave the finished stroke geometry and color boundaries consistent.
 
 Verified the parametric equations, decimal closure, finite bounds, validation, sampling, viewport orientation, and display of real Canvas pixels before and after resize.
+
+## G3 · Animation and workbench
+
+The workbench opens the trajectory automatically. A reduced-motion preference displays a completed finite path or the first revolution of Infinite mode, with playback available on request. Playback advances one orbit per second at 1×, with elapsed frame time capped at 100 ms and work capped at 4,096 steps per frame. An overloaded frame slows playback while keeping each sampled segment. Hiding the document pauses playback, and resuming establishes a fresh frame timestamp.
+
+Geometry, sampling, and duration changes start a fresh run. Color, guides, zoom, speed, and responsive resizing preserve progress. Infinite playback retains a connected recent trail of up to 100 orbits within the 200,000-point budget. It drops old blocks periodically, with whole-orbit trims for multi-orbit windows and quarter-orbit trims when the budget fits only one orbit. The renderer regenerates the retained index range for repainting and keeps no point history. The workbench includes precise inputs, fit, fullscreen artwork, and KaTeX equations with current values and the closure period.
+
+Verified 57 unit tests, the production build, and Chromium workbench checks for reduced motion, pause/resume, seek/step, visibility, geometry reset, appearance changes, and resize.

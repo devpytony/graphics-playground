@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { AboutPage } from '../pages/AboutPage'
-import { CurvePage } from '../pages/CurvePage'
 import { CurvesPage } from '../pages/CurvesPage'
 import { GalleryPage } from '../pages/GalleryPage'
 import { HomePage } from '../pages/HomePage'
+
+const CurvePage = lazy(() => import('../pages/CurvePage').then(module => ({ default: module.CurvePage })))
 
 const titles: Record<string, string> = {
   '/': 'Graphics Playground',
@@ -48,18 +49,20 @@ export function App() {
         </nav>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/curves" element={<CurvesPage />} />
-          <Route path="/curves/epicycloid" element={<CurvePage key="epicycloid" kind="epicycloid" />} />
-          <Route path="/curves/epitrochoid" element={<CurvePage key="epitrochoid" kind="epitrochoid" />} />
-          <Route path="/gallery" element={<GalleryPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="*" element={<section className="panel page-panel">
-            <h1>Page not found</h1>
-            <Link className="button" to="/">Go to Graphics Playground</Link>
-          </section>} />
-        </Routes>
+        <Suspense fallback={<p className="panel page-panel" role="status">Loading experiment…</p>}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/curves" element={<CurvesPage />} />
+            <Route path="/curves/epicycloid" element={<CurvePage key="epicycloid" kind="epicycloid" />} />
+            <Route path="/curves/epitrochoid" element={<CurvePage key="epitrochoid" kind="epitrochoid" />} />
+            <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="*" element={<section className="panel page-panel">
+              <h1>Page not found</h1>
+              <Link className="button" to="/">Go to Graphics Playground</Link>
+            </section>} />
+          </Routes>
+        </Suspense>
       </main>
       <footer className="site-footer">
         <span>Technology for life, not life for technology.</span>

@@ -1,13 +1,49 @@
-import { useMemo } from 'react'
+import { useCallback, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { CurveCanvas } from '../components/CurveCanvas'
+import { useCurveAnimation } from '../components/useCurveAnimation'
 import { createSamplingPlan } from '../modules/curves/algorithms/sampling'
-import { defaultConfig, type CurveKind } from '../modules/curves/config'
+import { ArtworkViewport } from '../modules/curves/components/ArtworkViewport'
+import { CurveControls } from '../modules/curves/components/CurveControls'
+import { CurveTransport } from '../modules/curves/components/CurveTransport'
+import { MathFormula, MathInsight } from '../modules/curves/components/MathInsight'
+import { defaultConfig, validateConfig, type CurveConfig, type CurveKind } from '../modules/curves/config'
+import '../styles/workbench.css'
+
+function sameTrajectory(current: CurveConfig, next: CurveConfig) {
+  return current.kind === next.kind &&
+    current.geometry.R === next.geometry.R &&
+    current.geometry.r === next.geometry.r &&
+    current.geometry.ratio === next.geometry.ratio &&
+    current.duration.mode === next.duration.mode &&
+    current.duration.revolutions === next.duration.revolutions &&
+    current.sampling.samplesPerRevolution === next.sampling.samplesPerRevolution
+}
 
 export function CurvePage({ kind }: { kind: CurveKind }) {
-  const config = useMemo(() => defaultConfig(kind), [kind])
-  const plan = useMemo(() => createSamplingPlan(config), [config])
+  const [{ config, plan }, setExperiment] = useState(() => {
+    const configuration = defaultConfig(kind)
+    return { config: configuration, plan: createSamplingPlan(configuration) }
+  })
+  const [error, setError] = useState('')
+  const { controller, state, changeSpeed } = useCurveAnimation(plan)
   const name = kind === 'epicycloid' ? 'Epicycloid' : 'Epitrochoid'
+
+  const updateConfig = useCallback((next: CurveConfig) => {
+    const validation = validateConfig(next)
+    if (!validation.ok) {
+      setError(validation.error)
+      return false
+    }
+
+    setError('')
+    setExperiment(current => ({
+      config: validation.value,
+      plan: sameTrajectory(current.config, validation.value)
+        ? current.plan
+        : createSamplingPlan(validation.value),
+    }))
+    return true
+  }, [])
 
   return (
     <section className="panel workbench" aria-labelledby="workbench-title">
@@ -18,20 +54,28 @@ export function CurvePage({ kind }: { kind: CurveKind }) {
           <NavLink to="/curves/epitrochoid">Epitrochoid</NavLink>
         </nav>
       </div>
+      <details className="disclosure workbench-description">
+        <summary>About the {name.toLowerCase()}</summary>
+        <p>{kind === 'epicycloid'
+          ? 'A point on the edge of a rolling circle traces this curve as the circle rolls around a fixed circle.'
+          : 'A point attached to a rolling circle traces this curve. Moving that point changes the shape of its loops and petals.'}</p>
+      </details>
       <div className="workbench-grid">
-        <div className="artwork-stage artwork-placeholder">
-          <CurveCanvas config={config} plan={plan} range={{ start: 0, end: plan.totalSteps ?? 0 }} label={`${name} artwork`} />
+        <div className="workbench-main">
+          <ArtworkViewport config={config} plan={plan} range={state.range} label={`${name} artwork`} showPoint={state.phase !== 'idle'} />
+          <CurveTransport controller={controller} state={state} plan={plan} onSpeedChange={changeSpeed} />
+          <MathFormula config={config} />
         </div>
         <aside className="workbench-controls" aria-label="Experiment controls">
-          <h2>Parameters</h2>
-          <h2>Appearance</h2>
-          <h2>Presets</h2>
+          <CurveControls config={config} plan={plan} onChange={updateConfig} />
+          {error && <p className="field-error" role="alert">{error}</p>}
+          <details className="disclosure">
+            <summary>Presets</summary>
+            <button type="button" className="button" onClick={() => updateConfig(defaultConfig(kind))}>Restore default preset</button>
+          </details>
         </aside>
       </div>
-      <details className="disclosure">
-        <summary>Mathematical Insight</summary>
-        <p>A point traces a curve as its circle rolls around a fixed circle.</p>
-      </details>
+      <MathInsight config={config} plan={plan} />
     </section>
   )
 }
