@@ -22,7 +22,7 @@ Verified the parametric equations, decimal closure, finite bounds, validation, s
 
 The workbench opens the trajectory automatically. A reduced-motion preference displays a completed finite path or the first revolution of Infinite mode, with playback available on request. Playback advances one orbit per second at 1×, with elapsed frame time capped at 100 ms and work capped at 4,096 steps per frame. An overloaded frame slows playback while keeping each sampled segment. Hiding the document pauses playback, and resuming establishes a fresh frame timestamp.
 
-Geometry, sampling, and duration changes start a fresh run. Color, guides, zoom, speed, and responsive resizing preserve progress. Infinite playback retains a connected recent trail of up to 100 orbits within the 200,000-point budget. It drops old blocks periodically, with whole-orbit trims for multi-orbit windows and quarter-orbit trims when the budget fits only one orbit. The renderer regenerates the retained index range for repainting and keeps no point history. The workbench includes precise inputs, fit, fullscreen artwork, and KaTeX equations with current values and the closure period.
+Geometry, sampling, and duration changes start a fresh run. Color, guides, zoom, speed, and responsive resizing preserve progress. Infinite playback retains a connected recent trail and drops its oldest blocks periodically. The renderer regenerates the retained index range for repainting and keeps no point history. The workbench includes precise inputs, fit, fullscreen artwork, and KaTeX equations with current values and the closure period. The G6 measurements document the final retention limit.
 
 Verified 57 unit tests, the production build, and Chromium workbench checks for reduced motion, pause/resume, seek/step, visibility, geometry reset, appearance changes, and resize.
 
@@ -43,3 +43,24 @@ PNG and SVG are generated from the curve samples at the selected dimensions. Cur
 Verified a nonblank 3840 × 2160 PNG and a parseable SVG. Chromium produced identical pixels in a 640 × 480 export from desktop DPR 1 and 320px touch DPR 3. Tests also checked preview placement, both size limits, invalid JSON, configuration restore, and Infinite source availability.
 
 The export controller releases the canvas buffer when encoding settles. A browser regression check held a PNG encoder open, canceled the export, and verified that retry became available only after the first operation finished.
+
+## G6 · Release candidate
+
+The production image pins the Node and Nginx bases by digest. Nginx runs as an unprivileged user with a read-only root and serves the static build, a local health endpoint, revalidated HTML, and immutable hashed assets. The app includes route titles, Open Graph metadata, and an original favicon and social card generated from curve samples. CI runs the lockfile install, type checks, unit tests, build, and Chromium workflows.
+
+The Chromium accessibility pass included keyboard fullscreen and modal focus return, reduced-motion playback, 320px touch and DPR 3 layouts, and 200% text sizing. The sampled UI text contrasts ranged from 6.97:1 to 14.45:1, with a 12.16:1 focus outline. Form borders now reach 3.34:1 or higher against their adjoining surfaces.
+
+Infinite mode keeps up to 100 revolutions or 32,768 steps, whichever fits first. At maximum sampling density the retained trail covers part of an orbit. Trimming removes the oldest quarter-window without skipping any connection between the retained samples. The screen, reduced-motion view, thumbnail, and artwork export use the same retention bound.
+
+Measured in headless Chromium 156 on Debian 13 with SwiftShader, a two-CPU allocation, and a 1280 × 900 viewport at DPR 1. Both scenes ran in Infinite mode at 4×.
+
+| Scene | Duration | Revolutions | Trims | p95 frame interval | Longest interval | Post-GC JS heap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Aurora, glow on, 960 steps per revolution | 120 s | 472.78 | 52 | 16.8 ms | 333.3 ms | 5.02 → 5.57 MiB |
+| Dense curve, glow off, 160,016 steps per revolution | 18 s | 27.29 | 529 | 16.8 ms | 66.6 ms | 5.12 → 5.60 MiB |
+
+Before tuning the retained window, the dense curve reached 13.77 revolutions in 18 seconds with a 116.8 ms p95 frame interval. Both tuned runs completed without page errors. The heap figures measure JavaScript allocations. Physical device testing still needs to cover browser and graphics memory behavior.
+
+The final revision passed 95 Vitest cases and 29 Chromium checks against the read-only Nginx container. The container passed health, direct navigation, cache revalidation, missing asset, and social image checks.
+
+Article media was captured from the running application, including desktop and 320px views and a 6.3-second Aurora drawing. See the [deployment runbook](deployment.md) for the owner’s physical MacBook and iPhone checks and the approved public rollout. This environment could not download WebKit or request the public hub and Wikipedia links. Those cross-browser and public-link checks remain open.

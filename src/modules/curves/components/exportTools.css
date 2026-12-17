@@ -113,7 +113,7 @@
   width: 100%;
   min-height: 44px;
   padding: .35rem .45rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-button);
   background: var(--surface);
   color: var(--text);
@@ -151,7 +151,7 @@
   min-height: 32px;
   margin-inline-end: .45rem;
   padding-inline: .45rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-mode);
   background: var(--panel);
   color: var(--text);

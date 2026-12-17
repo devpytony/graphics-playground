@@ -23,7 +23,7 @@ export function App() {
   const navigation = useNavigationType()
 
   useEffect(() => {
-    const page = titles[pathname] ?? 'Page not found'
+    const page = titles[pathname.replace(/\/+$/, '') || '/'] ?? 'Page not found'
     document.title = pathname === '/'
       ? 'Graphics Playground · devnull.express'
       : `${page} · Graphics Playground · devnull.express`

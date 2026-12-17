@@ -28,12 +28,13 @@ function hue(color: string) {
 
 export function strokeColor(config: CurveConfig, plan: SamplingPlan, start: number) {
   const { color, secondaryColor, mode } = config.appearance
-  const orbit = start / plan.samplesPerRevolution
+  const chunkStart = completedStrokeEnd(config, plan, start)
+  const orbit = chunkStart / plan.samplesPerRevolution
   switch (mode) {
     case 'monochrome':
       return color
     case 'gradient': {
-      const progress = plan.totalSteps ? start / plan.totalSteps : (1 - Math.cos(orbit * Math.PI / 3)) / 2
+      const progress = plan.totalSteps ? chunkStart / plan.totalSteps : (1 - Math.cos(orbit * Math.PI / 3)) / 2
       return mixColors(color, secondaryColor, progress)
     }
     case 'per-revolution':

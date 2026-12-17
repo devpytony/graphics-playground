@@ -5,12 +5,13 @@ import type { Point } from './rollingCircle'
 
 const fullTurn = 2 * Math.PI
 const minimumSamplesPerTracingTurn = 16
+const maxInfiniteSteps = 32_768
 
 export interface SamplingPlan {
   samplesPerRevolution: number
   totalSteps: number | null
   closureRevolutions: number | null
-  maxRetainedOrbits: number
+  maxRetainedSteps: number
   cycleSteps: number
 }
 
@@ -31,10 +32,6 @@ export function createSamplingPlan(config: CurveConfig): SamplingPlan {
   const period = exactPeriod <= curveLimits.revolutions.max ? exactPeriod : null
   const minimumDensity = d === 0 ? 0 : Math.ceil(minimumSamplesPerTracingTurn * (1 + R / r))
   const samplesPerRevolution = Math.max(config.sampling.samplesPerRevolution, minimumDensity)
-  const maxRetainedOrbits = Math.min(
-    curveLimits.revolutions.max,
-    Math.floor((curveLimits.maxSamples - 1) / samplesPerRevolution),
-  )
 
   const revolutions = config.duration.mode === 'complete' ? period : config.duration.revolutions
   if (revolutions === null) {
@@ -51,7 +48,7 @@ export function createSamplingPlan(config: CurveConfig): SamplingPlan {
     samplesPerRevolution,
     totalSteps,
     closureRevolutions: period,
-    maxRetainedOrbits,
+    maxRetainedSteps: Math.min(curveLimits.revolutions.max * samplesPerRevolution, maxInfiniteSteps),
     cycleSteps: exactPeriod * samplesPerRevolution,
   }
 }

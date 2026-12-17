@@ -23,6 +23,10 @@ export function CurveTransport({ controller, state, plan, onSpeedChange }: Curve
   const finite = plan.totalSteps !== null
   const total = finite ? plan.totalSteps! / plan.samplesPerRevolution : null
   const progress = finite ? `${current.toFixed(2)} / ${total} revolutions` : `${current.toFixed(2)} revolutions`
+  const retainedRevolutions = plan.maxRetainedSteps / plan.samplesPerRevolution
+  const retainedTrail = retainedRevolutions < 1
+    ? `${Number((retainedRevolutions * 100).toFixed(1))}% of one revolution’s worth of recent artwork`
+    : `${Number(retainedRevolutions.toFixed(2))} recent ${retainedRevolutions === 1 ? 'revolution' : 'revolutions'}`
 
   return (
     <div className="transport">
@@ -63,7 +67,7 @@ export function CurveTransport({ controller, state, plan, onSpeedChange }: Curve
           </select>
         </label>
       </div>
-      {!finite && <p className="retention-note">Infinite mode keeps up to {plan.maxRetainedOrbits} recent {plan.maxRetainedOrbits === 1 ? 'revolution' : 'revolutions'}.</p>}
+      {!finite && <p className="retention-note">Infinite mode keeps up to {retainedTrail}.</p>}
     </div>
   )
 }

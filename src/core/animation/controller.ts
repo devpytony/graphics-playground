@@ -19,16 +19,17 @@ const minSpeed = 0.25
 const maxSpeed = 4
 
 function retainedStart(plan: SamplingPlan, end: number) {
-  const { maxRetainedOrbits, samplesPerRevolution } = plan
-  const capacity = maxRetainedOrbits * samplesPerRevolution
+  const capacity = plan.maxRetainedSteps
   if (end <= capacity) return 0
 
   // Drop even blocks of old work so the range stays connected and the
   // renderer can keep its existing artwork between trims.
-  const trimSteps = maxRetainedOrbits === 1
-    ? Math.ceil(samplesPerRevolution / 4)
-    : Math.max(1, Math.floor(maxRetainedOrbits / 4)) * samplesPerRevolution
+  const trimSteps = Math.ceil(capacity / 4)
   return Math.ceil((end - capacity) / trimSteps) * trimSteps
+}
+
+function previewEnd(plan: SamplingPlan) {
+  return plan.totalSteps ?? Math.min(plan.samplesPerRevolution, plan.maxRetainedSteps)
 }
 
 export class AnimationController {
@@ -44,7 +45,7 @@ export class AnimationController {
     private plan: SamplingPlan,
     initial: 'idle' | 'complete' = 'idle',
   ) {
-    const end = initial === 'complete' ? plan.totalSteps ?? plan.samplesPerRevolution : 0
+    const end = initial === 'complete' ? previewEnd(plan) : 0
     const phase = initial === 'idle' ? 'idle' : plan.totalSteps === null ? 'paused' : 'completed'
     this.snapshot = { phase, range: { start: 0, end }, speed: 1 }
   }
@@ -64,8 +65,7 @@ export class AnimationController {
       this.restart()
     } else if (behavior === 'complete') {
       this.stopClock()
-      const { totalSteps, samplesPerRevolution } = plan
-      this.publish(totalSteps === null ? 'paused' : 'completed', 0, totalSteps ?? samplesPerRevolution)
+      this.publish(plan.totalSteps === null ? 'paused' : 'completed', 0, previewEnd(plan))
     } else {
       this.clear()
     }

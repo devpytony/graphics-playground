@@ -1,10 +1,12 @@
 # Graphics Playground
 
-Graphics Playground is a browser lab for mathematical art at the intersection of geometry and animation. The first experiments explore the epicycloid and epitrochoid.
+Graphics Playground is a browser lab for mathematical art. Animate an epicycloid or epitrochoid, change its geometry and palette, and see the current equations and closure period beside the drawing.
+
+The Gallery includes 12 curated presets and the presets saved in the current browser. Share a link or JSON configuration to reopen the same curve. Wallpaper Studio exports PNG and SVG artwork with custom framing and sizes up to 4,096 pixels per side and 16 million pixels total.
 
 ## Development
 
-Use Node.js 24 and npm. The application builds to static files.
+Use Node.js 24 and npm.
 
 ```sh
 npm ci
@@ -13,8 +15,10 @@ npm run check
 npm run build
 ```
 
-Run the browser tests with `npx playwright install chromium` followed by `npm run test:e2e`. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` if using an installed compatible Chromium.
+Install the Playwright Chromium browser with `npx playwright install chromium` and run `npm run test:e2e`. To use a compatible system Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Set `PLAYWRIGHT_BASE_URL` to check a running build or Nginx container.
 
-## Milestones
+## Deployment and verification
 
-See [implementation notes](docs/milestones.md) for milestone scope and verification.
+The deployment target is `graphics.devnull.express`. The app builds to static files served by Nginx. See the [deployment and rollback runbook](docs/deployment.md) and [milestone verification](docs/milestones.md).
+
+The application source is provided under the [MIT License](LICENSE). Bundled dependency notices are included with the build. [Build license notices](public/notices.txt)

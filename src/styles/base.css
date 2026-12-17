@@ -1,3 +1,8 @@
+:root { --control-border: #5e7084; }
+@supports (color: color-mix(in srgb, black, white)) {
+  :root { --control-border: color-mix(in srgb, var(--border) 70%, var(--muted)); }
+}
+
 * { box-sizing: border-box; }
 html { font-size: var(--font-size); }
 body {

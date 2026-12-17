@@ -20,7 +20,7 @@
 .speed-select select {
   min-height: 44px;
   padding: .35rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-button);
   background: var(--surface);
   color: var(--text);
@@ -36,7 +36,7 @@
   min-width: 0;
   min-height: 44px;
   padding: .45rem .55rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-button);
   background: var(--surface);
   color: var(--text);

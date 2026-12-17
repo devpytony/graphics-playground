@@ -74,10 +74,9 @@ function exportScene(art: ArtworkExport): ArtworkExport {
   }
 
   const { start, end } = art.range
-  const retention = plan.maxRetainedOrbits * plan.samplesPerRevolution
   if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start ||
       end - start + 1 > curveLimits.maxSamples ||
-      (plan.totalSteps === null ? end - start > retention : end > plan.totalSteps)) {
+      (plan.totalSteps === null ? end - start > plan.maxRetainedSteps : end > plan.totalSteps)) {
     throw new RangeError('The chosen artwork range is outside the available samples.')
   }
 

@@ -150,7 +150,7 @@ describe('wallpaper rendering', () => {
 
     art.config.duration.mode = 'infinite'
     art.plan = createSamplingPlan(art.config)
-    const excess = art.plan.samplesPerRevolution * art.plan.maxRetainedOrbits + 1
+    const excess = art.plan.maxRetainedSteps + 1
     await expect(exportPng({ ...art, range: { start: 10_000, end: 10_000 + excess } }))
       .rejects.toThrow('outside the available samples')
     expect(allocate).not.toHaveBeenCalled()

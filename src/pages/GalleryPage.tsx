@@ -16,7 +16,7 @@ function CompletedCurve({ config, name }: { config: CurveConfig; name: string })
   const plan = useMemo(() => createSamplingPlan(thumbnail), [thumbnail])
   const range = useMemo(() => ({
     start: 0,
-    end: plan.totalSteps ?? plan.samplesPerRevolution,
+    end: plan.totalSteps ?? Math.min(plan.samplesPerRevolution, plan.maxRetainedSteps),
   }), [plan])
 
   return <CurveCanvas config={thumbnail} plan={plan} range={range} label={`${name} artwork`} showPoint={false} />

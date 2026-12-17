@@ -51,4 +51,15 @@ describe('stroke segmentation', () => {
     expect(strokeColor(config, plan, 0)).toBe(strokeColor(config, plan, at - 1))
     expect(strokeColor(config, plan, at)).not.toBe(strokeColor(config, plan, 0))
   })
+
+  it('preserves the color of a stroke clipped by the retained trail', () => {
+    const config = defaultConfig('epitrochoid')
+    config.duration.mode = 'infinite'
+    config.appearance.mode = 'spectrum'
+    const plan = createSamplingPlan(config)
+    const chunks = [...strokeChunks(config, plan, { start: 0, end: 80 })]
+    const second = chunks[1]
+    expect(second.end - second.start).toBeGreaterThan(1)
+    expect(strokeColor(config, plan, second.start + 1)).toBe(strokeColor(config, plan, second.start))
+  })
 })

@@ -38,8 +38,8 @@ describe('curve sampling', () => {
     const plan = createSamplingPlan(config)
     expect(plan.samplesPerRevolution).toBe(160_016)
     expect(plan.totalSteps).toBeNull()
-    expect(plan.maxRetainedOrbits).toBe(1)
-    expect(plan.maxRetainedOrbits * plan.samplesPerRevolution + 1).toBeLessThanOrEqual(curveLimits.maxSamples)
+    expect(plan.maxRetainedSteps).toBe(32_768)
+    expect(plan.maxRetainedSteps).toBeLessThan(plan.samplesPerRevolution)
 
     const farSample = 10_000 * plan.samplesPerRevolution + 53
     expect(pointAtSample(config, plan, farSample)).toEqual(pointAtSample(config, plan, 53))
@@ -53,6 +53,7 @@ describe('curve sampling', () => {
     const plan = createSamplingPlan(config)
     expect(plan.totalSteps).toBe(48)
     expect(plan.closureRevolutions).toBe(1)
+    expect(plan.maxRetainedSteps).toBe(100 * 48)
     expect(pointAtSample(config, plan, 48)).toEqual({ x: 1000.1, y: 0 })
   })
 

@@ -32,7 +32,7 @@ const finite: SamplingPlan = {
   samplesPerRevolution: 120,
   closureRevolutions: 3,
   totalSteps: 360,
-  maxRetainedOrbits: 100,
+  maxRetainedSteps: 12_000,
   cycleSteps: 360,
 }
 
@@ -188,6 +188,11 @@ describe('animation controller', () => {
     controller.configure(finite, 'complete')
     expect(controller.getSnapshot()).toMatchObject({ phase: 'completed', range: { end: 360 } })
     expect(new AnimationController(clock, finite, 'complete').getSnapshot()).toEqual(controller.getSnapshot())
+
+    const dense = { ...infinite, samplesPerRevolution: 160_016, maxRetainedSteps: 32_768 }
+    controller.configure(dense, 'complete')
+    expect(controller.getSnapshot()).toMatchObject({ phase: 'paused', range: { start: 0, end: 32_768 } })
+    expect(new AnimationController(clock, dense, 'complete').getSnapshot()).toEqual(controller.getSnapshot())
   })
 
   it('stops on hidden and waits for explicit resume when visible again', () => {
@@ -219,7 +224,7 @@ describe('animation controller', () => {
     ordinary.clock.frame(5000)
     expect(ordinary.controller.getSnapshot().range.end).toBe(12)
 
-    const dense = setup({ ...finite, samplesPerRevolution: 160_016, totalSteps: null, maxRetainedOrbits: 1 })
+    const dense = setup({ ...finite, samplesPerRevolution: 160_016, totalSteps: null, maxRetainedSteps: 32_768 })
     dense.controller.setSpeed(4)
     dense.controller.play()
     dense.clock.frame(0)
@@ -229,15 +234,15 @@ describe('animation controller', () => {
     expect(dense.controller.getSnapshot().range.end).toBe(8192)
   })
 
-  it('trims old complete-orbit blocks while keeping a connected bounded range', () => {
-    const infinite = { ...finite, totalSteps: null, maxRetainedOrbits: 8 }
+  it('trims quarter-window blocks mid-orbit while keeping a connected range', () => {
+    const infinite = { ...finite, totalSteps: null, maxRetainedSteps: 900 }
     const { clock, controller } = setup(infinite)
     controller.play()
     for (let frame = 0; frame <= 101; frame++) clock.frame(frame * 100)
 
     expect(controller.getSnapshot()).toMatchObject({
       phase: 'running',
-      range: { start: 480, end: 1212 },
+      range: { start: 450, end: 1212 },
     })
   })
 
@@ -249,16 +254,16 @@ describe('animation controller', () => {
     const { clock, controller } = setup(plan)
     controller.setSpeed(4)
     controller.play()
-    const trim = Math.ceil(plan.samplesPerRevolution / 4)
+    const trim = Math.ceil(plan.maxRetainedSteps / 4)
     let previousEnd = 0
 
     for (let frame = 0; frame <= 100; frame++) {
       clock.frame(frame * 100)
       const { start, end } = controller.getSnapshot().range
       expect(start).toBeLessThanOrEqual(previousEnd)
-      expect(end - start + 1).toBeLessThanOrEqual(200_000)
+      expect(end - start).toBeLessThanOrEqual(plan.maxRetainedSteps)
       expect(start % trim).toBe(0)
-      if (start > 0) expect(end - start).toBeGreaterThanOrEqual(plan.samplesPerRevolution - trim)
+      if (start > 0) expect(end - start).toBeGreaterThanOrEqual(plan.maxRetainedSteps - trim)
       previousEnd = end
     }
     expect(controller.getSnapshot().range.start).toBeGreaterThan(0)

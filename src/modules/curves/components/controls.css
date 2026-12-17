@@ -43,7 +43,7 @@
 .curve-controls-section input:not([type='checkbox'], [type='range']),
 .curve-controls-section select {
   padding: .35rem .4rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-button);
   background: var(--surface);
   color: var(--text);
