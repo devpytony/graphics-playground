@@ -1,0 +1,422 @@
+[
+  {
+    "id": "aurora",
+    "name": "Aurora",
+    "config": {
+      "version": 1,
+      "kind": "epitrochoid",
+      "geometry": {
+        "R": 13,
+        "r": 5,
+        "ratio": 2.25
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 5
+      },
+      "sampling": {
+        "samplesPerRevolution": 960
+      },
+      "appearance": {
+        "mode": "gradient",
+        "color": "#70f6de",
+        "secondaryColor": "#a487ff",
+        "background": "#0b1425",
+        "lineWidth": 2.35,
+        "opacity": 0.92,
+        "glow": true,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "golden-orbit",
+    "name": "Golden Orbit",
+    "config": {
+      "version": 1,
+      "kind": "epicycloid",
+      "geometry": {
+        "R": 11,
+        "r": 4,
+        "ratio": 1
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 4
+      },
+      "sampling": {
+        "samplesPerRevolution": 780
+      },
+      "appearance": {
+        "mode": "gradient",
+        "color": "#fff09e",
+        "secondaryColor": "#ff8953",
+        "background": "#221511",
+        "lineWidth": 2.4,
+        "opacity": 0.95,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "sakura",
+    "name": "Sakura",
+    "config": {
+      "version": 1,
+      "kind": "epitrochoid",
+      "geometry": {
+        "R": 8,
+        "r": 3,
+        "ratio": 2.85
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 3
+      },
+      "sampling": {
+        "samplesPerRevolution": 780
+      },
+      "appearance": {
+        "mode": "gradient",
+        "color": "#ffb8d7",
+        "secondaryColor": "#c298f0",
+        "background": "#231529",
+        "lineWidth": 2.45,
+        "opacity": 0.94,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "prism",
+    "name": "Prism",
+    "config": {
+      "version": 1,
+      "kind": "epicycloid",
+      "geometry": {
+        "R": 17,
+        "r": 6,
+        "ratio": 1
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 6
+      },
+      "sampling": {
+        "samplesPerRevolution": 850
+      },
+      "appearance": {
+        "mode": "spectrum",
+        "color": "#7beedc",
+        "secondaryColor": "#dcbdff",
+        "background": "#15132b",
+        "lineWidth": 2.2,
+        "opacity": 0.92,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "pacific",
+    "name": "Pacific",
+    "config": {
+      "version": 1,
+      "kind": "epitrochoid",
+      "geometry": {
+        "R": 4,
+        "r": 3,
+        "ratio": 0.45
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 3
+      },
+      "sampling": {
+        "samplesPerRevolution": 720
+      },
+      "appearance": {
+        "mode": "monochrome",
+        "color": "#17577a",
+        "secondaryColor": "#17577a",
+        "background": "#e0eeeb",
+        "lineWidth": 3.1,
+        "opacity": 0.91,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "copper-knot",
+    "name": "Copper Knot",
+    "config": {
+      "version": 1,
+      "kind": "epitrochoid",
+      "geometry": {
+        "R": 11,
+        "r": 7,
+        "ratio": 2.4
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 7
+      },
+      "sampling": {
+        "samplesPerRevolution": 780
+      },
+      "appearance": {
+        "mode": "gradient",
+        "color": "#ffc78d",
+        "secondaryColor": "#b97255",
+        "background": "#201c20",
+        "lineWidth": 2.25,
+        "opacity": 0.92,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "lantern",
+    "name": "Lantern",
+    "config": {
+      "version": 1,
+      "kind": "epicycloid",
+      "geometry": {
+        "R": 7,
+        "r": 5,
+        "ratio": 1
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 5
+      },
+      "sampling": {
+        "samplesPerRevolution": 720
+      },
+      "appearance": {
+        "mode": "monochrome",
+        "color": "#fde4a1",
+        "secondaryColor": "#fde4a1",
+        "background": "#11251d",
+        "lineWidth": 2.5,
+        "opacity": 0.93,
+        "glow": true,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "indigo-lace",
+    "name": "Indigo Lace",
+    "config": {
+      "version": 1,
+      "kind": "epicycloid",
+      "geometry": {
+        "R": 23,
+        "r": 8,
+        "ratio": 1
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 8
+      },
+      "sampling": {
+        "samplesPerRevolution": 1000
+      },
+      "appearance": {
+        "mode": "gradient",
+        "color": "#92aeff",
+        "secondaryColor": "#d7b5ff",
+        "background": "#141628",
+        "lineWidth": 1.85,
+        "opacity": 0.83,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "vermilion",
+    "name": "Vermilion",
+    "config": {
+      "version": 1,
+      "kind": "epitrochoid",
+      "geometry": {
+        "R": 7,
+        "r": 4,
+        "ratio": 2.75
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 4
+      },
+      "sampling": {
+        "samplesPerRevolution": 780
+      },
+      "appearance": {
+        "mode": "gradient",
+        "color": "#ffbe76",
+        "secondaryColor": "#ff6479",
+        "background": "#231524",
+        "lineWidth": 2.6,
+        "opacity": 0.9,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "silver-thread",
+    "name": "Silver Thread",
+    "config": {
+      "version": 1,
+      "kind": "epitrochoid",
+      "geometry": {
+        "R": 17,
+        "r": 9,
+        "ratio": 1.68
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 9
+      },
+      "sampling": {
+        "samplesPerRevolution": 800
+      },
+      "appearance": {
+        "mode": "monochrome",
+        "color": "#d7e4f7",
+        "secondaryColor": "#d7e4f7",
+        "background": "#19212d",
+        "lineWidth": 1.8,
+        "opacity": 0.82,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "tidal-rose",
+    "name": "Tidal Rose",
+    "config": {
+      "version": 1,
+      "kind": "epitrochoid",
+      "geometry": {
+        "R": 19,
+        "r": 9,
+        "ratio": 2.6
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 9
+      },
+      "sampling": {
+        "samplesPerRevolution": 900
+      },
+      "appearance": {
+        "mode": "per-revolution",
+        "color": "#a788fe",
+        "secondaryColor": "#aad9f8",
+        "background": "#0f1929",
+        "lineWidth": 2.05,
+        "opacity": 0.88,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "solar-halo",
+    "name": "Solar Halo",
+    "config": {
+      "version": 1,
+      "kind": "epicycloid",
+      "geometry": {
+        "R": 28,
+        "r": 11,
+        "ratio": 1
+      },
+      "duration": {
+        "mode": "complete",
+        "revolutions": 11
+      },
+      "sampling": {
+        "samplesPerRevolution": 850
+      },
+      "appearance": {
+        "mode": "gradient",
+        "color": "#ffe6a5",
+        "secondaryColor": "#9be8b7",
+        "background": "#1b1e18",
+        "lineWidth": 1.95,
+        "opacity": 0.88,
+        "glow": false,
+        "grid": false,
+        "geometry": false,
+        "tracingPoint": true
+      },
+      "viewport": {
+        "zoom": 1
+      }
+    }
+  }
+]

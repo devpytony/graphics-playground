@@ -1,0 +1,45 @@
+.workbench > .disclosure { margin: 0 .9rem .9rem; }
+.workbench > .workbench-description { margin: .8rem .9rem 0; }
+.workbench-description p { padding-top: 0; }
+.workbench-main { display: grid; min-width: 0; gap: .65rem; }
+.workbench-artwork { min-height: clamp(15rem, 50vw, 34rem); }
+.workbench-artwork:fullscreen, .fullscreen-artwork { width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.fullscreen-button { position: absolute; top: .65rem; right: .65rem; min-width: 44px; }
+.fullscreen-button span { font-size: 1rem; line-height: 1; }
+.fullscreen-dialog { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--background); }
+.transport { display: grid; gap: .5rem; margin-block: .05rem .2rem; }
+.transport-status, .transport-actions, .timeline { display: flex; align-items: center; justify-content: space-between; gap: .55rem .75rem; }
+.transport-actions { flex-wrap: wrap; }
+.transport-phase { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; }
+.phase-idle .status-dot { background: var(--muted); }
+.phase-paused .status-dot { background: var(--brand-orange); }
+.transport-progress, .retention-note, .speed-select, .timeline { color: var(--muted); font-size: .78rem; }
+.timeline input { flex: 1 1 auto; min-width: 0; width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+.button-group { display: flex; flex-wrap: wrap; gap: .4rem; }
+.speed-select { display: flex; align-items: center; gap: .4rem; }
+.speed-select select {
+  min-height: 44px;
+  padding: .35rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--text);
+}
+.workbench .field-error { color: var(--danger); font-size: .82rem; }
+.workbench-controls > details > .button { margin-bottom: .75rem; }
+.tool-fields { display: grid; min-width: 0; gap: .55rem; padding: 0 0 .7rem; }
+.tool-fields .tool-fields { padding-bottom: 0; }
+.tool-fields a { justify-self: start; display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-size: .82rem; }
+.tool-field { display: grid; min-width: 0; gap: .3rem; font-size: .81rem; color: var(--muted); }
+.tool-field input, .tool-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .45rem .55rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--text);
+}
+.tool-message { font-size: .8rem; }
+.share-error { margin: .7rem .9rem 0; overflow-wrap: anywhere; }

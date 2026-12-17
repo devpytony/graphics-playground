@@ -1,0 +1,140 @@
+.curve-controls-section {
+  display: grid;
+  gap: .45rem;
+  min-width: 0;
+}
+
+.curve-controls-section h2 {
+  margin-bottom: .25rem;
+}
+
+.curve-value-field {
+  display: grid;
+  align-items: center;
+  gap: .15rem;
+  min-width: 0;
+  font-size: .8rem;
+}
+
+.curve-value-inputs,
+.curve-color-inputs {
+  display: grid;
+  align-items: center;
+  gap: .55rem;
+  min-width: 0;
+}
+
+.curve-value-inputs {
+  grid-template-columns: minmax(0, 1fr) minmax(5.2rem, 27%);
+}
+
+.curve-color-inputs {
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+}
+
+.curve-controls-section input:not([type='checkbox']),
+.curve-controls-section select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+}
+
+.curve-controls-section input:not([type='checkbox'], [type='range']),
+.curve-controls-section select {
+  padding: .35rem .4rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.curve-controls-section input[type='range'],
+.curve-controls-section input[type='checkbox'] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.curve-controls-section input[type='color'] {
+  cursor: pointer;
+}
+
+.curve-appearance > .curve-controls-section,
+.curve-insight-content {
+  padding-bottom: .8rem;
+}
+
+.curve-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .1rem .5rem;
+}
+
+.curve-toggle-grid label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+.curve-toggle-grid input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+
+.curve-controls-hint {
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+.curve-fit {
+  justify-self: start;
+  min-width: 4.5rem;
+}
+
+.curve-formula {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: .25rem 0;
+  color: var(--accent);
+  font-size: .79rem;
+}
+
+.curve-insight-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: .65rem;
+  max-width: 70ch;
+  min-width: 0;
+  font-size: .86rem;
+}
+
+.curve-insight .curve-insight-content p {
+  padding: 0;
+}
+
+.curve-variable-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .3rem .6rem;
+  margin: 0;
+}
+
+.curve-variable-list dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (pointer: coarse) {
+  .curve-controls-section input[type='text'],
+  .curve-controls-section input[type='number'],
+  .curve-controls-section select {
+    font-size: 1rem;
+  }
+}

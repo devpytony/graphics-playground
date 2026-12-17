@@ -1,0 +1,9 @@
+services:
+  playground:
+    build: .
+    image: "graphics-playground:${GRAPHICS_PLAYGROUND_TAG:-local}"
+    ports:
+      - "127.0.0.1:${GRAPHICS_PLAYGROUND_PORT:-4180}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
