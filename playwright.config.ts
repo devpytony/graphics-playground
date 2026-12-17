@@ -17,5 +17,6 @@ export default defineConfig({
   webServer: existingServer ? undefined : {
     command: 'npm run dev -- --host 127.0.0.1 --port 4173 --strictPort',
     url: baseURL,
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
   },
 });

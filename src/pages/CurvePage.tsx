@@ -1,8 +1,12 @@
+import { useMemo } from 'react'
 import { NavLink } from 'react-router-dom'
-
-type CurveKind = 'epicycloid' | 'epitrochoid'
+import { CurveCanvas } from '../components/CurveCanvas'
+import { createSamplingPlan } from '../modules/curves/algorithms/sampling'
+import { defaultConfig, type CurveKind } from '../modules/curves/config'
 
 export function CurvePage({ kind }: { kind: CurveKind }) {
+  const config = useMemo(() => defaultConfig(kind), [kind])
+  const plan = useMemo(() => createSamplingPlan(config), [config])
   const name = kind === 'epicycloid' ? 'Epicycloid' : 'Epitrochoid'
 
   return (
@@ -15,7 +19,9 @@ export function CurvePage({ kind }: { kind: CurveKind }) {
         </nav>
       </div>
       <div className="workbench-grid">
-        <div className="artwork-stage artwork-placeholder" aria-label="Artwork canvas" />
+        <div className="artwork-stage artwork-placeholder">
+          <CurveCanvas config={config} plan={plan} range={{ start: 0, end: plan.totalSteps ?? 0 }} label={`${name} artwork`} />
+        </div>
         <aside className="workbench-controls" aria-label="Experiment controls">
           <h2>Parameters</h2>
           <h2>Appearance</h2>
