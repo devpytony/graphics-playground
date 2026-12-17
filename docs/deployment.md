@@ -4,18 +4,18 @@ Graphics Playground serves a static Vite build through unprivileged Nginx on con
 
 ## Build and verify a release candidate
 
-Build an image from the approved candidate commit and tag it with that commit. Keep the image or image digest available for rollback.
+Build and start the candidate with Docker Compose from the approved commit. Keep the commit-tagged image or its digest available for rollback.
 
 ```sh
-graphics_revision="$(git rev-parse --short=12 HEAD)"
-docker build --pull -t "graphics-playground:$graphics_revision" .
-docker run --rm -d --name graphics-playground-candidate \
-  --read-only --tmpfs /tmp -p 127.0.0.1:4180:8080 \
-  "graphics-playground:$graphics_revision"
+GRAPHICS_PLAYGROUND_TAG="$(git rev-parse --short=12 HEAD)"
+export GRAPHICS_PLAYGROUND_TAG
+docker compose up --build --wait
 curl --fail http://127.0.0.1:4180/healthz
 PLAYWRIGHT_BASE_URL=http://127.0.0.1:4180 npm run test:e2e
-docker stop graphics-playground-candidate
+docker compose down
 ```
+
+Compose publishes the service on loopback. Set `GRAPHICS_PLAYGROUND_PORT` if the reverse proxy uses a different host port.
 
 Check all six public paths directly and reload a generated share link. Check that `/healthz` returns HTTP 200, nonexistent hashed assets return HTTP 404, and HTML is revalidated after updates. Keep the Playwright output with the tested image revision.
 

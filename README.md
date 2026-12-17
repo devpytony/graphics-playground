@@ -4,6 +4,16 @@ Graphics Playground is a browser lab for mathematical art. Animate an epicycloid
 
 The Gallery includes 12 curated presets and the presets saved in the current browser. Share a link or JSON configuration to reopen the same curve. Wallpaper Studio exports PNG and SVG artwork with custom framing and sizes up to 4,096 pixels per side and 16 million pixels total.
 
+## Run with Docker Compose
+
+```sh
+docker compose up --build --wait
+```
+
+The app listens on loopback at port `4180`. [Open Graphics Playground](http://127.0.0.1:4180)
+
+Set `GRAPHICS_PLAYGROUND_PORT` to use a different host port. Run `docker compose down` to stop the app.
+
 ## Development
 
 Use Node.js 24 and npm.
