@@ -1,0 +1,70 @@
+import { useEffect } from 'react'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { AboutPage } from '../pages/AboutPage'
+import { CurvePage } from '../pages/CurvePage'
+import { CurvesPage } from '../pages/CurvesPage'
+import { GalleryPage } from '../pages/GalleryPage'
+import { HomePage } from '../pages/HomePage'
+
+const titles: Record<string, string> = {
+  '/': 'Graphics Playground',
+  '/curves': 'Mathematical Curves',
+  '/curves/epicycloid': 'Epicycloid',
+  '/curves/epitrochoid': 'Epitrochoid',
+  '/gallery': 'Gallery',
+  '/about': 'About Graphics Playground',
+}
+
+export const repositoryUrl = 'https://github.com/devpytony/graphics-playground'
+
+export function App() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const page = titles[pathname] ?? 'Page not found'
+    document.title = pathname === '/'
+      ? 'Graphics Playground · devnull.express'
+      : `${page} · Graphics Playground · devnull.express`
+  }, [pathname])
+
+  return (
+    <div className="site-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <header className="site-header">
+        <div className="site-identity">
+          <a className="brand" href="https://devnull.express">
+            <span className="brand-mark" aria-hidden="true"><span>&lt;</span><span>&gt;</span></span>
+            devnull.express
+          </a>
+          {pathname === '/'
+            ? <h1><Link to="/">Graphics Playground</Link></h1>
+            : <Link className="site-title" to="/">Graphics Playground</Link>}
+        </div>
+        <nav className="site-nav" aria-label="Main navigation">
+          <NavLink to="/curves">Experiments</NavLink>
+          <NavLink to="/gallery">Gallery</NavLink>
+          <NavLink to="/about">About</NavLink>
+          <a href={repositoryUrl}>GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
+      </header>
+      <main id="main-content" tabIndex={-1}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/curves" element={<CurvesPage />} />
+          <Route path="/curves/epicycloid" element={<CurvePage key="epicycloid" kind="epicycloid" />} />
+          <Route path="/curves/epitrochoid" element={<CurvePage key="epitrochoid" kind="epitrochoid" />} />
+          <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<section className="panel page-panel">
+            <h1>Page not found</h1>
+            <Link className="button" to="/">Go to Graphics Playground</Link>
+          </section>} />
+        </Routes>
+      </main>
+      <footer className="site-footer">
+        <span>Technology for life, not life for technology.</span>
+        <span>By <a href="https://devnull.express">DevPyTony</a></span>
+      </footer>
+    </div>
+  )
+}

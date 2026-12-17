@@ -1,0 +1,27 @@
+:root {
+  color-scheme: dark;
+  --background: #0c121a;
+  --surface: #101923;
+  --panel: #151d26;
+  --canvas: #152635;
+  --border: #405267;
+  --border-container: #304355;
+  --text: #e9edf2;
+  --muted: #a4b5c8;
+  --accent: #85cefa;
+  --accent-hover: #b0e1fc;
+  --active-surface: #1b3648;
+  --disabled-surface: #1b2b3b;
+  --brand-blue: #58a8ef;
+  --brand-orange: #ffc284;
+  --danger: #ffa4a4;
+  --violet: #d7bcff;
+  --font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --font-size: 16px;
+  --line-height: 1.45;
+  --radius-container: 1.1rem;
+  --radius-panel: 0.8rem;
+  --radius-button: 0.45rem;
+  --radius-mode: 0.35rem;
+  --container-max: 83rem;
+}
