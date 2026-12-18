@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
+import { newTab } from '../../../components/newTab'
 import type { SamplingPlan } from '../algorithms/sampling'
 import { tracerDistance, type CurveConfig } from '../config'
 import './controls.css'
@@ -89,7 +90,7 @@ export const MathInsight = memo(function MathInsight({ config, plan }: {
             </p>
           </>
         )}
-        <a href={`https://en.wikipedia.org/wiki/${title}`}>{title} on Wikipedia</a>
+        <a href={`https://en.wikipedia.org/wiki/${title}`} {...newTab}>{title} on Wikipedia</a>
       </div>
     </details>
   )
