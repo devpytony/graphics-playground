@@ -17,6 +17,17 @@ for (const [path, title] of routes) {
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
     await expect(page.locator('header').getByRole('link', { name: 'devnull.express' }))
       .toHaveAttribute('href', /^https:\/\/devnull\.express\/?$/);
+
+    if (path.startsWith('/curves/')) {
+      await page.getByText('Mathematical Insight', { exact: true }).click();
+      await expect(page.getByRole('link', { name: title + ' on Wikipedia' })).toBeVisible();
+    }
+    await expect(page.locator('a:not([href^="https://"])[target]')).toHaveCount(0);
+    for (const link of await page.locator('a[href^="https://"]').all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(link).toHaveAccessibleDescription('Opens in a new tab');
+    }
   });
 }
 
@@ -70,4 +81,18 @@ test.describe('reduced motion', () => {
       .filter(animation => animation.playState === 'running').length);
     expect(activeAnimations).toBe(0);
   });
+});
+
+test('opening Wikipedia leaves the experiment open', async ({ page, context }) => {
+  await page.goto('/curves/epitrochoid');
+  await page.getByText('Mathematical Insight', { exact: true }).click();
+  await context.route('https://en.wikipedia.org/**', route => route.fulfill({ body: 'Reference' }));
+  const original = page.url();
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('link', { name: 'Epitrochoid on Wikipedia' }).press('Enter');
+  const reference = await popup;
+  await expect(reference).toHaveURL('https://en.wikipedia.org/wiki/Epitrochoid');
+  expect(await reference.evaluate(() => window.opener)).toBeNull();
+  await expect(page).toHaveURL(original);
+  await expect(page.locator('.curve-insight')).toHaveAttribute('open', '');
 });

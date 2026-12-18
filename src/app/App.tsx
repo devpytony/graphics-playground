@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { newTab } from '../components/newTab'
 import { AboutPage } from '../pages/AboutPage'
 import { CurvesPage } from '../pages/CurvesPage'
 import { GalleryPage } from '../pages/GalleryPage'
@@ -36,9 +37,10 @@ export function App() {
   return (
     <div className="site-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
+      <span id={newTab['aria-describedby']} hidden>{newTab.title}</span>
       <header className="site-header">
         <div className="site-identity">
-          <a className="brand" href="https://devnull.express">
+          <a className="brand" href="https://devnull.express" {...newTab}>
             <span className="brand-mark" aria-hidden="true"><span>&lt;</span><span>&gt;</span></span>
             devnull.express
           </a>
@@ -50,7 +52,7 @@ export function App() {
           <NavLink to="/curves">Experiments</NavLink>
           <NavLink to="/gallery">Gallery</NavLink>
           <NavLink to="/about">About</NavLink>
-          <a href={repositoryUrl}>GitHub <span aria-hidden="true">↗</span></a>
+          <a href={repositoryUrl} {...newTab}>GitHub <span aria-hidden="true">↗</span></a>
         </nav>
       </header>
       <main id="main-content" tabIndex={-1}>
@@ -71,7 +73,7 @@ export function App() {
       </main>
       <footer className="site-footer">
         <span>Technology for life, not life for technology.</span>
-        <span>By <a href="https://devnull.express">DevPyTony</a></span>
+        <span>By <a href="https://devnull.express" {...newTab}>DevPyTony</a></span>
       </footer>
     </div>
   )
