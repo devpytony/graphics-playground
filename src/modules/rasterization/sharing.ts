@@ -3,7 +3,7 @@ import { traceBresenham } from './algorithms/bresenham'
 import { traceCohenSutherland } from './algorithms/cohenSutherland'
 import { traceCyrusBeck } from './algorithms/cyrusBeck'
 import { isValidQuadrilateral } from './algorithms/polygon'
-import { lineClippingPresets, multiLinePresets, singleLinePresets } from './presets'
+import { lineClippingPresets, singleLinePresets } from './presets'
 import type { ClipGridSize, GridSize, Palette, Point, Quadrilateral, Rectangle, StringArtLayout } from './types'
 
 export const MAX_SHARED_URL_LENGTH = 1800
@@ -107,7 +107,7 @@ function appendStep(
   playback: SharePlaybackState | undefined,
   maxStep: number,
 ) {
-  if (!playback || playback.phase === 'completed') return
+  if (playback?.phase !== 'paused') return
   if (Number.isSafeInteger(playback.step) && playback.step >= 0 && playback.step < maxStep) {
     pairs.push(['step', String(playback.step)])
   }
@@ -135,18 +135,20 @@ function validateLineDrawing(config: LineDrawingShareConfig): void {
   }
 }
 
+const rectangleError = 'Rectangle bounds must be inside the grid with positive width and height.'
+
+function validRectangle({ xMin, yMin, xMax, yMax }: Rectangle, grid: number) {
+  return [xMin, yMin, xMax, yMax].every(Number.isSafeInteger) &&
+    xMin >= 0 && yMin >= 0 && xMax < grid && yMax < grid && xMax > xMin && yMax > yMin
+}
+
 function validateLineClipping(config: LineClippingShareConfig): void {
   if (!isClipGridSize(config.grid)) throw new RangeError('Select a supported clipping grid size.')
   if (!isPointInGrid(config.a, config.grid) || !isPointInGrid(config.b, config.grid)) {
     throw new RangeError('Line endpoints must be integer cells inside the grid.')
   }
   if (config.mode === 'rectangle') {
-    const { xMin, yMin, xMax, yMax } = config.rect
-    if (![xMin, yMin, xMax, yMax].every(Number.isSafeInteger) ||
-        xMin < 0 || yMin < 0 || xMax >= config.grid || yMax >= config.grid ||
-        xMax - xMin < 2 || yMax - yMin < 2) {
-      throw new RangeError('Rectangle bounds must be inside the grid and at least two cells wide and high.')
-    }
+    if (!validRectangle(config.rect, config.grid)) throw new RangeError(rectangleError)
     return
   }
   if (!isValidQuadrilateral(config.poly, config.grid)) {
@@ -437,9 +439,7 @@ function parseRectangle(value: string, grid: number): Rectangle {
   if (parts.length !== 4) throw new InvalidShareError('Rectangle bounds must contain four coordinates.')
   const [xMin, yMin, xMax, yMax] = parts.map((part, index) => parseInteger(part, `rectangle coordinate ${index + 1}`))
   const rectangle = { xMin, yMin, xMax, yMax }
-  if (xMin < 0 || yMin < 0 || xMax >= grid || yMax >= grid || xMax - xMin < 2 || yMax - yMin < 2) {
-    throw new InvalidShareError('Rectangle bounds must be inside the grid and at least two cells wide and high.')
-  }
+  if (!validRectangle(rectangle, grid)) throw new InvalidShareError(rectangleError)
   return rectangle
 }
 

@@ -51,7 +51,8 @@ describe('Line Drawing share URLs', () => {
     expect(encodeLineDrawingShare(config, { step: 3, phase: 'completed' })).toBe('?grid=16&a=2,2&b=15,7')
     expect(encodeLineDrawingShare(config, { step: 13, phase: 'paused' })).toBe('?grid=16&a=2,2&b=15,7')
     expect(encodeLineDrawingShare(config, { step: -1, phase: 'paused' })).toBe('?grid=16&a=2,2&b=15,7')
-    expect(encodeLineDrawingShare(config, { step: 1.5, phase: 'running' })).toBe('?grid=16&a=2,2&b=15,7')
+    expect(encodeLineDrawingShare(config, { step: 1.5, phase: 'paused' })).toBe('?grid=16&a=2,2&b=15,7')
+    expect(encodeLineDrawingShare(config, { step: 3, phase: 'running' })).toBe('?grid=16&a=2,2&b=15,7')
     expect(parseLineDrawingShare('?grid=16&a=2,2&b=15,7&step=13')).toMatchObject({ ok: false })
   })
 
@@ -94,20 +95,21 @@ describe('Line Clipping share URLs', () => {
 
   it('includes only mid-run steps and rejects a step at the finished state', () => {
     const config = defaultLineClippingShareConfig()
-    expect(encodeLineClippingShare(config, { step: 2, phase: 'running' })).toContain('&step=2')
+    expect(encodeLineClippingShare(config, { step: 2, phase: 'running' })).not.toContain('&step=')
     expect(encodeLineClippingShare(config, { step: 3, phase: 'paused' })).not.toContain('&step=')
     expect(encodeLineClippingShare(config, { step: 5, phase: 'completed' })).not.toContain('&step=')
     expect(parseLineClippingShare(`${encodeLineClippingShare(config)}&step=3`)).toMatchObject({ ok: false })
   })
 
-  it('rejects rectangles narrower than two cells instead of changing their bounds', () => {
-    expect(() => encodeLineClippingShare({
-      ...defaultLineClippingShareConfig(),
-      rect: { xMin: 8, yMin: 8, xMax: 9, yMax: 24 },
-    })).toThrow(RangeError)
-    expect(parseLineClippingShare('?mode=rectangle&grid=32&a=3,10&b=29,23&rect=8,8,9,24')).toMatchObject({
-      ok: false, error: expect.stringContaining('two cells wide'),
-    })
+  it.each([[9, 24], [24, 9], [9, 9]])('preserves one-cell extents up to (%i, %i)', (xMax, yMax) => {
+    const config = { ...defaultLineClippingShareConfig(), rect: { xMin: 8, yMin: 8, xMax, yMax } }
+    expect(parseLineClippingShare(encodeLineClippingShare(config))).toEqual({ ok: true, value: config, step: null })
+  })
+
+  it('rejects a collapsed rectangle in both directions', () => {
+    const config = { ...defaultLineClippingShareConfig(), rect: { xMin: 8, yMin: 8, xMax: 8, yMax: 24 } }
+    expect(() => encodeLineClippingShare(config)).toThrow(RangeError)
+    expect(parseLineClippingShare('?mode=rectangle&grid=32&a=3,10&b=29,23&rect=8,8,8,24')).toMatchObject({ ok: false })
   })
 })
 
@@ -143,7 +145,7 @@ describe('strict share-link validation', () => {
     ['out-of-range clipping endpoint', '?mode=rectangle&grid=32&a=3,32&b=29,23&rect=8,8,24,24', 'endpoint is outside'],
     ['unsupported clipping key', '?mode=rectangle&grid=32&a=3,10&b=29,23&rect=8,8,24,24&ideal=0', 'unsupported setting'],
     ['rectangle outside grid', '?mode=rectangle&grid=32&a=3,10&b=29,23&rect=8,8,24,32', 'inside the grid'],
-    ['invalid rectangle order', '?mode=rectangle&grid=32&a=3,10&b=29,23&rect=24,8,8,24', 'two cells wide'],
+    ['invalid rectangle order', '?mode=rectangle&grid=32&a=3,10&b=29,23&rect=24,8,8,24', 'positive width'],
     ['non-convex Freeform polygon', '?mode=freeform&grid=32&a=3,13&b=29,21&poly=7,7,25,7,12,12,11,25', 'strictly convex CCW'],
     ['clockwise Freeform polygon', '?mode=freeform&grid=32&a=3,13&b=29,21&poly=7,25,21,25,25,7,7,7', 'strictly convex CCW'],
     ['incomplete polygon', '?mode=freeform&grid=32&a=3,13&b=29,21&poly=7,7,25,7,21,25', 'four coordinate pairs'],
