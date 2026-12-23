@@ -1,0 +1,31 @@
+schema: spec-driven
+githubCopilot:
+  cloudAgent: false
+skillsScope: project
+
+context: |
+  Write all OpenSpec artifacts, code, comments, UI copy, and tests in English.
+  Preserve existing Mathematical Curves, Gallery, and Wallpaper Studio workflows.
+  Reuse existing dark-theme CSS tokens from src/styles/tokens.css and maintain 44px touch targets, keyboard focus visibility, 320px zero-overflow responsiveness, and prefers-reduced-motion support.
+  Do not add new runtime npm dependencies without explicit approval.
+  Keep specifications focused strictly on product and engineering requirements.
+
+rules:
+  proposal:
+    - State explicitly what is out of scope alongside what changes.
+    - Mark any changed public route or navigation target clearly.
+  specs:
+    - Keep each requirement concise (under 500 characters) and focused on one observable behavior.
+    - Include deterministic WHEN/THEN acceptance scenarios covering edge cases, keyboard/touch accessibility, and invalid inputs.
+  tasks:
+    - Order tasks by dependency into small reviewable increments suitable for VS Code with GitHub Copilot.
+    - Include unit or browser test coverage and an explicit verification check inside each task group.
+
+operations:
+  apply:
+    guidance:
+      - Run `npm run check` after each implementation task group and `npm run test:e2e` after UI or routing task groups.
+      - Update OpenSpec artifacts instead of silently diverging from approved requirements during implementation.
+  archive:
+    guidance:
+      - Confirm all unit tests, Playwright E2E checks, and browser visual verification pass before archiving.
