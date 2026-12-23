@@ -8,6 +8,7 @@ import {
   featuredRasterizationPresets, isClipGridSize, isGridSize, lineClippingPresets,
   multiLinePresets, singleLinePresets,
 } from './presets'
+import { rasterShowcases } from './showcase'
 
 function expectPointInGrid(point: { x: number; y: number }, grid: number) {
   expect(Number.isInteger(point.x) && point.x >= 0 && point.x < grid).toBe(true)
@@ -93,5 +94,34 @@ describe('curated rasterization presets', () => {
     expect(featuredRasterizationPresets[1].href).toBe(
       '/rasterization/line-clipping?mode=freeform&grid=32&a=3,13&b=29,21&poly=7,7,25,7,21,25,11,25',
     )
+  })
+
+  it('builds showcase scenes from the featured links with domain-specific settings', () => {
+    const [stringArt, trapezoid] = rasterShowcases
+    expect(stringArt.scene).toMatchObject({
+      mode: 'string-art', grid: 64, layout: 'four-quadrant', lines: 12, palette: 'blue-amber',
+      gridLines: true, coords: true, maxStep: 48,
+    })
+    expect(stringArt.stepsPerSecond).toBe(10)
+    expect(stringArt.settings).toEqual([
+      { label: 'Grid', value: '64 × 64' },
+      { label: 'Layout', value: 'Four quadrants' },
+      { label: 'Lines per axis', value: '12' },
+      { label: 'Segments', value: '48' },
+    ])
+
+    const preset = lineClippingPresets[5]
+    expect(trapezoid.scene).toMatchObject({
+      mode: 'freeform', grid: 32, a: preset.a, b: preset.b, poly: preset.poly,
+      gridLines: true, coords: true, rasterization: false,
+    })
+    expect(trapezoid.scene.maxStep).toBe(5)
+    expect(trapezoid.stepsPerSecond).toBe(0.9)
+    expect(trapezoid.settings).toEqual([
+      { label: 'Algorithm', value: 'Cyrus–Beck' },
+      { label: 'Grid', value: '32 × 32' },
+      { label: 'Segment', value: '(3, 13) → (29, 21)' },
+      { label: 'Visible t', value: '[0.22, 0.74]' },
+    ])
   })
 })

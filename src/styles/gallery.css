@@ -103,3 +103,8 @@
 .gallery-feedback[role='alert'] {
   color: var(--danger);
 }
+
+.raster-thumbnail > canvas {
+  position: absolute;
+  inset: 0;
+}

@@ -67,4 +67,6 @@
   .live-settings div:nth-child(2) { border-top: 0; }
 }
 
-.raster-catalog-artwork > canvas { position: absolute; inset: 0; }
+.raster-catalog-artwork > canvas,
+.live-artwork > canvas { position: absolute; inset: 0; }
+.live-preview-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
