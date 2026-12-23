@@ -1,43 +1,49 @@
 # Add the Rasterization experiment
 
-> Initial proposal for specification review. No implementation or final UX design has been approved yet.
-
 ## Why
 
-Graphics Playground currently explores mathematical curves. The next educational experiment should reveal a more fundamental graphics operation: how a continuous line becomes discrete pixels and how clipping limits what is drawn. The learner should be able to inspect the calculation, not just see its final result.
+Graphics Playground currently explores continuous mathematical curves. Adding Rasterization reveals the fundamental bridge between continuous mathematics and discrete displays: how a straight line becomes individual pixels through Bresenham's integer decisions, how many straight lines create emergent curves, and how geometric clipping restricts segments to both rectangular and convex polygonal viewports.
 
 ## What Changes
 
-- Add a Rasterization experiment within the existing laboratory, discoverable from its experiment catalog.
-- Show a pixel grid, the ideal mathematical line and the discrete rasterized result. Let the visitor choose start and end points and inspect the difference.
-- Teach Bresenham's line algorithm with a deterministic step-by-step visualization, including intermediate decisions, and a way to restart or inspect the completed result.
-- Teach line clipping against a visible rectangular boundary: show input segment, boundary, accepted/clipped or rejected result, and the reasoning. The precise clipping algorithm and interaction design are specification decisions; alternatives can be explored before review.
-- Keep the shared visual language, navigation, accessibility and responsive behavior consistent with the existing app. The current curves and gallery must continue to work.
-- Produce verifiable examples, testable acceptance scenarios and real-browser visual evidence suitable for educational documentation.
-- Do not include 3D rendering, fractals, GPU pipelines, or unrelated redesigns. Algorithm comparisons beyond the agreed core are optional and require review.
+- **Multi-module experiment discovery (BREAKING navigation link target):**
+  - Add `/experiments` as the unified experiment catalog page and point the top navigation `Experiments` link to `/experiments` instead of `/curves`, while preserving all direct `/curves`, `/curves/epicycloid`, and `/curves/epitrochoid` routes.
+  - Update the catalog cards: move **Rasterization** from `Coming next` to `Available` (`/rasterization`), promote **3D Playground** to `Coming next`, and keep **Fractal Explorer** as `Planned`.
+  - Update the `About` page primary call-to-action link to `/experiments`.
+- **Home showcase and Gallery integration:**
+  - Extend the Home `Live experiment` showcase rotation (keeping `Aurora` first) with two Rasterization demonstrations (`String Art` and `Trapezoid Clip`) and add a manual `Next preview` control so visitors and reduced-motion users can browse every featured showcase directly.
+  - Add two curated Rasterization presets (`String Art` and `Trapezoid Clip`) to the `Gallery` curated presets section with live-rendered thumbnails and deep links into their respective workbenches.
+- **New Rasterization module (`/rasterization`):**
+  - Add a `/rasterization` landing page with live static preview cards for two sub-experiments: **Line Drawing** (`/rasterization/line-drawing`) and **Line Clipping** (`/rasterization/line-clipping`).
+  - **Line Drawing workbench:**
+    - `Single Line` mode: interactive `y-up` discrete pixel grid (`16`, `32`, `64`, `128`, `256` cells per side), draggable endpoints `A` and `B` plus exact numeric inputs, toggleable grid / coordinates / ideal line / pixels layers, classical integer Bresenham line algorithm (`d = 2*dMinor - dMajor`), neutral next-candidate highlighting for prediction, live step inspector, and 8 curated line presets covering all directions and edge cases.
+    - `Multi-Line Art` mode: `String Art` (curve-stitching across intersecting axes) and `Radial Lines` (all octants from a shared center) rasterized through the same integer Bresenham engine, with configurable line density, selectable color palettes, and segment-by-segment animation.
+  - **Line Clipping workbench:**
+    - `Rectangle` mode (Cohen–Sutherland): draggable segment endpoints `A` and `B`, draggable/resizable axis-aligned window, optional 9-zone `TBRL` region-code overlay, and step-by-step outcode acceptance, rejection, and boundary intersection inspection.
+    - `Freeform` mode (Cyrus–Beck): draggable 4-vertex strictly convex quadrilateral (starting directly from the current rectangle corners so visitors can form trapezoids and custom convex quads smoothly), live convexity protection with non-destructive clamping and visual feedback, half-plane / inward-normal step inspection, and shape presets (`Rectangle`, `Trapezoid`, `Parallelogram`, `Diamond`, `Custom Quadrilateral`).
+    - Optional `Show Rasterization` overlay distinguishing continuous floating-point geometric intersections on the boundary from discrete Bresenham pixels of the visible segment.
+  - **Shared workbench UX:**
+    - Opens immediately on a completed example (respecting `prefers-reduced-motion` naturally) with shared transport controls (`Restart`, `Previous Step`, `Play/Pause`, `Next Step`, `Finish`, speed selector, timeline slider).
+    - Compact mobile layout keeping the interactive grid and current step explanation visible simultaneously above the fold on `320px–390px` viewports.
+    - Human-readable, strictly validated query-parameter share links reproducing scene geometry, layer toggles, and optional paused step state.
+    - Expandable KaTeX-powered `Mathematical Insight` panels for both workbenches.
+- **Explicitly out of scope:**
+  - DDA vs. Bresenham side-by-side comparison, anti-aliasing (Xiaolin Wu), circle/ellipse/polygon-fill rasterization, Wallpaper Studio export for Rasterization, local browser preset saving for Rasterization, 3D rendering, fractals, and GPU/WebGL pipelines.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `rasterization-lab`: interactive line rasterization and clipping with inspectable algorithm steps.
+- `experiment-discovery`: Multi-module catalog routing (`/experiments`), top-level experiment navigation, catalog status progression, Home `Live experiment` showcase rotation across experiment families, and Gallery curated preset integration.
+- `rasterization-lab`: Interactive Line Drawing (integer Bresenham and Multi-Line Art) and Line Clipping (Cohen–Sutherland rectangle and Cyrus–Beck freeform convex quadrilateral) workbenches with step-by-step prediction inspection, readable share links, Mathematical Insight, and responsive accessible interaction.
 
 ### Modified Capabilities
 
-- No existing formal OpenSpec capabilities are present at the proposal's creation. Integration with existing application navigation and the catalog is in scope; existing behaviors must remain intact.
+- None. No formal capabilities existed under `openspec/specs/` prior to this change.
 
 ## Impact
 
-Expected areas include the experiment catalog (`src/components/ExperimentCatalog.tsx`), routing (`src/app/App.tsx`), a new isolated module, reusable styles/tokens, algorithm unit tests and browser tests. The actual design and file boundaries are to be determined from the current codebase. Existing deployment and tests are documented in `README.md` and `docs/milestones.md`.
-
-## Specification review handoff
-
-Before implementing:
-
-1. Inspect the current application in a real browser and read its architecture, visual tokens and test conventions. Capture current UI references where useful; choose a coherent desktop and mobile interaction and distinguish proposed mockups from actual screenshots.
-2. Expand this proposal into OpenSpec delta requirements and acceptance scenarios, then a technical design and ordered implementation tasks. Document coordinate conventions, endpoint treatment, tie-breaking, line directions, boundary inclusivity, rejected and degenerate segments, animation/step state, accessibility and bounded inputs. Resolve ambiguous choices explicitly rather than silently expanding scope.
-3. Include design references or mockups needed to execute the specification (layout, states, parameter controls, step visualization and responsive considerations), with relative links to versioned assets in this repository. Use existing design tokens. Clearly label proposed visuals.
-4. Specify unit-test cases for horizontal, vertical, diagonal, steep/shallow, reversed, negative-slope and single-point lines; fully inside, fully outside, crossing, boundary and corner clipping cases. Specify browser coverage for navigation, interaction, keyboard/touch and regressions. The tests should reflect the selected algorithm conventions.
-5. Submit the specification for review before application-code changes. Review includes scope, design, required artifacts and testable acceptance criteria. Implementation and final evidence follow separately.
-
-After implementation, capture representative actual UI states (ideal line versus pixels, a meaningful algorithm step, clipping before/after, and responsive views as applicable). Record tested configurations and the source revision; don't use design mockups as proof of functionality.
+- **App shell & discovery:** `src/app/App.tsx`, `src/components/ExperimentCatalog.tsx`, `src/pages/HomePage.tsx`, `src/pages/GalleryPage.tsx`, `src/pages/AboutPage.tsx`, and new `src/pages/ExperimentsPage.tsx`.
+- **New isolated module & pages:** `src/modules/rasterization/` (pure algorithms, presets, URL serialization/validation, Canvas 2D renderers, step playback controller, and workbench UI components) plus `src/pages/RasterizationPage.tsx`, `src/pages/LineDrawingPage.tsx`, and `src/pages/LineClippingPage.tsx`.
+- **Design references:** Proposed vector UI mockups under `openspec/changes/add-rasterization/references/`.
+- **Verification:** New Vitest unit test suites covering Bresenham, Multi-Line Art, Cohen–Sutherland, Cyrus–Beck, polygon convexity, playback controller, and URL codec; updated `tests/e2e/shell.spec.ts` and `tests/e2e/presets.spec.ts` plus new Playwright E2E suites for Line Drawing, Line Clipping, share links, and 320px/keyboard/touch accessibility.

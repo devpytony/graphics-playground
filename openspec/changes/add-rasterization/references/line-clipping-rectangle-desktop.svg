@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" role="img" aria-label="Proposed design mockup: Line Clipping desktop workbench in Rectangle Cohen-Sutherland mode">
+  <title>Proposed design mockup: Line Clipping desktop workbench in Rectangle Cohen-Sutherland mode</title>
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e9edf2; }
+    .muted { fill: #a4b5c8; }
+    .accent { fill: #85cefa; }
+    .orange { fill: #ffc284; }
+    .violet { fill: #d7bcff; }
+    .danger { fill: #ffa4a4; }
+    .dark-text { fill: #0c121a; font-weight: 700; }
+    .bold { font-weight: 700; }
+  </style>
+  <rect width="1280" height="820" fill="#0c121a"/>
+
+  <rect x="20" y="16" width="1240" height="788" rx="16" fill="#101923" stroke="#304355"/>
+  <rect x="445" y="24" width="390" height="22" rx="6" fill="#1b3648" stroke="#405267"/>
+  <text x="640" y="39" font-size="10.5" text-anchor="middle" class="accent bold">PROPOSED DESIGN MOCKUP — NOT A LIVE SCREENSHOT</text>
+  <text x="42" y="54" font-size="12" class="muted"><tspan fill="#58a8ef" font-weight="700">&lt;</tspan> <tspan fill="#ffc284" font-weight="700">&gt;</tspan>  devnull.express</text>
+  <text x="42" y="82" font-size="24" class="bold">Graphics Playground</text>
+  <rect x="860" y="52" width="104" height="34" rx="7" fill="#1b3648" stroke="#85cefa"/>
+  <text x="912.0" y="73" font-size="12" text-anchor="middle" class="accent">Experiments</text>
+  <rect x="972" y="52" width="82" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="1013.0" y="73" font-size="12" text-anchor="middle" class="">Gallery</text>
+  <rect x="1062" y="52" width="82" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="1103.0" y="73" font-size="12" text-anchor="middle" class="">About</text>
+  <rect x="1152" y="52" width="88" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="1196.0" y="73" font-size="12" text-anchor="middle" class="">GitHub ↗</text>
+  <line x1="40" y1="98" x2="1240" y2="98" stroke="#304355"/>
+  <rect x="40" y="112" width="1200" height="652" rx="12" fill="#151d26" stroke="#304355"/>
+  <text x="60" y="144" font-size="21" class="bold">Line Clipping</text>
+  <rect x="948" y="121" width="128" height="32" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="1012.0" y="141" font-size="12" text-anchor="middle" class="">Line Drawing</text>
+  <rect x="1084" y="121" width="134" height="32" rx="7" fill="#1b3648" stroke="#85cefa"/>
+  <text x="1151.0" y="141" font-size="12" text-anchor="middle" class="accent">Line Clipping</text>
+  <line x1="40" y1="162" x2="1240" y2="162" stroke="#304355"/>
+  <line x1="876" y1="176" x2="876" y2="706" stroke="#304355"/>
+  <rect x="58" y="718" width="1164" height="34" rx="7" fill="#101923" stroke="#304355"/>
+  <text x="74" y="739" font-size="12.5"><tspan fill="#85cefa">▸</tspan>  Mathematical Insight  <tspan fill="#a4b5c8" font-size="11.5">· Formulas, live values &amp; algorithm derivation</tspan></text>
+  <text x="42" y="794" font-size="11" class="muted">Technology for life, not life for technology.</text>
+  <text x="1238" y="794" font-size="11" text-anchor="end" class="muted">By <tspan fill="#85cefa">DevPyTony</tspan></text>
+
+  <rect x="58" y="176" width="800" height="396" rx="7" fill="#152635" stroke="#304355"/>
+  <rect x="812" y="186" width="36" height="36" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="830" y="209" font-size="15" text-anchor="middle">⛶</text>
+  <line x1="290.0" y1="198" x2="290.0" y2="534" stroke="#405267" stroke-opacity="0.52"/>
+  <line x1="290.0" y1="198.0" x2="626.0" y2="198.0" stroke="#405267" stroke-opacity="0.52"/>
+  <line x1="311.0" y1="198" x2="311.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="219.0" x2="626.0" y2="219.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="332.0" y1="198" x2="332.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="240.0" x2="626.0" y2="240.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="353.0" y1="198" x2="353.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="261.0" x2="626.0" y2="261.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="374.0" y1="198" x2="374.0" y2="534" stroke="#405267" stroke-opacity="0.52"/>
+  <line x1="290.0" y1="282.0" x2="626.0" y2="282.0" stroke="#405267" stroke-opacity="0.52"/>
+  <line x1="395.0" y1="198" x2="395.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="303.0" x2="626.0" y2="303.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="416.0" y1="198" x2="416.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="324.0" x2="626.0" y2="324.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="437.0" y1="198" x2="437.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="345.0" x2="626.0" y2="345.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="458.0" y1="198" x2="458.0" y2="534" stroke="#405267" stroke-opacity="0.52"/>
+  <line x1="290.0" y1="366.0" x2="626.0" y2="366.0" stroke="#405267" stroke-opacity="0.52"/>
+  <line x1="479.0" y1="198" x2="479.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="387.0" x2="626.0" y2="387.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="500.0" y1="198" x2="500.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="408.0" x2="626.0" y2="408.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="521.0" y1="198" x2="521.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="429.0" x2="626.0" y2="429.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="542.0" y1="198" x2="542.0" y2="534" stroke="#405267" stroke-opacity="0.52"/>
+  <line x1="290.0" y1="450.0" x2="626.0" y2="450.0" stroke="#405267" stroke-opacity="0.52"/>
+  <line x1="563.0" y1="198" x2="563.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="471.0" x2="626.0" y2="471.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="584.0" y1="198" x2="584.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="492.0" x2="626.0" y2="492.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="605.0" y1="198" x2="605.0" y2="534" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="290.0" y1="513.0" x2="626.0" y2="513.0" stroke="#405267" stroke-opacity="0.22"/>
+  <line x1="626.0" y1="198" x2="626.0" y2="534" stroke="#405267" stroke-opacity="0.52"/>
+  <line x1="290.0" y1="534.0" x2="626.0" y2="534.0" stroke="#405267" stroke-opacity="0.52"/>
+  <text x="295.2" y="549" font-size="9.5" text-anchor="middle" class="muted">0</text>
+  <text x="282.0" y="531.8" font-size="9.5" text-anchor="end" class="muted">0</text>
+  <text x="379.2" y="549" font-size="9.5" text-anchor="middle" class="muted">8</text>
+  <text x="282.0" y="447.8" font-size="9.5" text-anchor="end" class="muted">8</text>
+  <text x="463.2" y="549" font-size="9.5" text-anchor="middle" class="muted">16</text>
+  <text x="282.0" y="363.8" font-size="9.5" text-anchor="end" class="muted">16</text>
+  <text x="547.2" y="549" font-size="9.5" text-anchor="middle" class="muted">24</text>
+  <text x="282.0" y="279.8" font-size="9.5" text-anchor="end" class="muted">24</text>
+  <path fill="#0c121a" fill-opacity="0.58" fill-rule="evenodd" d="M 290.0 198 H 626.0 V 534 H 290.0 Z M 379.2 276.8 H 547.2 V 444.8 H 379.2 Z"/>
+  <line x1="379.2" y1="198" x2="379.2" y2="534" stroke="#85cefa" stroke-opacity="0.45" stroke-dasharray="5 4"/>
+  <line x1="547.2" y1="198" x2="547.2" y2="534" stroke="#85cefa" stroke-opacity="0.45" stroke-dasharray="5 4"/>
+  <line x1="290.0" y1="276.8" x2="626.0" y2="276.8" stroke="#85cefa" stroke-opacity="0.45" stroke-dasharray="5 4"/>
+  <line x1="290.0" y1="444.8" x2="626.0" y2="444.8" stroke="#85cefa" stroke-opacity="0.45" stroke-dasharray="5 4"/>
+  <text x="334.6" y="241.4" font-size="11" text-anchor="middle" fill="#a4b5c8" fill-opacity="0.88">1001</text>
+  <text x="463.2" y="241.4" font-size="11" text-anchor="middle" fill="#a4b5c8" fill-opacity="0.88">1000</text>
+  <text x="586.6" y="241.4" font-size="11" text-anchor="middle" fill="#a4b5c8" fill-opacity="0.88">1010</text>
+  <text x="334.6" y="364.8" font-size="11" text-anchor="middle" fill="#a4b5c8" fill-opacity="0.88">0001</text>
+  <text x="463.2" y="364.8" font-size="11" text-anchor="middle" fill="#85cefa" fill-opacity="0.88">0000</text>
+  <text x="586.6" y="364.8" font-size="11" text-anchor="middle" fill="#a4b5c8" fill-opacity="0.88">0010</text>
+  <text x="334.6" y="493.4" font-size="11" text-anchor="middle" fill="#a4b5c8" fill-opacity="0.88">0101</text>
+  <text x="463.2" y="493.4" font-size="11" text-anchor="middle" fill="#a4b5c8" fill-opacity="0.88">0100</text>
+  <text x="586.6" y="493.4" font-size="11" text-anchor="middle" fill="#a4b5c8" fill-opacity="0.88">0110</text>
+  <rect x="379.2" y="276.8" width="168.0" height="168.0" fill="none" stroke="#85cefa" stroke-width="2.2"/>
+  <rect x="374.8" y="272.2" width="9" height="9" rx="2" fill="#101923" stroke="#85cefa" stroke-width="2"/>
+  <rect x="542.8" y="272.2" width="9" height="9" rx="2" fill="#101923" stroke="#85cefa" stroke-width="2"/>
+  <rect x="542.8" y="440.2" width="9" height="9" rx="2" fill="#101923" stroke="#85cefa" stroke-width="2"/>
+  <rect x="374.8" y="440.2" width="9" height="9" rx="2" fill="#101923" stroke="#85cefa" stroke-width="2"/>
+  <line x1="326.8" y1="423.8" x2="379.2" y2="397.5" stroke="#ffa4a4" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="547.2" y1="313.5" x2="599.8" y2="287.2" stroke="#ffa4a4" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="379.2" y1="397.5" x2="547.2" y2="313.5" stroke="#ffc284" stroke-width="3.2"/>
+  <polygon points="379.2,391.5 385.2,397.5 379.2,403.5 373.2,397.5" fill="#e9edf2" stroke="#ffc284" stroke-width="2"/>
+  <polygon points="547.2,307.5 553.2,313.5 547.2,319.5 541.2,313.5" fill="#e9edf2" stroke="#ffc284" stroke-width="2"/>
+  <circle cx="326.8" cy="423.8" r="7.5" fill="#101923" stroke="#ffc284" stroke-width="2.2"/>
+  <text x="326.8" y="427.2" font-size="9.5" text-anchor="middle" class="orange bold">A</text>
+  <rect x="306.8" y="435.8" width="40" height="17" rx="4" fill="#101923" stroke="#405267"/>
+  <text x="326.8" y="447.8" font-size="9.5" text-anchor="middle" class="accent">0001</text>
+  <circle cx="599.8" cy="287.2" r="7.5" fill="#101923" stroke="#ffc284" stroke-width="2.2"/>
+  <text x="599.8" y="290.8" font-size="9.5" text-anchor="middle" class="orange bold">B</text>
+  <rect x="579.8" y="299.2" width="40" height="17" rx="4" fill="#101923" stroke="#405267"/>
+  <text x="599.8" y="311.2" font-size="9.5" text-anchor="middle" class="accent">0010</text>
+  <rect x="58" y="582" width="800" height="74" rx="8" fill="#101923" stroke="#304355"/>
+  <rect x="70" y="592" width="68" height="22" rx="5" fill="#1b3648" stroke="#304355"/>
+  <text x="104" y="607" font-size="11" text-anchor="middle" fill="#ffc284" font-weight="700">Clipped</text>
+  <rect x="146" y="592" width="131" height="22" rx="5" fill="#1b3648" stroke="#304355"/>
+  <text x="212" y="607" font-size="11" text-anchor="middle" fill="#85cefa" font-weight="700">Cohen–Sutherland</text>
+  <rect x="285.2" y="592" width="124" height="22" rx="5" fill="#1b3648" stroke="#304355"/>
+  <text x="347" y="607" font-size="11" text-anchor="middle" fill="#a4b5c8" font-weight="700">A 0001 · B 0010</text>
+  <rect x="417.2" y="592" width="88" height="22" rx="5" fill="#1b3648" stroke="#304355"/>
+  <text x="461" y="607" font-size="11" text-anchor="middle" fill="#e9edf2" font-weight="700">Step 3 / 3</text>
+  <text x="70" y="631" font-size="12">Visible segment: (8.00, 12.50) → (24.00, 20.50). Both endpoints lay outside with A &amp; B = 0000.</text>
+  <text x="70" y="648" font-size="11.5" class="muted">Clipped A against Left (x = 8) and B against Right (x = 24); updated codes 0000 | 0000 → Accepted.</text>
+
+  <text x="58" y="679" font-size="11" class="muted">Timeline</text>
+  <rect x="122" y="672" width="656" height="6" rx="3" fill="#304355"/>
+  <rect x="122" y="672" width="656" height="6" rx="3" fill="#85cefa"/>
+  <circle cx="778" cy="675" r="7" fill="#85cefa" stroke="#0c121a" stroke-width="2"/>
+  <text x="858" y="679" font-size="11" text-anchor="end" class="muted">Step 3 / 3</text>
+  <rect x="58" y="692" width="74" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="95.0" y="713" font-size="12" text-anchor="middle" class="">Restart</text>
+  <rect x="140" y="692" width="62" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="171.0" y="713" font-size="12" text-anchor="middle" class="">Prev</text>
+  <rect x="210" y="692" width="72" height="34" rx="7" fill="#85cefa" stroke="#85cefa"/>
+  <text x="246.0" y="713" font-size="12" text-anchor="middle" class="dark-text">Play</text>
+  <rect x="290" y="692" width="62" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="321.0" y="713" font-size="12" text-anchor="middle" class="">Next</text>
+  <rect x="360" y="692" width="70" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="395.0" y="713" font-size="12" text-anchor="middle" class="">Finish</text>
+  <circle cx="662" cy="709" r="4" fill="#85cefa"/>
+  <text x="672" y="713" font-size="11.5">Complete</text>
+  <text x="744" y="713" font-size="11.5" class="muted">Speed</text>
+  <rect x="790" y="692" width="68" height="34" rx="7" fill="#101923" stroke="#5e7084"/>
+  <text x="824" y="713" font-size="12" text-anchor="middle">1× ▾</text>
+
+  <text x="894" y="196" font-size="14" class="bold">Parameters</text>
+  <rect x="894" y="208" width="160" height="34" rx="7" fill="#1b3648" stroke="#85cefa"/>
+  <text x="974" y="229" font-size="12" text-anchor="middle" class="accent">Rectangle</text>
+  <rect x="1062" y="208" width="160" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="1142" y="229" font-size="12" text-anchor="middle">Freeform</text>
+  <text x="894" y="262" font-size="11.5" class="muted">Algorithm: Cohen–Sutherland (TBRL)</text>
+  <text x="894" y="284" font-size="11.5" class="muted">Grid resolution</text>
+  <rect x="894" y="292" width="328" height="34" rx="7" fill="#101923" stroke="#5e7084"/>
+  <text x="906" y="313" font-size="12">32 × 32 cells</text><text x="1208" y="313" font-size="12" text-anchor="end" class="muted">▾</text>
+  <text x="894" y="342" font-size="11.5" class="muted">Segment A</text>
+  <rect x="894" y="348" width="158" height="32" rx="7" fill="#101923" stroke="#5e7084"/>
+  <text x="906" y="368" font-size="12"><tspan class="muted">x </tspan>3</text>
+  <rect x="1064" y="348" width="158" height="32" rx="7" fill="#101923" stroke="#5e7084"/>
+  <text x="1076" y="368" font-size="12"><tspan class="muted">y </tspan>10</text>
+  <text x="894" y="400" font-size="11.5" class="muted">Segment B</text>
+  <rect x="894" y="406" width="158" height="32" rx="7" fill="#101923" stroke="#5e7084"/>
+  <text x="906" y="426" font-size="12"><tspan class="muted">x </tspan>29</text>
+  <rect x="1064" y="406" width="158" height="32" rx="7" fill="#101923" stroke="#5e7084"/>
+  <text x="1076" y="426" font-size="12"><tspan class="muted">y </tspan>23</text>
+  <text x="894" y="464" font-size="11.5" class="muted">Window: x ∈ [8, 24], y ∈ [8, 24]</text>
+  <rect x="894" y="474" width="136" height="32" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="962" y="494" font-size="11.5" text-anchor="middle">Reset window</text>
+  <rect x="894" y="520" width="15" height="15" rx="3" fill="#85cefa" stroke="#85cefa"/>
+  <text x="901.5" y="531.5" font-size="10.5" text-anchor="middle" class="dark-text">✓</text>
+  <text x="916" y="531.5" font-size="11">Show Region Codes</text>
+  <rect x="1060" y="520" width="15" height="15" rx="3" fill="#101923" stroke="#5e7084"/>
+  <text x="1082" y="531.5" font-size="11">Show Rasterization</text>
+  <rect x="894" y="550" width="15" height="15" rx="3" fill="#85cefa" stroke="#85cefa"/>
+  <text x="901.5" y="561.5" font-size="10.5" text-anchor="middle" class="dark-text">✓</text>
+  <text x="916" y="561.5" font-size="11">Grid</text>
+  <rect x="1060" y="550" width="15" height="15" rx="3" fill="#85cefa" stroke="#85cefa"/>
+  <text x="1067.5" y="561.5" font-size="10.5" text-anchor="middle" class="dark-text">✓</text>
+  <text x="1082" y="561.5" font-size="11">Coordinates</text>
+  <rect x="894" y="588" width="328" height="38" rx="7" fill="#101923" stroke="#304355"/>
+  <text x="906" y="611" font-size="12"><tspan fill="#85cefa">▸</tspan>  Presets  <tspan class="muted">(5 Rectangle + 5 Freeform)</tspan></text>
+  <rect x="894" y="636" width="328" height="38" rx="7" fill="#101923" stroke="#304355"/>
+  <text x="906" y="659" font-size="12"><tspan fill="#85cefa">▸</tspan>  Share  <tspan class="muted">?mode=rectangle&amp;codes=1...</tspan></text>
+</svg>
