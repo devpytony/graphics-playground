@@ -1,69 +1,13 @@
-import { useEffect, useId, useState } from 'react'
 import { rescalePoint } from '../algorithms/bresenham'
 import { isGridSize, multiLinePresets, singleLinePresets } from '../presets'
 import type { LineDrawingShareConfig } from '../sharing'
+import { CoordinateInput } from './CoordinateInput'
 
 interface LineDrawingControlsProps {
   config: LineDrawingShareConfig
   onSwitch: () => void
   onGeometry: (next: LineDrawingShareConfig) => void
   onAppearance: (next: LineDrawingShareConfig) => void
-}
-
-interface CoordinateProps {
-  label: string
-  max: number
-  value: number
-  onChange: (value: number) => void
-}
-
-function Coordinate({ label, max, value, onChange }: CoordinateProps) {
-  const errorId = useId()
-  const [draft, setDraft] = useState<string | null>(null)
-  const [invalid, setInvalid] = useState(false)
-
-  useEffect(() => {
-    setInvalid(false)
-    setDraft(null)
-  }, [value, max])
-
-  function commit() {
-    if (draft === null) return
-    const next = Number(draft)
-    const valid = draft !== '' && Number.isInteger(next) && next >= 0 && next <= max
-    setInvalid(!valid)
-    setDraft(null)
-    if (valid && next !== value) onChange(next)
-  }
-
-  return (
-    <div className="tool-field">
-      <label>
-        {label}
-        <input
-          type="number" inputMode="numeric" min={0} max={max} step={1}
-          value={draft ?? value}
-          aria-invalid={invalid}
-          aria-describedby={invalid ? errorId : undefined}
-          onChange={event => {
-            setInvalid(false)
-            setDraft(event.currentTarget.value)
-          }}
-          onBlur={commit}
-          onKeyDown={event => {
-            if (event.key === 'Enter') {
-              event.preventDefault()
-              commit()
-            } else if (event.key === 'Escape') {
-              setDraft(null)
-              setInvalid(false)
-            }
-          }}
-        />
-      </label>
-      {invalid && <p id={errorId} className="field-error" role="alert">Enter an integer from 0 to {max}.</p>}
-    </div>
-  )
 }
 
 const palettes = [
@@ -135,7 +79,7 @@ export function LineDrawingControls({ config, onSwitch, onGeometry, onAppearance
                 <legend>{endpoint === 'a' ? 'Start point A' : 'End point B'}</legend>
                 <div className="raster-pair">
                   {(['x', 'y'] as const).map(axis => (
-                    <Coordinate
+                    <CoordinateInput
                       key={axis}
                       label={`${endpoint.toUpperCase()} ${axis}`}
                       value={config[endpoint][axis]}

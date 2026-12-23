@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Quadrilateral } from '../types'
 import {
-  clampVertexDrag, isValidQuadrilateral, polygonToRectangle, rectangleToPolygon, translatePolygon, translateRectangle,
+  clampVertexDrag, defaultWindow, growRectangle, isValidQuadrilateral, isValidRectangle, polygonToRectangle,
+  rectangleToPolygon, rescalePolygon, rescaleRectangle, resizeRectangle, translatePolygon, translateRectangle,
 } from './polygon'
 
 const rectangle = { xMin: 8, yMin: 8, xMax: 24, yMax: 24 }
@@ -102,5 +103,54 @@ describe('non-destructive vertex drag', () => {
     expect(clampVertexDrag(minimum, 2, minimum[2], 16)).toEqual({ vertices: minimum, blocked: false })
     expect(() => clampVertexDrag(minimum, 4, minimum[2], 16)).toThrow(RangeError)
     expect(() => clampVertexDrag(square, 1, minimum[2], 16)).toThrow(RangeError)
+  })
+})
+
+describe('rectangle window editing and resolution changes', () => {
+  it('scales the default window proportionally with exact [8, 24] bounds on 32 cells', () => {
+    expect(defaultWindow(16)).toEqual({ xMin: 4, yMin: 4, xMax: 12, yMax: 12 })
+    expect(defaultWindow(32)).toEqual(rectangle)
+    expect(defaultWindow(64)).toEqual({ xMin: 16, yMin: 16, xMax: 48, yMax: 48 })
+  })
+
+  it('accepts positive in-grid integer extents, including one-cell bounding boxes', () => {
+    expect(isValidRectangle(rectangle, 32)).toBe(true)
+    expect(isValidRectangle({ xMin: 0, yMin: 0, xMax: 1, yMax: 31 }, 32)).toBe(true)
+    expect(isValidRectangle({ xMin: 4, yMin: 4, xMax: 4, yMax: 9 }, 32)).toBe(false)
+    expect(isValidRectangle({ xMin: 4, yMin: 4, xMax: 16, yMax: 9 }, 16)).toBe(false)
+    expect(isValidRectangle({ xMin: 4.5, yMin: 4, xMax: 8, yMax: 9 }, 16)).toBe(false)
+  })
+
+  it('moves only the dragged corner while keeping extents of at least 2 inside the grid', () => {
+    expect(resizeRectangle(rectangle, 0, { x: 3, y: 30 }, 32)).toEqual({ xMin: 3, yMin: 22, xMax: 24, yMax: 24 })
+    expect(resizeRectangle(rectangle, 1, { x: 0, y: -4 }, 32)).toEqual({ xMin: 8, yMin: 0, xMax: 10, yMax: 24 })
+    expect(resizeRectangle(rectangle, 2, { x: 40, y: 9 }, 32)).toEqual({ xMin: 8, yMin: 8, xMax: 31, yMax: 10 })
+    expect(resizeRectangle(rectangle, 3, { x: 30, y: 30 }, 32)).toEqual({ xMin: 22, yMin: 8, xMax: 24, yMax: 30 })
+    expect(rectangle).toEqual({ xMin: 8, yMin: 8, xMax: 24, yMax: 24 })
+    expect(() => resizeRectangle(rectangle, 4, { x: 0, y: 0 }, 32)).toThrow(RangeError)
+  })
+
+  it('leaves an axis unchanged when a one-cell rectangle cannot keep its fixed corner', () => {
+    expect(resizeRectangle({ xMin: 0, yMin: 5, xMax: 1, yMax: 9 }, 0, { x: 5, y: 0 }, 32))
+      .toEqual({ xMin: 0, yMin: 0, xMax: 1, yMax: 9 })
+    expect(resizeRectangle({ xMin: 30, yMin: 5, xMax: 31, yMax: 9 }, 2, { x: 0, y: 12 }, 32))
+      .toEqual({ xMin: 30, yMin: 5, xMax: 31, yMax: 12 })
+  })
+
+  it('grows a narrow bounding box to the smallest valid Freeform rectangle inside the grid', () => {
+    const grown = growRectangle(polygonToRectangle(narrow), 16)
+    expect(grown).toEqual({ xMin: 0, yMin: 0, xMax: 2, yMax: 7 })
+    expect(isValidQuadrilateral(rectangleToPolygon(grown), 16)).toBe(true)
+    expect(growRectangle({ xMin: 30, yMin: 10, xMax: 31, yMax: 20 }, 32)).toEqual({ xMin: 29, yMin: 10, xMax: 31, yMax: 20 })
+    expect(growRectangle(rectangle, 32)).toEqual(rectangle)
+  })
+
+  it('rescales windows by cell centers and falls back to the default window if they collapse', () => {
+    expect(rescaleRectangle(rectangle, 32, 16)).toEqual({ xMin: 4, yMin: 4, xMax: 12, yMax: 12 })
+    expect(rescaleRectangle(rectangle, 32, 64)).toEqual({ xMin: 17, yMin: 17, xMax: 49, yMax: 49 })
+    expect(rescaleRectangle({ xMin: 8, yMin: 8, xMax: 9, yMax: 20 }, 32, 16)).toEqual(defaultWindow(16))
+    expect(rescalePolygon(trapezoid, 32, 16)).toEqual([{ x: 3, y: 3 }, { x: 12, y: 3 }, { x: 10, y: 12 }, { x: 5, y: 12 }])
+    expect(rescalePolygon(minimum, 16, 32)).toEqual([{ x: 1, y: 1 }, { x: 5, y: 1 }, { x: 5, y: 5 }, { x: 1, y: 5 }])
+    expect(rescalePolygon(narrow, 64, 16)).toEqual(rectangleToPolygon(defaultWindow(16)))
   })
 })

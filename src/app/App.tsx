@@ -8,6 +8,7 @@ import { HomePage } from '../pages/HomePage'
 
 const CurvePage = lazy(() => import('../pages/CurvePage').then(module => ({ default: module.CurvePage })))
 const LineDrawingPage = lazy(() => import('../pages/LineDrawingPage').then(module => ({ default: module.LineDrawingPage })))
+const LineClippingPage = lazy(() => import('../pages/LineClippingPage').then(module => ({ default: module.LineClippingPage })))
 
 const titles: Record<string, string> = {
   '/': 'Graphics Playground',
@@ -15,6 +16,7 @@ const titles: Record<string, string> = {
   '/curves/epicycloid': 'Epicycloid',
   '/curves/epitrochoid': 'Epitrochoid',
   '/rasterization/line-drawing': 'Line Drawing',
+  '/rasterization/line-clipping': 'Line Clipping',
   '/gallery': 'Gallery',
   '/about': 'About Graphics Playground',
 }
@@ -65,6 +67,7 @@ export function App() {
             <Route path="/curves/epicycloid" element={<CurvePage key={`epicycloid${search}`} kind="epicycloid" />} />
             <Route path="/curves/epitrochoid" element={<CurvePage key={`epitrochoid${search}`} kind="epitrochoid" />} />
             <Route path="/rasterization/line-drawing" element={<LineDrawingPage key={search} />} />
+            <Route path="/rasterization/line-clipping" element={<LineClippingPage key={search} />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<section className="panel page-panel">

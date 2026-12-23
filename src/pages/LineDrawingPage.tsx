@@ -88,7 +88,7 @@ export function LineDrawingPage() {
         <h1 id="workbench-title">Line Drawing</h1>
         <nav className="curve-nav raster-nav" aria-label="Rasterization">
           <NavLink to="/rasterization/line-drawing">Line Drawing</NavLink>
-          <button type="button" className="button" disabled>Line Clipping</button>
+          <NavLink to="/rasterization/line-clipping">Line Clipping</NavLink>
         </nav>
       </div>
       {error && <p className="share-error field-error" role="alert">{error}</p>}
