@@ -10,7 +10,7 @@
 ## 2. Presets, Shareable URL Codec, and Step Playback Controller
 
 - [x] 2.1 Create `src/modules/rasterization/presets.ts` defining all 8 Single-Line presets, 3 Multi-Line Art presets, 10 Line Clipping presets, and the 2 featured showcase/gallery descriptors (`String Art`, `Trapezoid Clip`), with `presets.test.ts` verifying every preset validates within bounds, preserves convexity, and produces deterministic traces; verify with `npm run check`.
-- [ ] 2.2 Create `src/modules/rasterization/sharing.ts` implementing canonical human-readable query-parameter encoding, strict validation (`<= 1,800` chars, coordinate bounds, convexity, optional mid-run `step`), and safe fallback error messages, with `sharing.test.ts` verifying valid round-trips and rejecting malformed, duplicate, out-of-range, non-convex, and oversized URLs; verify with `npm run check`.
+- [x] 2.2 Create `src/modules/rasterization/sharing.ts` implementing canonical human-readable query-parameter encoding, strict validation (`<= 1,800` chars, coordinate bounds, convexity, optional mid-run `step`), and safe fallback error messages, with `sharing.test.ts` verifying valid round-trips and rejecting malformed, duplicate, out-of-range, non-convex, and oversized URLs; verify with `npm run check`.
 - [ ] 2.3 Create `src/modules/rasterization/playback/stepController.ts` implementing discrete step playback (`Restart` to Step 0 paused, `Previous Step`, `Play/Pause`, `Next Step`, `Finish`, `seek`, speed multipliers, and tab-visibility pause), with `stepController.test.ts` using a deterministic clock to verify all state transitions; verify with `npm run check`.
 
 ## 3. Canvas 2D Renderers and Shared Workbench Primitives
