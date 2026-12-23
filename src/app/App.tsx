@@ -3,8 +3,10 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 're
 import { newTab } from '../components/newTab'
 import { AboutPage } from '../pages/AboutPage'
 import { CurvesPage } from '../pages/CurvesPage'
+import { ExperimentsPage } from '../pages/ExperimentsPage'
 import { GalleryPage } from '../pages/GalleryPage'
 import { HomePage } from '../pages/HomePage'
+import { RasterizationPage } from '../pages/RasterizationPage'
 
 const CurvePage = lazy(() => import('../pages/CurvePage').then(module => ({ default: module.CurvePage })))
 const LineDrawingPage = lazy(() => import('../pages/LineDrawingPage').then(module => ({ default: module.LineDrawingPage })))
@@ -12,9 +14,11 @@ const LineClippingPage = lazy(() => import('../pages/LineClippingPage').then(mod
 
 const titles: Record<string, string> = {
   '/': 'Graphics Playground',
+  '/experiments': 'Experiments',
   '/curves': 'Mathematical Curves',
   '/curves/epicycloid': 'Epicycloid',
   '/curves/epitrochoid': 'Epitrochoid',
+  '/rasterization': 'Rasterization',
   '/rasterization/line-drawing': 'Line Drawing',
   '/rasterization/line-clipping': 'Line Clipping',
   '/gallery': 'Gallery',
@@ -26,13 +30,15 @@ export const repositoryUrl = 'https://github.com/devpytony/graphics-playground'
 export function App() {
   const { pathname, search } = useLocation()
   const navigation = useNavigationType()
+  const path = pathname.replace(/\/+$/, '') || '/'
+  const inExperiments = path === '/experiments' || /^\/(curves|rasterization)(\/|$)/.test(path)
 
   useEffect(() => {
-    const page = titles[pathname.replace(/\/+$/, '') || '/'] ?? 'Page not found'
-    document.title = pathname === '/'
+    const page = titles[path] ?? 'Page not found'
+    document.title = path === '/'
       ? 'Graphics Playground · devnull.express'
       : `${page} · Graphics Playground · devnull.express`
-  }, [pathname])
+  }, [path])
 
   useEffect(() => {
     if (navigation !== 'POP') window.scrollTo(0, 0)
@@ -53,7 +59,7 @@ export function App() {
             : <Link className="site-title" to="/">Graphics Playground</Link>}
         </div>
         <nav className="site-nav" aria-label="Main navigation">
-          <NavLink to="/curves">Experiments</NavLink>
+          <Link to="/experiments" aria-current={inExperiments ? 'page' : undefined}>Experiments</Link>
           <NavLink to="/gallery">Gallery</NavLink>
           <NavLink to="/about">About</NavLink>
           <a href={repositoryUrl} {...newTab}>GitHub <span aria-hidden="true">↗</span></a>
@@ -63,9 +69,11 @@ export function App() {
         <Suspense fallback={<p className="panel page-panel" role="status">Loading experiment…</p>}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/experiments" element={<ExperimentsPage />} />
             <Route path="/curves" element={<CurvesPage />} />
             <Route path="/curves/epicycloid" element={<CurvePage key={`epicycloid${search}`} kind="epicycloid" />} />
             <Route path="/curves/epitrochoid" element={<CurvePage key={`epitrochoid${search}`} kind="epitrochoid" />} />
+            <Route path="/rasterization" element={<RasterizationPage />} />
             <Route path="/rasterization/line-drawing" element={<LineDrawingPage key={search} />} />
             <Route path="/rasterization/line-clipping" element={<LineClippingPage key={search} />} />
             <Route path="/gallery" element={<GalleryPage />} />

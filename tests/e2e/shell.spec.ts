@@ -2,9 +2,13 @@ import { expect, test } from '@playwright/test';
 
 const routes = [
   ['/', 'Graphics Playground'],
+  ['/experiments', 'Experiments'],
   ['/curves', 'Mathematical Curves'],
   ['/curves/epicycloid', 'Epicycloid'],
   ['/curves/epitrochoid', 'Epitrochoid'],
+  ['/rasterization', 'Rasterization'],
+  ['/rasterization/line-drawing', 'Line Drawing'],
+  ['/rasterization/line-clipping', 'Line Clipping'],
   ['/gallery', 'Gallery'],
   ['/about', 'About Graphics Playground'],
 ] as const;
@@ -15,6 +19,12 @@ for (const [path, title] of routes) {
 
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+    const experiments = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Experiments' });
+    if (/^\/(experiments|curves|rasterization)/.test(path)) {
+      await expect(experiments).toHaveAttribute('aria-current', 'page');
+    } else {
+      await expect(experiments).not.toHaveAttribute('aria-current');
+    }
     await expect(page.locator('header').getByRole('link', { name: 'devnull.express' }))
       .toHaveAttribute('href', /^https:\/\/devnull\.express\/?$/);
 
@@ -42,8 +52,55 @@ test('navigates by keyboard with a visible focus indicator', async ({ page }) =>
   await expect(experiments).toBeFocused();
   await expect(experiments).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/curves$/);
+  await expect(page).toHaveURL(/\/experiments$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Experiments', exact: true })).toBeVisible();
   await expect(experiments).toHaveAttribute('aria-current', 'page');
+});
+
+for (const path of ['/', '/experiments']) {
+  test(`shows catalog availability on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const catalog = page.getByRole('region', { name: 'Experiments', exact: true });
+    for (const [name, href] of [['Mathematical Curves', '/curves'], ['Rasterization', '/rasterization']]) {
+      const card = catalog.getByRole('link', { name: new RegExp(`^.*${name}`) });
+      await expect(card).toHaveAttribute('href', href);
+      await expect(card).toContainText('Available');
+    }
+    for (const [name, status] of [['3D Playground', 'Coming next'], ['Fractal Explorer', 'Planned']]) {
+      const card = catalog.locator('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
+      await expect(card).toContainText(status);
+      await expect(card.getByRole('link')).toHaveCount(0);
+    }
+    await catalog.getByRole('link', { name: /Rasterization/ }).click();
+    await expect(page).toHaveURL(/\/rasterization$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Rasterization', exact: true })).toBeVisible();
+  });
+}
+
+test('opens both rasterization workbenches from rendered previews', async ({ page }) => {
+  await page.goto('/rasterization');
+  for (const [name, artwork, href] of [
+    ['Line Drawing', 'The Staircase artwork', '/rasterization/line-drawing'],
+    ['Line Clipping', 'Clipped — Both Outside artwork', '/rasterization/line-clipping'],
+  ]) {
+    const card = page.getByRole('link', { name: new RegExp(name) });
+    await expect(card).toHaveAttribute('href', href);
+    const blank = await card.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+      const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+      return pixels.every((value, index) => value === pixels[index % 4]);
+    });
+    expect(blank).toBe(false);
+    await expect(card.locator('canvas')).toHaveAttribute('aria-label', artwork);
+  }
+  await page.getByRole('link', { name: /Line Clipping/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Line Clipping', exact: true })).toBeVisible();
+});
+
+test('sends the About call to action to the experiments catalog', async ({ page }) => {
+  await page.goto('/about');
+  await page.getByRole('link', { name: 'Explore the experiments' }).click();
+  await expect(page).toHaveURL(/\/experiments$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Experiments', exact: true })).toBeVisible();
 });
 
 test.describe('320px touch layout', () => {
@@ -76,7 +133,7 @@ test.describe('reduced motion', () => {
   test('keeps experiment navigation usable without active animations', async ({ page }) => {
     await page.goto('/');
     await page.locator('header').getByRole('link', { name: 'Experiments' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Mathematical Curves' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Experiments' })).toBeVisible();
     const activeAnimations = await page.evaluate(() => document.getAnimations()
       .filter(animation => animation.playState === 'running').length);
     expect(activeAnimations).toBe(0);

@@ -66,3 +66,5 @@
   .live-settings { grid-template-columns: minmax(0, 1fr); }
   .live-settings div:nth-child(2) { border-top: 0; }
 }
+
+.raster-catalog-artwork > canvas { position: absolute; inset: 0; }
