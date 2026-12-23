@@ -39,6 +39,22 @@
 .raster-insight-content a { display: flex; align-items: center; min-height: 44px; justify-self: start; font-size: .82rem; }
 .raster-formula { min-width: 0; overflow-x: auto; padding: .55rem; background: var(--canvas); border-radius: var(--radius-button); }
 .raster-formula .katex { font-size: 1.05em; }
+.raster-parameters { display: grid; gap: .65rem; min-width: 0; font-size: .81rem; }
+.raster-parameters fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.raster-parameters legend { color: var(--muted); padding: 0; margin-bottom: .25rem; }
+.raster-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.raster-pair .button, .raster-presets .button, .raster-nav .button { white-space: normal; overflow-wrap: anywhere; }
+.raster-pair .button { padding-inline: .3rem; }
+.raster-pair .button[aria-pressed='true'] { background: var(--active-surface); color: var(--accent); border-color: var(--accent); }
+.raster-pair .tool-field { align-content: start; }
+.raster-pair .tool-field label { display: grid; gap: .2rem; min-width: 0; }
+.raster-parameters .muted { font-size: .76rem; }
+.raster-layers { row-gap: 0; }
+.raster-layers label { display: flex; align-items: center; gap: .4rem; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.raster-layers input { flex: none; margin: 0; width: 1rem; height: 1rem; accent-color: var(--accent); }
+.raster-density { display: grid; grid-template-columns: 1fr auto; align-items: center; color: var(--muted); }
+.raster-density span { color: var(--text); }
+.raster-density input { grid-column: 1 / -1; width: 100%; min-width: 0; min-height: 44px; margin: 0; accent-color: var(--accent); }
 
 /* A floating button would cover the top-right cells on narrow stages. */
 @container (max-width: 41rem) {

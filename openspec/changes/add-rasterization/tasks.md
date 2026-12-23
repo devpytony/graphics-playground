@@ -21,7 +21,7 @@
 
 ## 4. Line Drawing Workbench
 
-- [ ] 4.1 Implement `src/modules/rasterization/components/LineDrawingControls.tsx` and `src/pages/LineDrawingPage.tsx` integrating `Single Line` and `Multi-Line Art` (`String Art`, `Radial Lines`), direct mouse/touch endpoint dragging, exact integer inputs with inline validation, resolution rescaling, independent layer toggles, presets, readable share links, and KaTeX `Mathematical Insight`; verify with `npm run check`.
+- [x] 4.1 Implement `src/modules/rasterization/components/LineDrawingControls.tsx` and `src/pages/LineDrawingPage.tsx` integrating `Single Line` and `Multi-Line Art` (`String Art`, `Radial Lines`), direct mouse/touch endpoint dragging, exact integer inputs with inline validation, resolution rescaling, independent layer toggles, presets, readable share links, and KaTeX `Mathematical Insight`; verify with `npm run check`.
 - [ ] 4.2 Add `tests/e2e/rasterization-line-drawing.spec.ts` verifying initial completed load, `Restart` pausing at Step 0 with neutral candidates on `(2, 2) -> (15, 7)`, three consecutive `Next Step` decisions, `One Pixel Difference` preset, resolution change (`16 -> 32 -> 64`), `String Art` and `Radial Lines` playback, share URL restore (including paused step and malformed-URL fallback alert), and `Mathematical Insight`; verify with `npm run test:e2e -- rasterization-line-drawing`.
 
 ## 5. Line Clipping Workbench
