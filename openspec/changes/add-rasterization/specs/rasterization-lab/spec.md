@@ -6,12 +6,12 @@ Provides interactive Line Drawing (integer Bresenham rasterization and Multi-Lin
 
 ## ADDED Requirements
 
-### Requirement: Rasterization module landing page and workbench switcher
-The application SHALL provide `/rasterization` presenting preview cards for `Line Drawing` (`/rasterization/line-drawing`) and `Line Clipping` (`/rasterization/line-clipping`), and each workbench SHALL include an internal switcher between both experiments and update `document.title` accordingly.
+### Requirement: Rasterization entry points and workbench switcher
+The `/experiments` page SHALL include a `Rasterization` section with preview cards for `Line Drawing` (`/rasterization/line-drawing`) and `Line Clipping` (`/rasterization/line-clipping`), `/rasterization` SHALL redirect to that section, and each workbench SHALL include an internal switcher between both experiments and update `document.title` accordingly.
 
-#### Scenario: Visiting the Rasterization landing page
-- **WHEN** a visitor navigates directly to `/rasterization`
-- **THEN** the page displays the level-1 heading `Rasterization` and two interactive cards (`Line Drawing` and `Line Clipping`) with rendered canvas previews
+#### Scenario: Opening the Rasterization section
+- **WHEN** a visitor navigates directly to `/rasterization` or opens `/experiments#rasterization`
+- **THEN** the application shows `/experiments#rasterization` with the `Rasterization` section heading in view and two interactive cards (`Line Drawing` and `Line Clipping`) with rendered canvas previews
 
 #### Scenario: Switching between Line Drawing and Line Clipping
 - **WHEN** a visitor on `/rasterization/line-drawing` activates `Line Clipping` in the workbench header navigation

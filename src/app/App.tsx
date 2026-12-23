@@ -1,12 +1,10 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { newTab } from '../components/newTab'
 import { AboutPage } from '../pages/AboutPage'
-import { CurvesPage } from '../pages/CurvesPage'
 import { ExperimentsPage } from '../pages/ExperimentsPage'
 import { GalleryPage } from '../pages/GalleryPage'
 import { HomePage } from '../pages/HomePage'
-import { RasterizationPage } from '../pages/RasterizationPage'
 
 const CurvePage = lazy(() => import('../pages/CurvePage').then(module => ({ default: module.CurvePage })))
 const LineDrawingPage = lazy(() => import('../pages/LineDrawingPage').then(module => ({ default: module.LineDrawingPage })))
@@ -15,25 +13,29 @@ const LineClippingPage = lazy(() => import('../pages/LineClippingPage').then(mod
 const titles: Record<string, string> = {
   '/': 'Graphics Playground',
   '/experiments': 'Experiments',
-  '/curves': 'Mathematical Curves',
   '/curves/epicycloid': 'Epicycloid',
   '/curves/epitrochoid': 'Epitrochoid',
-  '/rasterization': 'Rasterization',
   '/rasterization/line-drawing': 'Line Drawing',
   '/rasterization/line-clipping': 'Line Clipping',
   '/gallery': 'Gallery',
   '/about': 'About Graphics Playground',
 }
 
+const familyRedirects: Record<string, string> = {
+  '/curves': '/experiments#curves',
+  '/rasterization': '/experiments#rasterization',
+}
+
 export const repositoryUrl = 'https://github.com/devpytony/graphics-playground'
 
 export function App() {
-  const { pathname, search } = useLocation()
+  const { pathname, search, hash } = useLocation()
   const navigation = useNavigationType()
   const path = pathname.replace(/\/+$/, '') || '/'
   const inExperiments = path === '/experiments' || /^\/(curves|rasterization)(\/|$)/.test(path)
 
   useEffect(() => {
+    if (path in familyRedirects) return
     const page = titles[path] ?? 'Page not found'
     document.title = path === '/'
       ? 'Graphics Playground · devnull.express'
@@ -41,8 +43,10 @@ export function App() {
   }, [path])
 
   useEffect(() => {
-    if (navigation !== 'POP') window.scrollTo(0, 0)
-  }, [navigation, pathname, search])
+    const target = hash ? document.getElementById(hash.slice(1)) : null
+    if (target) target.scrollIntoView()
+    else if (navigation !== 'POP') window.scrollTo(0, 0)
+  }, [navigation, pathname, search, hash])
 
   return (
     <div className="site-shell">
@@ -70,10 +74,11 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/experiments" element={<ExperimentsPage />} />
-            <Route path="/curves" element={<CurvesPage />} />
+            {Object.entries(familyRedirects).map(([from, to]) => (
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />
+            ))}
             <Route path="/curves/epicycloid" element={<CurvePage key={`epicycloid${search}`} kind="epicycloid" />} />
             <Route path="/curves/epitrochoid" element={<CurvePage key={`epitrochoid${search}`} kind="epitrochoid" />} />
-            <Route path="/rasterization" element={<RasterizationPage />} />
             <Route path="/rasterization/line-drawing" element={<LineDrawingPage key={search} />} />
             <Route path="/rasterization/line-clipping" element={<LineClippingPage key={search} />} />
             <Route path="/gallery" element={<GalleryPage />} />

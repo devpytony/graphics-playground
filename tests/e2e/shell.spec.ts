@@ -1,12 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 const routes = [
   ['/', 'Graphics Playground'],
   ['/experiments', 'Experiments'],
-  ['/curves', 'Mathematical Curves'],
   ['/curves/epicycloid', 'Epicycloid'],
   ['/curves/epitrochoid', 'Epitrochoid'],
-  ['/rasterization', 'Rasterization'],
   ['/rasterization/line-drawing', 'Line Drawing'],
   ['/rasterization/line-clipping', 'Line Clipping'],
   ['/gallery', 'Gallery'],
@@ -57,42 +55,89 @@ test('navigates by keyboard with a visible focus indicator', async ({ page }) =>
   await expect(experiments).toHaveAttribute('aria-current', 'page');
 });
 
-for (const path of ['/', '/experiments']) {
-  test(`shows catalog availability on ${path}`, async ({ page }) => {
-    await page.goto(path);
-    const catalog = page.getByRole('region', { name: 'Experiments', exact: true });
-    for (const [name, href] of [['Mathematical Curves', '/curves'], ['Rasterization', '/rasterization']]) {
-      const card = catalog.getByRole('link', { name: new RegExp(`^.*${name}`) });
+async function expectRenderedPreview(card: Locator) {
+  await expect.poll(() => card.locator('canvas').evaluateAll((canvases: HTMLCanvasElement[]) => canvases.every(canvas => {
+    const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+    return pixels.every((value, index) => value === pixels[index % 4]);
+  }))).toBe(false);
+}
+
+function expectUpcomingCards(scope: Locator) {
+  return Promise.all([['3D Playground', 'Coming next'], ['Fractal Explorer', 'Planned']].map(async ([name, status]) => {
+    const card = scope.locator('article').filter({ has: scope.page().getByRole('heading', { name, exact: true }) });
+    await expect(card).toContainText(status);
+    await expect(card.getByRole('link')).toHaveCount(0);
+  }));
+}
+
+test('shows catalog availability on /', async ({ page }) => {
+  await page.goto('/');
+  const catalog = page.getByRole('region', { name: 'Experiments', exact: true });
+  for (const [name, href] of [['Mathematical Curves', '/experiments#curves'], ['Rasterization', '/experiments#rasterization']]) {
+    const card = catalog.getByRole('link', { name: new RegExp(`^.*${name}`) });
+    await expect(card).toHaveAttribute('href', href);
+    await expect(card).toContainText('Available');
+  }
+  await expectUpcomingCards(catalog);
+  await catalog.getByRole('link', { name: /Rasterization/ }).click();
+  await expect(page).toHaveURL(/\/experiments#rasterization$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Experiments', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Rasterization', exact: true })).toBeInViewport();
+});
+
+test('groups every experiment family into sections on /experiments', async ({ page }) => {
+  await page.goto('/experiments');
+  const sections = page.locator('main section section');
+  await expect(sections.getByRole('heading', { level: 2 })).toHaveText([/Mathematical Curves$/, /Rasterization$/, /^Coming next$/]);
+  for (const [family, cards] of [
+    ['Mathematical Curves', [['Epicycloid', /^\/curves\/epicycloid\?config=/], ['Epitrochoid', /^\/curves\/epitrochoid\?config=/]]],
+    ['Rasterization', [['Line Drawing', /^\/rasterization\/line-drawing$/], ['Line Clipping', /^\/rasterization\/line-clipping$/]]],
+  ] as const) {
+    const section = page.getByRole('region', { name: family, exact: true });
+    await expect(section.getByRole('link')).toHaveCount(cards.length);
+    for (const [name, href] of cards) {
+      const card = section.getByRole('link').filter({ has: page.getByRole('heading', { level: 3, name, exact: true }) });
       await expect(card).toHaveAttribute('href', href);
-      await expect(card).toContainText('Available');
+      await expect(card).toContainText('Open experiment');
+      await expectRenderedPreview(card);
     }
-    for (const [name, status] of [['3D Playground', 'Coming next'], ['Fractal Explorer', 'Planned']]) {
-      const card = catalog.locator('article').filter({ has: page.getByRole('heading', { name, exact: true }) });
-      await expect(card).toContainText(status);
-      await expect(card.getByRole('link')).toHaveCount(0);
-    }
-    await catalog.getByRole('link', { name: /Rasterization/ }).click();
-    await expect(page).toHaveURL(/\/rasterization$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Rasterization', exact: true })).toBeVisible();
+  }
+  await expectUpcomingCards(page.getByRole('region', { name: 'Coming next', exact: true }));
+
+  await page.locator('#main-content').focus();
+  await page.keyboard.press('Tab');
+  const first = page.getByRole('link', { name: /Epicycloid/ });
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS('outline-style', 'solid');
+});
+
+for (const [legacy, id, family] of [['/curves', 'curves', 'Mathematical Curves'], ['/rasterization', 'rasterization', 'Rasterization']]) {
+  test(`redirects ${legacy} to its section on /experiments`, async ({ page }) => {
+    const response = await page.goto(legacy);
+
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveURL(new RegExp(`/experiments#${id}$`));
+    await expect(page).toHaveTitle('Experiments · Graphics Playground · devnull.express');
+    await expect(page.getByRole('heading', { level: 1, name: 'Experiments', exact: true })).toBeAttached();
+    await expect(page.getByRole('heading', { level: 2, name: family, exact: true })).toBeInViewport();
+    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Experiments' }))
+      .toHaveAttribute('aria-current', 'page');
   });
 }
 
 test('opens both rasterization workbenches from rendered previews', async ({ page }) => {
-  await page.goto('/rasterization');
+  await page.goto('/experiments');
+  const section = page.getByRole('region', { name: 'Rasterization', exact: true });
   for (const [name, artwork, href] of [
     ['Line Drawing', 'The Staircase artwork', '/rasterization/line-drawing'],
     ['Line Clipping', 'Clipped — Both Outside artwork', '/rasterization/line-clipping'],
   ]) {
-    const card = page.getByRole('link', { name: new RegExp(name) });
+    const card = section.getByRole('link', { name: new RegExp(name) });
     await expect(card).toHaveAttribute('href', href);
-    const blank = await card.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
-      const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
-      return pixels.every((value, index) => value === pixels[index % 4]);
-    });
-    expect(blank).toBe(false);
+    await expectRenderedPreview(card);
     await expect(card.locator('canvas')).toHaveAttribute('aria-label', artwork);
   }
-  await page.getByRole('link', { name: /Line Clipping/ }).click();
+  await section.getByRole('link', { name: /Line Clipping/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Line Clipping', exact: true })).toBeVisible();
 });
 
