@@ -27,7 +27,7 @@
 ## 5. Line Clipping Workbench
 
 - [x] 5.1 Implement `src/modules/rasterization/components/LineClippingControls.tsx` and `src/pages/LineClippingPage.tsx` integrating `Rectangle` (Cohen–Sutherland + `Show Region Codes`) and `Freeform` (Cyrus–Beck + 4 draggable vertices + convexity enforcement with ghost/error feedback), window translation, `Rectangle <-> Freeform` transitions, `Reset window`, `Show Rasterization`, presets, readable share links, and KaTeX `Mathematical Insight`; verify with `npm run check`.
-- [ ] 5.2 Add `tests/e2e/rasterization-line-clipping.spec.ts` verifying `Show Region Codes` 9-zone overlay, both-outside crossing vs missing presets, switching `Rectangle -> Freeform` and dragging top vertices into a trapezoid with live updates, blocking non-convex vertex drags and invalid numeric edits with feedback, toggling `Show Rasterization`, converting `Freeform -> Rectangle`, `Reset window`, and share URL round-trip/fallback; verify with `npm run test:e2e -- rasterization-line-clipping`.
+- [x] 5.2 Add `tests/e2e/rasterization-line-clipping.spec.ts` verifying `Show Region Codes` 9-zone overlay, both-outside crossing vs missing presets, switching `Rectangle -> Freeform` and dragging top vertices into a trapezoid with live updates, blocking non-convex vertex drags and invalid numeric edits with feedback, toggling `Show Rasterization`, converting `Freeform -> Rectangle`, `Reset window`, and share URL round-trip/fallback; verify with `npm run test:e2e -- rasterization-line-clipping`.
 
 ## 6. Multi-Module Discovery, Home Showcase, and Gallery Integration
 
