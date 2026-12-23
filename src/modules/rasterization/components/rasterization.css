@@ -31,6 +31,8 @@
 .raster-transport { gap: .2rem; min-width: 0; }
 .raster-transport .button { min-width: 44px; }
 .raster-transport .button span[aria-hidden] { display: none; }
+.raster-transport .timeline { flex-wrap: wrap; }
+.raster-transport .timeline input { flex: 1 1 6rem; }
 .raster-transport .timeline span { flex: none; }
 .workbench:has(.raster-stage) .share-tools .button { white-space: normal; overflow-wrap: anywhere; }
 .raster-insight, .raster-insight-content { min-width: 0; }
@@ -93,8 +95,7 @@
   .raster-transport .button span:first-child { display: none; }
   .raster-transport .button span[aria-hidden] { display: inline; font-size: 1.1rem; }
   .raster-transport .transport-actions { row-gap: .25rem; }
-  .raster-transport .timeline { flex-wrap: wrap; gap: .35rem; font-size: .72rem; }
-  .raster-transport .timeline input { flex-basis: 44px; }
+  .raster-transport .timeline { gap: .35rem; font-size: .72rem; }
   .raster-transport .speed-select { flex-wrap: wrap; }
   .raster-insight-content { font-size: .85rem; }
 }

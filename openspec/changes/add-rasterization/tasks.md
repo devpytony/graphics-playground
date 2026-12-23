@@ -36,7 +36,7 @@
 
 ## 7. Cross-Cutting Accessibility, Responsive, and Release Verification
 
-- [ ] 7.1 Add `tests/e2e/rasterization-a11y.spec.ts` verifying zero horizontal overflow at `320 x 720` and `390 x 844`, simultaneous initial-viewport visibility of the canvas and `StepInspector` on mobile, `>= 44px` interactive touch targets, keyboard fullscreen fallback and focus return, `200%` text scaling, and `prefers-reduced-motion: reduce`; verify with `npm run test:e2e -- rasterization-a11y`.
+- [x] 7.1 Add `tests/e2e/rasterization-a11y.spec.ts` verifying zero horizontal overflow at `320 x 720` and `390 x 844`, simultaneous initial-viewport visibility of the canvas and `StepInspector` on mobile, `>= 44px` interactive touch targets, keyboard fullscreen fallback and focus return, `200%` text scaling, and `prefers-reduced-motion: reduce`; verify with `npm run test:e2e -- rasterization-a11y`.
 - [ ] 7.2 Run the full validation gate (`npm run check`, `npm run build`, full `npm run test:e2e`, and Docker Compose Nginx verification confirming HTTP 200 on `/experiments`, `/rasterization`, `/rasterization/line-drawing`, `/rasterization/line-clipping`, and all preserved routes) with zero regressions.
 
 ## Workflow follow-up
