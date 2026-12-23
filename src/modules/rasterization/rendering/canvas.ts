@@ -65,18 +65,21 @@ export function paintPixel({ context, view }: RasterCanvas, point: Point, color:
   context.fillRect(x - size / 2, y - size / 2, size, size)
 }
 
-export function paintEndpoints({ context, view, colors }: RasterCanvas, { a, b }: Segment) {
+export function paintEndpoints({ context, view, colors }: RasterCanvas, { a, b }: Segment, current?: Point) {
   const overlap = a.x === b.x && a.y === b.y
   function handle(point: Point, label: string) {
     const { x, y } = view.project(point)
+    const radius = overlap ? 11 : 8
+    // On small cells the handle can completely cover the current pixel.
+    const highlight = current?.x === point.x && current.y === point.y && view.cell < 2 * radius + 6
     context.beginPath()
-    context.arc(x, y, overlap ? 11 : 8, 0, Math.PI * 2)
-    context.fillStyle = colors.surface
+    context.arc(x, y, radius, 0, Math.PI * 2)
+    context.fillStyle = highlight ? colors.current : colors.surface
     context.fill()
     context.lineWidth = 2
-    context.strokeStyle = colors.line
+    context.strokeStyle = highlight ? colors.text : colors.line
     context.stroke()
-    context.fillStyle = colors.line
+    context.fillStyle = highlight ? colors.surface : colors.line
     context.fillText(label, x, y)
   }
   handle(a, overlap ? 'AB' : 'A')

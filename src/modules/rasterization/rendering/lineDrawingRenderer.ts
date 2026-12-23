@@ -49,5 +49,5 @@ export function paintLineDrawing(canvas: RasterCanvas, scene: DrawingScene, step
     }
     context.restore()
   }
-  paintEndpoints(canvas, scene)
+  paintEndpoints(canvas, scene, scene.pixels ? current.point : undefined)
 }
