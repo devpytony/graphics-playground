@@ -24,11 +24,11 @@ See [proposal.md](proposal.md) for motivation and scope, and the capability spec
 ### 1. Multi-module Routing and Showcase Architecture
 
 - **Routes:**
-  - `/experiments` — new `ExperimentsPage` rendering `ExperimentCatalog`.
+  - `/experiments` — `ExperimentsPage`, the single experiments page. It groups every experiment into sections in one panel: `Mathematical Curves` (`id="curves"`: `Epicycloid`, `Epitrochoid` with live curve previews), `Rasterization` (`id="rasterization"`: `Line Drawing`, `Line Clipping` with `RasterPreviewCanvas` previews), and non-interactive `Coming next` cards shared with the Home `ExperimentCatalog`.
   - Top navigation `Experiments` link points to `/experiments` and marks active when `pathname` is `/experiments`, starts with `/curves`, or starts with `/rasterization`.
-  - `/rasterization` — new `RasterizationPage` with two live static preview cards (`Line Drawing`, `Line Clipping`), mirroring `CurvesPage`.
+  - `/curves` and `/rasterization` — `<Navigate replace>` redirects to `/experiments#curves` and `/experiments#rasterization`, so old links keep working without separate family list pages. The App scroll effect scrolls to the element named by `location.hash` when it exists, and otherwise keeps resetting to the top on non-`POP` navigation.
   - `/rasterization/line-drawing` and `/rasterization/line-clipping` — lazy-loaded workbench pages mirroring `CurvePage`, with an internal workbench switcher (`Line Drawing | Line Clipping`).
-  - Existing `/curves`, `/curves/epicycloid`, `/curves/epitrochoid`, `/gallery`, `/about` remain intact; `AboutPage` CTA updates to `/experiments`.
+  - Existing `/curves/epicycloid`, `/curves/epitrochoid`, `/gallery`, `/about` remain intact; `AboutPage` CTA updates to `/experiments`; Home catalog cards link to the `/experiments` sections.
 - **Home `Live experiment` rotation:**
   - Keep `curatedPresets[0]` (`Aurora`) at index `0` so existing deep-link and reduced-motion expectations remain intact.
   - Featured showcase list becomes a tagged union of curve items and rasterization items: `[Aurora, String Art, Golden Orbit, Trapezoid Clip, Sakura, Prism]`.
@@ -37,6 +37,7 @@ See [proposal.md](proposal.md) for motivation and scope, and the capability spec
 - **Gallery `Curated presets`:**
   - Keep all 12 curated curve presets and append 2 curated Rasterization cards (`String Art` → Line Drawing, `Trapezoid Clip` → Line Clipping), rendered through the same `IntersectionObserver`-gated thumbnail wrapper using `RasterPreviewCanvas`.
 - **Alternative considered:** Keeping `Experiments` pointed at `/curves` and adding a dropdown menu. Rejected because dropdowns degrade keyboard and `320px` touch ergonomics and do not scale cleanly to future modules.
+- **Alternative considered:** Separate family list pages (`/curves`, `/rasterization`) behind an `/experiments` family index. Rejected after review because the extra hop hid the actual experiments; one sectioned page shows everything at once, and hash redirects keep old family links working.
 
 ### 2. Unified `y-up` Cell-Centered Coordinate System
 
@@ -208,7 +209,7 @@ The following vector mockups illustrate the planned layout, visual tokens, state
 
 ## Risks / Trade-offs
 
-- **Updating top-nav `Experiments` target from `/curves` to `/experiments`** → Existing `tests/e2e/shell.spec.ts` asserts `Experiments` opens `/curves`. Update `shell.spec.ts` explicitly in the same task group as the routing change while keeping dedicated direct-route checks for `/curves`, `/curves/epicycloid`, and `/curves/epitrochoid`.
+- **Updating top-nav `Experiments` target from `/curves` to `/experiments`** → Existing `tests/e2e/shell.spec.ts` asserts `Experiments` opens `/curves`. Update `shell.spec.ts` explicitly in the same task group as the routing change while keeping dedicated direct-route checks for `/curves/epicycloid` and `/curves/epitrochoid` and redirect checks for `/curves` and `/rasterization`.
 - **Touch scrolling vs. canvas handle dragging on mobile** → Applying `touch-action: none` to the interactive canvas prevents browser gesture hijacking during drag; capping mobile canvas height to `<= 45svh` preserves ample scrollable surface above and below the canvas.
 - **High-resolution grid legibility (`128 × 128`, `256 × 256`)** → Drawing per-cell hairlines at `256 × 256` on a `360px` canvas washes out pixels. Mitigated by adaptive major-grid intervals and sparse axis ticks at `>= 128`.
 - **Floating-point edge jitter at polygon vertices in Cyrus–Beck** → Exact corner touches can flicker between accept and reject without tolerance. Mitigated with consistent `EPS = 1e-9` across parallel checks, `tEnter <= tLeave + EPS`, and dedicated unit tests for boundary/corner cases.
@@ -218,14 +219,13 @@ The following vector mockups illustrate the planned layout, visual tokens, state
 
 ```text
 src/
-├── app/App.tsx                                  # Add /experiments and /rasterization* routes; update Experiments nav
-├── components/ExperimentCatalog.tsx             # Rasterization -> Available, 3D Playground -> Coming next
+├── app/App.tsx                                  # Add /experiments and /rasterization/* routes, family redirects; update Experiments nav
+├── components/ExperimentCatalog.tsx             # Home catalog: Rasterization -> Available, 3D Playground -> Coming next
 ├── pages/
 │   ├── AboutPage.tsx                            # CTA -> /experiments
-│   ├── ExperimentsPage.tsx                      # New unified experiments hub
+│   ├── ExperimentsPage.tsx                      # Single sectioned experiments page (replaces CurvesPage)
 │   ├── GalleryPage.tsx                          # Append 2 curated Rasterization cards
 │   ├── HomePage.tsx                             # Multi-module Live experiment rotation + Next preview
-│   ├── RasterizationPage.tsx                    # New Rasterization landing page
 │   ├── LineDrawingPage.tsx                      # New Line Drawing workbench
 │   └── LineClippingPage.tsx                     # New Line Clipping workbench
 └── modules/rasterization/

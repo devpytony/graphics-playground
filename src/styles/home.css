@@ -50,8 +50,16 @@
 }
 .live-phase { color: var(--muted); font-size: .76rem; }
 
+.experiments-page { gap: 1.4rem; }
+.experiments-page h1 + p { margin-top: .45rem; }
+.experiment-family { min-width: 0; display: grid; gap: .8rem; padding-top: 1.2rem; border-top: 1px solid var(--border-container); scroll-margin-top: 1rem; }
+.experiment-family-heading { display: grid; gap: .35rem; }
+.experiment-family h2 { display: flex; align-items: center; gap: .55rem; font-size: clamp(1.2rem, 2.6vw, 1.45rem); }
+.experiment-family h2 .module-icon { color: var(--accent); background: var(--active-surface); }
+
 .curve-catalog .curve-catalog-card { padding: .65rem .65rem .85rem; }
-.curve-catalog-card h2, .curve-catalog-card p, .curve-catalog-card .catalog-action { margin-inline: .2rem; }
+.curve-catalog-card h3 { font-size: 1.08rem; line-height: 1.3; letter-spacing: -.025em; }
+.curve-catalog-card h3, .curve-catalog-card p, .curve-catalog-card .catalog-action { margin-inline: .2rem; }
 .curve-catalog-artwork { width: 100%; min-height: clamp(8rem, 23vw, 13.5rem); }
 
 @media (max-width: 48rem) {
@@ -66,3 +74,7 @@
   .live-settings { grid-template-columns: minmax(0, 1fr); }
   .live-settings div:nth-child(2) { border-top: 0; }
 }
+
+.raster-catalog-artwork > canvas,
+.live-artwork > canvas { position: absolute; inset: 0; }
+.live-preview-actions { display: flex; flex-wrap: wrap; gap: .4rem; }

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CurveCanvas } from '../components/CurveCanvas'
 import { createSamplingPlan } from '../modules/curves/algorithms/sampling'
@@ -6,6 +6,8 @@ import type { CurveConfig } from '../modules/curves/config'
 import { curatedPresets, type CuratedPreset } from '../modules/curves/presets'
 import { readSavedPresets, removeSavedPreset, SAVED_PRESET_KEY_PREFIX } from '../modules/curves/savedPresets'
 import { curveUrl } from '../modules/curves/sharing'
+import { RasterPreviewCanvas } from '../modules/rasterization/components/RasterPreviewCanvas'
+import { rasterShowcases, type RasterShowcase } from '../modules/rasterization/showcase'
 import '../styles/gallery.css'
 
 function CompletedCurve({ config, name }: { config: CurveConfig; name: string }) {
@@ -22,7 +24,7 @@ function CompletedCurve({ config, name }: { config: CurveConfig; name: string })
   return <CurveCanvas config={thumbnail} plan={plan} range={range} label={`${name} artwork`} showPoint={false} />
 }
 
-function PresetThumbnail({ config, name }: { config: CurveConfig; name: string }) {
+function useNearViewport() {
   const stage = useRef<HTMLDivElement>(null)
   const [nearViewport, setNearViewport] = useState(() => typeof IntersectionObserver === 'undefined')
 
@@ -35,6 +37,11 @@ function PresetThumbnail({ config, name }: { config: CurveConfig; name: string }
     return () => observer.disconnect()
   }, [])
 
+  return { stage, nearViewport }
+}
+
+function PresetThumbnail({ config, name }: { config: CurveConfig; name: string }) {
+  const { stage, nearViewport } = useNearViewport()
   return (
     <div className="gallery-thumbnail" style={{ backgroundColor: config.appearance.background }} ref={stage}>
       {nearViewport && <CompletedCurve config={config} name={name} />}
@@ -42,26 +49,55 @@ function PresetThumbnail({ config, name }: { config: CurveConfig; name: string }
   )
 }
 
-function PresetCard({ preset, onRemove }: { preset: CuratedPreset; onRemove?: () => void }) {
+function RasterThumbnail({ showcase }: { showcase: RasterShowcase }) {
+  const { stage, nearViewport } = useNearViewport()
+  return (
+    <div className="gallery-thumbnail raster-thumbnail" ref={stage}>
+      {nearViewport && <RasterPreviewCanvas scene={showcase.scene} label={`${showcase.name} artwork`} />}
+    </div>
+  )
+}
+
+interface GalleryCardProps {
+  name: string
+  caption: string
+  href: string
+  thumbnail: ReactNode
+  onRemove?: () => void
+}
+
+function GalleryCard({ name, caption, href, thumbnail, onRemove }: GalleryCardProps) {
   const title = useId()
   return (
     <li className="gallery-card">
-      <Link to={curveUrl(preset.config)} className="gallery-card-link" aria-labelledby={title}>
-        <PresetThumbnail config={preset.config} name={preset.name} />
+      <Link to={href} className="gallery-card-link" aria-labelledby={title}>
+        {thumbnail}
         <div className="gallery-card-caption">
           <div>
-            <h3 id={title}>{preset.name}</h3>
-            <p>{preset.config.kind === 'epicycloid' ? 'Epicycloid' : 'Epitrochoid'}</p>
+            <h3 id={title}>{name}</h3>
+            <p>{caption}</p>
           </div>
           <span aria-hidden="true">→</span>
         </div>
       </Link>
       {onRemove && (
-        <button type="button" className="button gallery-remove" onClick={onRemove} aria-label={`Remove ${preset.name}`}>
+        <button type="button" className="button gallery-remove" onClick={onRemove} aria-label={`Remove ${name}`}>
           Remove
         </button>
       )}
     </li>
+  )
+}
+
+function PresetCard({ preset, onRemove }: { preset: CuratedPreset; onRemove?: () => void }) {
+  return (
+    <GalleryCard
+      name={preset.name}
+      caption={preset.config.kind === 'epicycloid' ? 'Epicycloid' : 'Epitrochoid'}
+      href={curveUrl(preset.config)}
+      thumbnail={<PresetThumbnail config={preset.config} name={preset.name} />}
+      onRemove={onRemove}
+    />
   )
 }
 
@@ -106,6 +142,12 @@ export function GalleryPage() {
         <h2 id="curated-presets">Curated presets</h2>
         <ul className="gallery-grid">
           {curatedPresets.map(preset => <PresetCard key={preset.id} preset={preset} />)}
+          {rasterShowcases.map(showcase => (
+            <GalleryCard
+              key={showcase.id} name={showcase.name} caption={showcase.category} href={showcase.href}
+              thumbnail={<RasterThumbnail showcase={showcase} />}
+            />
+          ))}
         </ul>
       </section>
 
