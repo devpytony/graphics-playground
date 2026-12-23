@@ -160,7 +160,7 @@ export function HomePage() {
     <>
       <details className="disclosure home-intro">
         <summary>About the project <span>· Where mathematics becomes art.</span></summary>
-        <p>Explore mathematical curves, watch them take shape, and turn them into artwork of your own.</p>
+        <p>Explore mathematical curves and see how lines become pixels. Watch each experiment take shape, and turn curves into artwork of your own.</p>
       </details>
       <LiveExperimentPreview />
       <ExperimentCatalog />

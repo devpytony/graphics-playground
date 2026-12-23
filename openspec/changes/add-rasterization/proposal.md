@@ -11,6 +11,7 @@ Graphics Playground currently explores continuous mathematical curves. Adding Ra
   - **Changed public routes:** `/curves` no longer renders a separate Mathematical Curves list page and instead redirects to `/experiments#curves`; `/rasterization` redirects to `/experiments#rasterization`. Direct `/curves/epicycloid` and `/curves/epitrochoid` routes are preserved unchanged.
   - Update the Home catalog cards: move **Rasterization** from `Coming next` to `Available`, link both available families to their `/experiments` sections, promote **3D Playground** to `Coming next`, and keep **Fractal Explorer** as `Planned`.
   - Update the `About` page primary call-to-action link to `/experiments`.
+  - Update the `About` page text, the Home `About the project` intro, the page `description` / `og:description` metadata, and the README so they describe both Mathematical Curves and Rasterization.
 - **Home showcase and Gallery integration:**
   - Extend the Home `Live experiment` showcase rotation (keeping `Aurora` first) with two Rasterization demonstrations (`String Art` and `Trapezoid Clip`) and add a manual `Next preview` control so visitors and reduced-motion users can browse every featured showcase directly.
   - Add two curated Rasterization presets (`String Art` and `Trapezoid Clip`) to the `Gallery` curated presets section with live-rendered thumbnails and deep links into their respective workbenches.
