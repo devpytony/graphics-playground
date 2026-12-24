@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" role="img" aria-label="Proposed design mockup: Nature &amp; Geometry — Georgia vs Norway Coastlines and Richardson log-log plot">
+  <title>Proposed design mockup: Nature &amp; Geometry — Georgia vs Norway Coastlines and Richardson log-log plot</title>
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e9edf2; }
+    .muted { fill: #a4b5c8; }
+    .accent { fill: #85cefa; }
+    .blue { fill: #58a8ef; }
+    .orange { fill: #ffc284; }
+    .violet { fill: #d7bcff; }
+    .mint { fill: #6ee7b7; }
+    .danger { fill: #ffa4a4; }
+    .dark-text { fill: #0c121a; font-weight: 700; }
+    .bold { font-weight: 700; }
+  </style>
+  <rect width="1280" height="820" fill="#0c121a"/>
+  <rect x="20" y="16" width="1240" height="788" rx="16" fill="#101923" stroke="#304355"/>
+  <rect x="445" y="24" width="390" height="22" rx="6" fill="#1b3648" stroke="#405267"/>
+  <text x="640" y="39" font-size="10.5" text-anchor="middle" class="accent bold">PROPOSED DESIGN MOCKUP — NOT A LIVE SCREENSHOT</text>
+  <text x="42" y="54" font-size="12" class="muted"><tspan fill="#58a8ef" font-weight="700">&lt;</tspan> <tspan fill="#ffc284" font-weight="700">&gt;</tspan>  devnull.express</text>
+  <text x="42" y="82" font-size="24" class="bold">Graphics Playground</text>
+  <rect x="860" y="52" width="104" height="34" rx="7" fill="#1b3648" stroke="#85cefa"/>
+  <text x="912" y="73" font-size="12" text-anchor="middle" class="accent">Experiments</text>
+  <rect x="972" y="52" width="82" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="1013" y="73" font-size="12" text-anchor="middle">Gallery</text>
+  <rect x="1062" y="52" width="82" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="1103" y="73" font-size="12" text-anchor="middle">About</text>
+  <rect x="1152" y="52" width="88" height="34" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="1196" y="73" font-size="12" text-anchor="middle">GitHub ↗</text>
+  <line x1="40" y1="98" x2="1240" y2="98" stroke="#304355"/>
+  <rect x="40" y="112" width="1200" height="652" rx="12" fill="#151d26" stroke="#304355"/>
+  <text x="60" y="144" font-size="20" class="bold">Nature &amp; Geometry</text>
+  <rect x="808" y="121" width="166" height="32" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="891.0" y="141" font-size="11.5" text-anchor="middle">Mandelbrot &amp; Julia</text>
+  <rect x="982" y="121" width="108" height="32" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="1036.0" y="141" font-size="11.5" text-anchor="middle">Orbits</text>
+  <rect x="1098" y="121" width="120" height="32" rx="7" fill="#1b3648" stroke="#85cefa"/>
+  <text x="1158.0" y="141" font-size="11.5" text-anchor="middle" class="accent">Geometry</text>
+  <line x1="40" y1="162" x2="1240" y2="162" stroke="#304355"/>
+  <line x1="876" y1="176" x2="876" y2="706" stroke="#304355"/>
+  <rect x="58" y="718" width="1164" height="34" rx="7" fill="#101923" stroke="#304355"/>
+  <text x="74" y="739" font-size="12.5"><tspan fill="#85cefa">▸</tspan>  Mathematical Insight  <tspan fill="#a4b5c8" font-size="11.5">· Richardson coastline scaling L(s) ∝ s^(1−D), Koch 3×4ⁿ, Box Counting, and seeded IFS</tspan></text>
+  <text x="42" y="794" font-size="11" class="muted">Technology for life, not life for technology.</text>
+  <text x="1238" y="794" font-size="11" text-anchor="end" class="muted">By <tspan fill="#85cefa">DevPyTony</tspan></text>
+  <rect x="58" y="176" width="392" height="278" rx="7" fill="#152635" stroke="#304355"/>
+  <rect x="466" y="176" width="392" height="278" rx="7" fill="#152635" stroke="#304355"/>
+
+  <rect x="68" y="186" width="248" height="24" rx="5" fill="#0c121a" fill-opacity="0.85" stroke="#85cefa"/>
+  <text x="78" y="202" font-size="10.5" class="accent bold">GEORGIA · Black Sea (~243 km chord)</text>
+  <polyline points="332,424 336,400 339,376 341,350 334,326 316,300 294,278 268,258 236,240 202,224 168,214" fill="none" stroke="#85cefa" stroke-width="2.2" opacity="0.5"/>
+  <polyline points="332,424 338,382 340,338 312,298 274,263 232,238 186,220 168,214" fill="none" stroke="#ffc284" stroke-width="2.2"/>
+  <circle cx="332" cy="424" r="3.2" fill="#ffc284"/>
+  <circle cx="338" cy="382" r="3.2" fill="#ffc284"/>
+  <circle cx="340" cy="338" r="3.2" fill="#ffc284"/>
+  <circle cx="312" cy="298" r="3.2" fill="#ffc284"/>
+  <circle cx="274" cy="263" r="3.2" fill="#ffc284"/>
+  <circle cx="232" cy="238" r="3.2" fill="#ffc284"/>
+  <circle cx="186" cy="220" r="3.2" fill="#ffc284"/>
+  <circle cx="168" cy="214" r="3.2" fill="#ffc284"/>
+  <text x="342" y="428" font-size="9.5" class="muted">Sarpi</text>
+  <text x="158" y="218" font-size="9.5" text-anchor="end" class="muted">Psou</text>
+  <text x="70" y="444" font-size="10" class="orange">Illustrative mockup · smooth arc, low slope</text>
+
+  <rect x="476" y="186" width="258" height="24" rx="5" fill="#0c121a" fill-opacity="0.85" stroke="#d7bcff"/>
+  <text x="486" y="202" font-size="10.5" class="violet bold">NORWAY · West Fjords (~236 km chord)</text>
+  <polyline points="610,424 642,414 618,404 664,392 626,380 686,366 748,358 702,348 636,342 674,328 628,316 722,302 766,292 694,284 632,276 692,260 648,246 718,232 676,220 646,214" fill="none" stroke="#85cefa" stroke-width="2.0" opacity="0.5"/>
+  <polyline points="610,424 646,400 668,370 734,356 648,342 658,316 742,296 646,276 686,250 708,230 646,214" fill="none" stroke="#d7bcff" stroke-width="2.2"/>
+  <circle cx="610" cy="424" r="3.2" fill="#d7bcff"/>
+  <circle cx="646" cy="400" r="3.2" fill="#d7bcff"/>
+  <circle cx="668" cy="370" r="3.2" fill="#d7bcff"/>
+  <circle cx="734" cy="356" r="3.2" fill="#d7bcff"/>
+  <circle cx="648" cy="342" r="3.2" fill="#d7bcff"/>
+  <circle cx="658" cy="316" r="3.2" fill="#d7bcff"/>
+  <circle cx="742" cy="296" r="3.2" fill="#d7bcff"/>
+  <circle cx="646" cy="276" r="3.2" fill="#d7bcff"/>
+  <circle cx="686" cy="250" r="3.2" fill="#d7bcff"/>
+  <circle cx="708" cy="230" r="3.2" fill="#d7bcff"/>
+  <circle cx="646" cy="214" r="3.2" fill="#d7bcff"/>
+  <text x="602" y="428" font-size="9.5" text-anchor="end" class="muted">Bergen</text>
+  <text x="638" y="218" font-size="9.5" text-anchor="end" class="muted">Ålesund</text>
+  <text x="478" y="444" font-size="10" class="violet">Illustrative mockup · deep fjords, steep slope</text>
+
+  <rect x="58" y="464" width="800" height="134" rx="7" fill="#101923" stroke="#304355"/>
+  <text x="74" y="484" font-size="11" class="accent bold">Richardson Log-Log Plot · Measured Length L(s) vs Ruler Step s</text>
+  <text x="844" y="484" font-size="10" text-anchor="end" class="muted">Natural Earth 1:10m (Public Domain)</text>
+  <line x1="94" y1="572" x2="540" y2="572" stroke="#405267" stroke-width="1"/>
+  <line x1="94" y1="494" x2="94" y2="572" stroke="#405267" stroke-width="1"/>
+  <text x="536" y="588" font-size="9.5" text-anchor="end" class="muted">Smaller ruler s (100 km → 5 km) →</text>
+  <text x="86" y="502" font-size="9.5" text-anchor="end" class="muted">log L</text>
+  <polyline points="116,546 216,532 320,516 426,502 518,494" fill="none" stroke="#d7bcff" stroke-width="2.4"/>
+  <circle cx="320" cy="516" r="4.5" fill="#d7bcff" stroke="#0c121a" stroke-width="1.5"/>
+  <polyline points="116,562 216,559 320,556 426,554 518,552" fill="none" stroke="#ffc284" stroke-width="2.4"/>
+  <circle cx="320" cy="556" r="4.5" fill="#ffc284" stroke="#0c121a" stroke-width="1.5"/>
+  <line x1="320" y1="494" x2="320" y2="572" stroke="#85cefa" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="326" y="504" font-size="9.5" class="accent">s = 25 km</text>
+  <rect x="564" y="494" width="280" height="92" rx="6" fill="#151d26" stroke="#304355"/>
+  <text x="576" y="514" font-size="10.5" class="orange bold">Georgia:</text>
+  <text x="832" y="514" font-size="10" text-anchor="end">steps · rem · total (lower D)</text>
+  <text x="576" y="536" font-size="10.5" class="violet bold">Norway:</text>
+  <text x="832" y="536" font-size="10" text-anchor="end">steps · rem · total (higher D)</text>
+  <line x1="576" y1="548" x2="832" y2="548" stroke="#304355"/>
+  <text x="576" y="566" font-size="9.5" class="muted">Exact km &amp; D computed live from bundled</text>
+  <text x="576" y="579" font-size="9.5" class="muted">Natural Earth 1:10m contours · floor s_min</text>
+
+  <rect x="58" y="608" width="800" height="58" rx="8" fill="#101923" stroke="#304355"/>
+  <rect x="70" y="618" width="194" height="22" rx="5" fill="#1b3648"/><text x="167" y="633" font-size="10.5" text-anchor="middle" class="accent bold">Coastlines: Georgia vs Norway</text>
+  <rect x="272" y="618" width="128" height="22" rx="5" fill="#1b3648"/><text x="336" y="633" font-size="10.5" text-anchor="middle" class="orange bold">Ruler s = 25 km</text>
+  <rect x="408" y="618" width="196" height="22" rx="5" fill="#1b3648"/><text x="506" y="633" font-size="10" text-anchor="middle" class="mint">Above map resolution floor</text>
+  <text x="70" y="655" font-size="11" class="muted">Shrink the ruler to watch both contours grow and compare how steeply Norway&apos;s fjords scale vs Georgia.</text>
+
+  <rect x="58" y="674" width="90" height="32" rx="7" fill="#101923" stroke="#405267"/><text x="103" y="694" font-size="11" text-anchor="middle">Reset</text>
+  <rect x="156" y="674" width="136" height="32" rx="7" fill="#1b3648" stroke="#85cefa"/><text x="224" y="694" font-size="11" text-anchor="middle" class="accent">Side-by-Side</text>
+  <rect x="300" y="674" width="108" height="32" rx="7" fill="#101923" stroke="#405267"/><text x="354" y="694" font-size="11" text-anchor="middle">Georgia only</text>
+  <rect x="416" y="674" width="108" height="32" rx="7" fill="#101923" stroke="#405267"/><text x="470" y="694" font-size="11" text-anchor="middle">Norway only</text>
+
+  <text x="894" y="196" font-size="14" class="bold">Nature &amp; Geometry</text>
+  <text x="894" y="216" font-size="11" class="muted">Experiment tab</text>
+  <rect x="894" y="224" width="328" height="34" rx="6" fill="#1b3648" stroke="#85cefa"/><text x="910" y="245" font-size="11.5" class="accent bold">1. Coastlines · Georgia vs. Norway</text>
+  <rect x="894" y="264" width="328" height="34" rx="6" fill="#101923" stroke="#405267"/><text x="910" y="285" font-size="11.5">2. Koch Snowflake &amp; Box Counting</text>
+  <rect x="894" y="304" width="328" height="34" rx="6" fill="#101923" stroke="#405267"/><text x="910" y="325" font-size="11.5">3. Chaos Game &amp; Barnsley Fern</text>
+
+  <text x="894" y="366" font-size="11" class="muted">Ruler length s</text>
+  <text x="1222" y="366" font-size="11" text-anchor="end">25 km</text>
+  <rect x="894" y="374" width="328" height="6" rx="3" fill="#304355"/>
+  <rect x="894" y="374" width="110" height="6" rx="3" fill="#ffc284"/>
+  <circle cx="1004" cy="377" r="7" fill="#ffc284" stroke="#0c121a" stroke-width="2"/>
+
+  <text x="894" y="408" font-size="11" class="muted">Quick ruler steps</text>
+  <rect x="894" y="416" width="76" height="32" rx="6" fill="#101923" stroke="#405267"/><text x="932" y="436" font-size="11" text-anchor="middle">100 km</text>
+  <rect x="978" y="416" width="76" height="32" rx="6" fill="#101923" stroke="#405267"/><text x="1016" y="436" font-size="11" text-anchor="middle">50 km</text>
+  <rect x="1062" y="416" width="76" height="32" rx="6" fill="#1b3648" stroke="#ffc284"/><text x="1100" y="436" font-size="11" text-anchor="middle" class="orange bold">25 km</text>
+  <rect x="1146" y="416" width="76" height="32" rx="6" fill="#101923" stroke="#405267"/><text x="1184" y="436" font-size="11" text-anchor="middle">5 km</text>
+
+  <rect x="894" y="466" width="328" height="114" rx="7" fill="#101923" stroke="#304355"/>
+  <text x="908" y="488" font-size="11.5" class="accent bold">Dataset &amp; Resolution Floor</text>
+  <text x="908" y="508" font-size="10" class="muted">Source: Natural Earth 1:10m (Public Domain)</text>
+  <text x="908" y="526" font-size="10" class="muted">Georgia: Sarpi → Psou (~243 km chord)</text>
+  <text x="908" y="544" font-size="10" class="muted">Norway: Bergen → Ålesund (~236 km chord)</text>
+  <text x="908" y="564" font-size="10" class="mint">Resolution limit warning triggers if s &lt; s_min</text>
+
+  <rect x="894" y="594" width="328" height="112" rx="7" fill="#101923" stroke="#304355"/>
+  <text x="906" y="616" font-size="11.5"><tspan fill="#85cefa">▾</tspan>  Share</text>
+  <rect x="906" y="626" width="304" height="28" rx="5" fill="#0c121a" stroke="#405267"/>
+  <text x="914" y="644" font-size="9.5" class="muted">.../fractals/geometry?tab=coastlines&amp;ruler=25</text>
+  <rect x="906" y="662" width="136" height="28" rx="6" fill="#151d26" stroke="#405267"/>
+  <text x="974" y="680" font-size="11" text-anchor="middle">Copy share link</text>
+</svg>
