@@ -271,6 +271,17 @@ export function orbitsHref(state: OrbitsState): string {
   return serialize(FRACTAL_ROUTES.orbits, pairs)
 }
 
+/** `Inspect Orbit` handoff: opens the Orbit Explorer for `c`. */
+export function orbitHandoffHref(c: Complex): string {
+  return serialize(FRACTAL_ROUTES.orbits, [['mode', 'orbit'], ['cr', formatCoordinate(c.re)], ['ci', formatCoordinate(c.im)]])
+}
+
+/** `Open in Mandelbrot & Julia` handoff: linked views with the Mandelbrot camera centred on `c`. */
+export function mandelbrotHandoffHref(c: Complex): string {
+  const [re, im] = [formatCoordinate(c.re), formatCoordinate(c.im)]
+  return serialize(FRACTAL_ROUTES.mandelbrotJulia, [['view', 'linked'], ['cx', re], ['cy', im], ['jr', re], ['ji', im]])
+}
+
 /* ---------------------------------------------------------------- Nature & Geometry */
 
 const FERN_KEYS = ['f1', 'f2', 'f3', 'f4'] as const

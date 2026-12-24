@@ -54,6 +54,8 @@
 .fractal-actions .button { white-space: normal; overflow-wrap: anywhere; }
 .fractal-actions .button[aria-pressed='true'] { background: var(--active-surface); color: var(--accent); border-color: var(--accent); }
 .fractal-actions-end { margin-left: auto; }
+.fractal-zoom-group { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--muted); }
+.fractal-zoom-group .button { min-width: 44px; }
 
 .fractal-controls { display: grid; gap: .65rem; min-width: 0; font-size: .81rem; }
 .fractal-controls h2 { font-size: .95rem; }
@@ -102,16 +104,16 @@
 
 .fractal-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
 .fractal-views-solo { grid-template-columns: minmax(0, 1fr); }
-.fractal-view { position: relative; min-width: 0; aspect-ratio: 1; overflow: hidden; }
+.fractal-view { position: relative; min-width: 0; aspect-ratio: 1; overflow: hidden; container-type: inline-size; }
 .fractal-views-solo .fractal-view { aspect-ratio: 4 / 3; max-height: min(70svh, 40rem); width: 100%; }
 .fractal-view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
 .fractal-view canvas[data-mode='pan'] { cursor: grab; }
 .fractal-view canvas:focus-visible { outline-offset: -3px; }
 .fractal-view-label {
   position: absolute;
-  top: .45rem;
-  left: .45rem;
-  max-width: calc(100% - 4rem);
+  bottom: .4rem;
+  left: .4rem;
+  max-width: calc(100% - .8rem);
   padding: .15rem .4rem;
   border: 1px solid var(--border-container);
   border-radius: var(--radius-mode);
@@ -125,6 +127,9 @@
   white-space: nowrap;
 }
 .fractal-view-julia .fractal-view-label { color: var(--violet); }
+@container (max-width: 15rem) {
+  .fractal-view-detail { display: none; }
+}
 .fractal-fullscreen .fractal-views, .fractal-stage:fullscreen .fractal-views { height: 100%; }
 .fractal-fullscreen .fractal-view, .fractal-stage:fullscreen .fractal-view { aspect-ratio: auto; max-height: none; height: 100%; }
 
@@ -135,6 +140,13 @@
 .fractal-canvas-box canvas[data-interactive] { touch-action: none; cursor: grab; }
 .fractal-plane { aspect-ratio: 1; max-height: min(70svh, 40rem); margin-inline: auto; max-width: min(70svh, 40rem); }
 .fractal-fullscreen .fractal-plane, .fractal-stage:fullscreen .fractal-plane { max-width: calc(100vh - 60px); max-height: calc(100vh - 60px); }
+
+@media (max-width: 34rem) {
+  .fractal-nav { gap: .28rem; }
+  .fractal-nav a { padding-inline: .45rem; font-size: .76rem; }
+  .fractal-inspector { padding: .5rem .55rem; font-size: .76rem; }
+  .fractal-badge { font-size: .7rem; }
+}
 
 @media (max-width: 49rem) {
   .fractal-views-solo .fractal-view { aspect-ratio: 1; max-height: min(calc(100vw - 2.5rem), 46svh); }

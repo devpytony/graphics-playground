@@ -155,8 +155,8 @@ export const ESCAPE_PRESETS: readonly EscapePreset[] = [
   escapePreset('float32-wall', 'Float32 Wall', 'Binary32 coordinates collapse near 10⁶×', {
     view: 'mandelbrot', mandelbrot: { ...SEAHORSE, zoom: 1e6 }, iter: 600, precision: 'f32', inspector: true,
   }),
-  escapePreset('float64-wall', 'Float64 Wall', 'Even binary64 runs out near 2 × 10¹⁴×', {
-    view: 'mandelbrot', mandelbrot: { ...SEAHORSE, zoom: 2e14 }, iter: 1000, inspector: true,
+  escapePreset('float64-wall', 'Float64 Wall', 'Even binary64 runs out near 2 × 10¹⁴× (takes a few seconds)', {
+    view: 'mandelbrot', mandelbrot: { ...SEAHORSE, zoom: 2e14 }, iter: 5000, inspector: true,
   }),
   escapePreset('coloring', 'Coloring Comparison', 'One locked frame: B&W, discrete bands, or smooth', {
     view: 'julia', c: { re: -0.8, im: 0.156 }, iter: 350, color: 'discrete', palette: 'ember',
