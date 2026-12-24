@@ -105,8 +105,8 @@ In `Patience Test` mode on `/fractals/orbits`, the application SHALL compute lon
 In the `Coastlines` tab of `/fractals/geometry`, the application SHALL compare bundled Public Domain Natural Earth `1:10m` coastline contours of Georgia's Black Sea coast and Western Norway's fjords across adjustable ruler lengths, displaying steps, remainder, total length, a live log-log Richardson plot with empirical slopes, explicit source/license/endpoint metadata, and a map-resolution limit warning.
 
 #### Scenario: Measuring Georgia and Norway with shrinking rulers
-- **WHEN** a visitor opens `/fractals/geometry` (`Coastlines` tab) and reduces the ruler length from `50 km` toward `5 km`
-- **THEN** both canvases draw the divider walk segments and remainder, measured lengths increase monotonically down to each contour's resolution floor, the log-log plot updates live, and Norway exhibits a visibly greater length increase and higher empirical slope than Georgia
+- **WHEN** a visitor opens `/fractals/geometry` (`Coastlines` tab) and reduces the ruler length from `50 km` toward `5 km` through the canonical ruler steps (`40`, `25`, `15`, `10`, `6 km`)
+- **THEN** both canvases draw the divider walk segments and remainder, measured lengths increase monotonically across the canonical steps down to each contour's resolution floor (intermediate rulers may fluctuate with step placement), the log-log plot updates live, and Norway exhibits a visibly greater length increase and higher empirical slope than Georgia
 
 #### Scenario: Reporting source metadata and map resolution limits
 - **WHEN** a visitor views the `Coastlines` inspector or slides the ruler below the contour's minimum valid ruler length

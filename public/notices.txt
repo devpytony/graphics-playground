@@ -264,3 +264,30 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+---
+
+Graphics Playground map data
+
+Natural Earth 1:10m Coastline (ne_10m_coastline), version 5.1.2
+
+Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+
+All versions of Natural Earth raster + vector map data are in the public domain
+(https://www.naturalearthdata.com/about/terms-of-use/). No permission is needed
+to use Natural Earth, and crediting the authors is unnecessary; this notice
+records the provenance of the coastline comparison.
+
+Source file: geojson/ne_10m_coastline.geojson from
+https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2
+SHA-256: 6f75ae0e0de157b14946e2255eb1f5486d9a13819032e26d4610852d296788f6
+
+Extracted contours (unmodified vertex runs, 0-based feature and vertex indices):
+- Georgia, Black Sea coast: feature 462, vertices 798 to 710, Sarpi
+  (41.5142 N, 41.5208 E) to Psou (43.3852 N, 40.0098 E), 89 vertices.
+- Norway, Western fjords: feature 461, vertices 6904 to 8025, Bergen
+  (60.3960 N, 5.2979 E) to Alesund (62.4592 N, 6.2227 E), 1122 vertices.
+
+Projection: each contour is projected to kilometres with a spherical azimuthal
+equidistant projection (R = 6371.0088 km) centred on the midpoint of its
+endpoints.
