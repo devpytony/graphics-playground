@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" role="img" aria-label="Proposed design mockup: Mobile 390px layout — Camera Inspector with dual view and live inspector above the fold">
+  <title>Proposed design mockup: Mobile 390px layout — Camera Inspector with dual view and live inspector above the fold</title>
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e9edf2; }
+    .muted { fill: #a4b5c8; }
+    .accent { fill: #85cefa; }
+    .orange { fill: #ffc284; }
+    .violet { fill: #d7bcff; }
+    .danger { fill: #ffa4a4; }
+    .mint { fill: #6ee7b7; }
+    .dark-text { fill: #0c121a; font-weight: 700; }
+    .bold { font-weight: 700; }
+  </style>
+  <rect width="390" height="844" fill="#0c121a"/>
+  <rect x="8" y="8" width="374" height="828" rx="14" fill="#101923" stroke="#304355"/>
+  <rect x="20" y="16" width="350" height="20" rx="5" fill="#1b3648" stroke="#405267"/>
+  <text x="195" y="29.5" font-size="9" text-anchor="middle" class="accent bold">PROPOSED DESIGN MOCKUP — NOT A LIVE SCREENSHOT</text>
+  <text x="20" y="54" font-size="11" class="muted"><tspan fill="#58a8ef" font-weight="700">&lt;</tspan> <tspan fill="#ffc284" font-weight="700">&gt;</tspan> devnull.express</text>
+  <text x="20" y="76" font-size="19" class="bold">Graphics Playground</text>
+  <rect x="20" y="86" width="92" height="34" rx="6" fill="#1b3648" stroke="#85cefa"/>
+  <text x="66.0" y="107" font-size="10.5" text-anchor="middle" class="accent">Experiments</text>
+  <rect x="118" y="86" width="66" height="34" rx="6" fill="#101923" stroke="#405267"/>
+  <text x="151.0" y="107" font-size="10.5" text-anchor="middle">Gallery</text>
+  <rect x="190" y="86" width="56" height="34" rx="6" fill="#101923" stroke="#405267"/>
+  <text x="218.0" y="107" font-size="10.5" text-anchor="middle">About</text>
+  <rect x="252" y="86" width="74" height="34" rx="6" fill="#101923" stroke="#405267"/>
+  <text x="289.0" y="107" font-size="10.5" text-anchor="middle">GitHub ↗</text>
+  <line x1="20" y1="128" x2="370" y2="128" stroke="#304355"/>
+  <rect x="18" y="136" width="354" height="690" rx="10" fill="#151d26" stroke="#304355"/>
+  <text x="30" y="159" font-size="15" class="bold">Camera &amp; Projection</text>
+  <rect x="30" y="168" width="74" height="30" rx="6" fill="#101923" stroke="#405267"/>
+  <text x="67.0" y="187" font-size="9.5" text-anchor="middle">Transforms</text>
+  <rect x="108" y="168" width="58" height="30" rx="6" fill="#1b3648" stroke="#85cefa"/>
+  <text x="137.0" y="187" font-size="9.5" text-anchor="middle" class="accent">Camera</text>
+  <rect x="170" y="168" width="68" height="30" rx="6" fill="#101923" stroke="#405267"/>
+  <text x="204.0" y="187" font-size="9.5" text-anchor="middle">Visibility</text>
+  <rect x="242" y="168" width="60" height="30" rx="6" fill="#101923" stroke="#405267"/>
+  <text x="272.0" y="187" font-size="9.5" text-anchor="middle">Pipeline</text>
+  <rect x="306" y="168" width="54" height="30" rx="6" fill="#101923" stroke="#405267"/>
+  <text x="333.0" y="187" font-size="9.5" text-anchor="middle">Scenes</text>
+  <line x1="18" y1="206" x2="372" y2="206" stroke="#304355"/>
+  <rect x="30" y="216" width="162" height="214" rx="7" fill="#152635" stroke="#304355"/>
+  <text x="38" y="232" font-size="9.5" class="accent bold">OBSERVER</text>
+  <rect x="198" y="216" width="162" height="214" rx="7" fill="#152635" stroke="#304355"/>
+  <text x="206" y="232" font-size="9.5" class="accent bold">CAMERA VIEW</text>
+  <rect x="326" y="220" width="30" height="30" rx="6" fill="#101923" stroke="#405267"/><text x="341" y="240" font-size="12" text-anchor="middle">⛶</text>
+  <polygon points="125.9,338.2 131.9,347.6 120.0,320.0 115.6,314.3" fill="#58a8ef" fill-opacity="0.75" stroke="#0c121a" stroke-width="0.9"/>
+  <polygon points="131.9,347.6 160.1,334.8 149.8,306.6 120.0,320.0" fill="#ffc284" fill-opacity="0.75" stroke="#0c121a" stroke-width="0.9"/>
+  <polygon points="115.6,314.3 120.0,320.0 149.8,306.6 140.9,302.9" fill="#85cefa" fill-opacity="0.75" stroke="#0c121a" stroke-width="0.9"/>
+  <polygon points="90.2,345.0 111.9,361.0 111.9,317.3 88.5,307.8" fill="#85cefa" fill-opacity="0.14" stroke="#85cefa" stroke-width="1.2"/>
+  <line x1="120.0" y1="320.0" x2="49.5" y2="345.2" stroke="#ffc284" stroke-width="1.8"/>
+  <circle cx="120.0" cy="320.0" r="4.5" fill="#101923" stroke="#ffc284" stroke-width="2"/>
+  <circle cx="100.8" cy="326.9" r="3.5" fill="#ffc284"/>
+  <circle cx="49.5" cy="345.2" r="4" fill="#85cefa"/>
+  <polygon points="226.5,313.0 288.2,301.4 309.3,286.6 260.5,297.4" fill="#85cefa" fill-opacity="0.95" stroke="#0c121a" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="305.9,372.5 320.1,339.7 309.3,286.6 288.2,301.4" fill="#ffc284" fill-opacity="0.95" stroke="#0c121a" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="248.0,370.3 305.9,372.5 288.2,301.4 226.5,313.0" fill="#58a8ef" fill-opacity="0.95" stroke="#0c121a" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="288.2" cy="301.4" r="7.5" fill="#101923" stroke="#ffc284" stroke-width="2.4"/>
+  <text x="300.2" y="293.4" font-size="11" class="orange bold">V6</text>
+  <rect x="30" y="438" width="330" height="94" rx="8" fill="#101923" stroke="#304355"/>
+  <rect x="40" y="448" width="70" height="20" rx="4" fill="#1b3648"/><text x="75" y="462" font-size="10" text-anchor="middle" class="orange bold">Vertex V6</text>
+  <rect x="116" y="448" width="114" height="20" rx="4" fill="#1b3648"/><text x="173" y="462" font-size="9.5" text-anchor="middle" class="accent">P′ (0.28, 0.57)</text>
+  <rect x="236" y="448" width="114" height="20" rx="4" fill="#1b3648"/><text x="293" y="462" font-size="9.5" text-anchor="middle" class="violet">Persp · Rays</text>
+  <text x="40" y="486" font-size="10.5">V6 (3D), P′ (plane) &amp; frame point sync live.</text>
+  <text x="40" y="504" font-size="10" class="muted">Screen: (204, 118) px · World (0.48, 0.99, 0.62)</text>
+  <text x="40" y="522" font-size="9.5" class="accent">↑ Dual views + coordinates visible above fold</text>
+  <rect x="30" y="542" width="162" height="44" rx="7" fill="#1b3648" stroke="#85cefa"/><text x="111" y="569" font-size="11.5" text-anchor="middle" class="accent">Perspective</text>
+  <rect x="198" y="542" width="162" height="44" rx="7" fill="#101923" stroke="#405267"/><text x="279" y="569" font-size="11.5" text-anchor="middle">Orthographic</text>
+  <text x="30" y="606" font-size="10.5" class="muted">Select vertex (keyboard &amp; touch accessible)</text>
+  <rect x="30" y="614" width="78" height="44" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="69" y="641" font-size="11.5" text-anchor="middle">V4</text>
+  <rect x="114" y="614" width="78" height="44" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="153" y="641" font-size="11.5" text-anchor="middle">V5</text>
+  <rect x="198" y="614" width="78" height="44" rx="7" fill="#1b3648" stroke="#ffc284"/>
+  <text x="237" y="641" font-size="11.5" text-anchor="middle" class="orange bold">V6</text>
+  <rect x="282" y="614" width="78" height="44" rx="7" fill="#101923" stroke="#405267"/>
+  <text x="321" y="641" font-size="11.5" text-anchor="middle">V7</text>
+  <line x1="30" y1="676" x2="360" y2="676" stroke="#304355"/>
+  <text x="30" y="698" font-size="12.5" class="bold">Parameters <tspan class="muted" font-size="10" font-weight="400">(scroll below fold)</tspan></text>
+  <text x="30" y="720" font-size="11.5" class="muted">Camera distance</text>
+  <text x="360" y="720" font-size="11.5" text-anchor="end">4.8</text>
+  <rect x="30" y="728" width="330" height="6" rx="3" fill="#304355"/>
+  <rect x="30" y="728" width="171.6" height="6" rx="3" fill="#85cefa"/>
+  <circle cx="201.6" cy="731" r="7" fill="#85cefa" stroke="#0c121a" stroke-width="2"/>
+  <rect x="30" y="758" width="330" height="32" rx="6" fill="#101923" stroke="#304355"/><text x="42" y="778" font-size="10.5" class="muted">▸ Presets · Share · Mathematical Insight</text>
+  <text x="195" y="812" font-size="9.5" text-anchor="middle" class="muted">390×844 · zero horizontal overflow · ≥44px targets</text>
+</svg>
