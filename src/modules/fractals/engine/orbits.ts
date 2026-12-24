@@ -1,8 +1,6 @@
 import type { Complex } from '../types'
 
 export const ESCAPE_RADIUS = 2
-export const ORBIT_LIMITS = { min: 1, max: 200, default: 32 } as const
-export const PATIENCE_LIMITS = { min: 10, max: 100_000, default: 100 } as const
 
 const zero = (value: number) => value === 0 ? 0 : value
 

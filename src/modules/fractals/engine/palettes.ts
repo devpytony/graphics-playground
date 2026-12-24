@@ -1,15 +1,5 @@
 import type { Coloring, PaletteId } from '../types'
 
-export const PALETTE_IDS: readonly PaletteId[] = ['oceanic', 'blue-amber', 'aurora', 'ember', 'monochrome']
-
-export const PALETTE_LABELS: Record<PaletteId, string> = {
-  oceanic: 'Oceanic',
-  'blue-amber': 'Blue & Amber',
-  aurora: 'Aurora',
-  ember: 'Ember',
-  monochrome: 'Monochrome',
-}
-
 /** Gradient stops; each palette wraps back to its first stop so phase shifts never show a seam. */
 export const PALETTE_STOPS: Record<PaletteId, readonly string[]> = {
   oceanic: ['#0b1f3a', '#58a8ef', '#85cefa', '#e9edf2'],
@@ -22,7 +12,6 @@ export const PALETTE_STOPS: Record<PaletteId, readonly string[]> = {
 /** Iterations per full palette cycle in the `discrete` and `smooth` modes. */
 export const PALETTE_CYCLE = 32
 
-export const DEFAULT_INTERIOR = '#0c121a'
 export const BW_INTERIOR = '#0c121a'
 export const BW_EXTERIOR = '#e9edf2'
 

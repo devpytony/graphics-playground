@@ -2,12 +2,11 @@
  * Human-readable share links for the three Fractal Explorer workbenches. Links are canonical (defaults omitted,
  * fixed key order), and parsing rejects unknown, duplicate, malformed, or out-of-range settings.
  */
-import { PALETTE_IDS } from './engine/palettes'
-import { ORBIT_LIMITS, PATIENCE_LIMITS } from './engine/orbits'
-import { BOX_SHAPES, GRID_SIZES } from './geometry/boxCounting'
-import { RULER_LIMITS } from './geometry/coastlines'
-import { BARNSLEY_FERN, CHAOS_LIMITS, type FernMap } from './geometry/ifs'
-import { KOCH_MAX_ITERATION } from './geometry/koch'
+import {
+  BARNSLEY_FERN, BOX_SHAPES, CHAOS_LIMITS, GRID_SIZES, KOCH_MAX_ITERATION, ORBIT_LIMITS, PALETTE_IDS, PATIENCE_LIMITS,
+  RULER_LIMITS,
+} from './constants'
+import type { FernMap } from './geometry/ifs'
 import {
   COORDINATE_LIMIT, ITERATION_LIMITS, JOURNEYS, ZOOM_LIMITS, defaultGeometryState, defaultMandelbrotJuliaState, defaultOrbitsState,
   journeyCamera, journeyById,

@@ -62,13 +62,6 @@ export function runIfs(
 
 export type VertexRule = 'any' | 'no-repeat' | 'no-adjacent'
 
-export const CHAOS_LIMITS = {
-  vertices: { min: 3, max: 6 },
-  ratio: { min: 0.25, max: 0.75 },
-  points: { min: 500, max: 60_000 },
-  seed: { min: 1, max: 999_999 },
-} as const
-
 /** Regular polygon on the unit circle; odd polygons point up, even ones rest on a flat side. */
 export function polygonVertices(count: number): Point[] {
   const offset = Math.PI / 2 + (count % 2 === 0 ? Math.PI / count : 0)
@@ -110,13 +103,6 @@ export interface FernMap extends AffineMap {
 }
 
 export const FERN_LABELS = ['Stem', 'Main fronds', 'Left leaflet', 'Right leaflet'] as const
-
-export const BARNSLEY_FERN: readonly FernMap[] = [
-  { a: 0, b: 0, c: 0, d: 0.16, e: 0, f: 0, p: 0.01 },
-  { a: 0.85, b: 0.04, c: -0.04, d: 0.85, e: 0, f: 1.6, p: 0.85 },
-  { a: 0.2, b: -0.26, c: 0.23, d: 0.22, e: 0, f: 1.6, p: 0.07 },
-  { a: -0.15, b: 0.28, c: 0.26, d: 0.24, e: 0, f: 0.44, p: 0.07 },
-]
 
 /** Probabilities scaled to sum to `1`; if all weights are zero every map is equally likely. */
 export function normalizeProbabilities(weights: readonly number[]): number[] {

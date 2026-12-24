@@ -1,6 +1,5 @@
 import type { Point } from './coastlines'
 
-export const KOCH_MAX_ITERATION = 5
 export const TRIANGLE_AREA = Math.sqrt(3) / 4
 
 /** Replaces each segment's middle third with two sides of an equilateral bump turned by `angle` from the segment. */

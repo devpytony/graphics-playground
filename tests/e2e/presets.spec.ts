@@ -5,6 +5,9 @@ import { featuredRasterizationPresets } from '../../src/modules/rasterization/pr
 import {
   compositionSettings, cubeWaveShowcase, galleryThreeDShowcases, infiniteTunnelShowcase, type ThreeDShowcase,
 } from '../../src/modules/graphics3d/showcase'
+import {
+  escapeShowcaseSettings, galleryFractalShowcases, juliaSpiralShowcase, seahorseShowcase, type FractalShowcase,
+} from '../../src/modules/fractals/showcase'
 
 const [stringArt, trapezoidClip] = featuredRasterizationPresets
 const live = (page: Page) => page.getByRole('region', { name: 'Live experiment' })
@@ -112,7 +115,22 @@ async function expectTrapezoidWorkbench(page: Page) {
   for (const [name, value] of Object.entries(fields)) await expect(coordinate(page, name)).toHaveValue(String(value))
 }
 
-test('steps through the featured rotation to the Rasterization and 3D showcases with Next preview', async ({ page }) => {
+async function expectFractalWorkbench(page: Page, showcase: FractalShowcase) {
+  await expect.poll(() => pathAndSearch(page)).toBe(showcase.href)
+  const share = page.locator('details.share-tools')
+  if (!await share.evaluate((element: HTMLDetailsElement) => element.open)) await share.locator('summary').click()
+  await expect.poll(async () => {
+    const url = new URL(await page.getByRole('textbox', { name: 'Share URL' }).inputValue())
+    return url.pathname + url.search
+  }).toBe(showcase.href)
+}
+
+function fractalSettings(showcase: FractalShowcase) {
+  if (showcase.preview.kind !== 'escape') throw new Error('Expected an escape-time showcase.')
+  return escapeShowcaseSettings(showcase.preview.state).map(({ label, value }) => [label, value])
+}
+
+test('steps through the featured rotation across all four modules with Next preview', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(showcaseName(page)).toHaveText('Aurora')
@@ -121,6 +139,10 @@ test('steps through the featured rotation to the Rasterization and 3D showcases 
   await nextPreview(page).focus()
   await page.keyboard.press('Enter')
   await expect(nextPreview(page)).toBeFocused()
+  await expectShowcase(page, 'Seahorse Valley', 'Fractal Explorer', seahorseShowcase.href, fractalSettings(seahorseShowcase))
+  await expect(live(page).locator('.live-phase')).toHaveText('Finished')
+
+  await nextPreview(page).click()
   await expectShowcase(page, 'Cube Wave', '3D Graphics', cubeWaveShowcase.href, threeDSettings(page, cubeWaveShowcase))
   await expect(live(page).getByRole('button', { name: 'Play preview', exact: true })).toBeVisible()
   await expect(live(page).locator('.live-phase')).toHaveText('Finished')
@@ -135,6 +157,9 @@ test('steps through the featured rotation to the Rasterization and 3D showcases 
   await expect(live(page).getByRole('link', { name: /Open experiment/ })).toHaveAttribute('href', curveUrl(curatedPresets[1].config))
 
   await nextPreview(page).click()
+  await expectShowcase(page, 'Julia Spiral', 'Fractal Explorer', juliaSpiralShowcase.href, fractalSettings(juliaSpiralShowcase))
+
+  await nextPreview(page).click()
   await expectShowcase(page, 'Infinite Tunnel', '3D Graphics', infiniteTunnelShowcase.href, threeDSettings(page, infiniteTunnelShowcase))
 
   await nextPreview(page).click()
@@ -143,54 +168,61 @@ test('steps through the featured rotation to the Rasterization and 3D showcases 
   ])
   await expect(live(page).getByRole('button', { name: 'Play preview', exact: true })).toBeVisible()
 
-  for (const name of ['Sakura', 'Prism', 'Aurora', 'Cube Wave']) {
+  for (const name of ['Sakura', 'Prism', 'Aurora', 'Seahorse Valley', 'Cube Wave']) {
     await nextPreview(page).click()
     await expect(showcaseName(page)).toHaveText(name)
   }
   await live(page).getByRole('link', { name: 'Open Cube Wave in 3D Graphics' }).click()
   await expectCompositionWorkbench(page, cubeWaveShowcase)
 
-  await page.goto('/')
-  for (let index = 0; index < 2; index += 1) await nextPreview(page).click()
-  await expect(showcaseName(page)).toHaveText('String Art')
+  const open = async (clicks: number, name: string) => {
+    await page.goto('/')
+    for (let index = 0; index < clicks; index += 1) await nextPreview(page).click()
+    await expect(showcaseName(page)).toHaveText(name)
+  }
+  await open(1, 'Seahorse Valley')
+  await live(page).getByRole('link', { name: /Open experiment/ }).click()
+  await expectFractalWorkbench(page, seahorseShowcase)
+  await open(3, 'String Art')
   await live(page).getByRole('link', { name: 'Open String Art in Line Drawing' }).click()
   await expectStringArtWorkbench(page)
-
-  await page.goto('/')
-  for (let index = 0; index < 4; index += 1) await nextPreview(page).click()
-  await expect(showcaseName(page)).toHaveText('Infinite Tunnel')
+  await open(5, 'Julia Spiral')
+  await live(page).getByRole('link', { name: 'Open Julia Spiral in Fractal Explorer' }).click()
+  await expectFractalWorkbench(page, juliaSpiralShowcase)
+  await open(6, 'Infinite Tunnel')
   await live(page).getByRole('link', { name: /Open experiment/ }).click()
   await expectCompositionWorkbench(page, infiniteTunnelShowcase)
-
-  await page.goto('/')
-  for (let index = 0; index < 5; index += 1) await nextPreview(page).click()
-  await expect(showcaseName(page)).toHaveText('Trapezoid Clip')
+  await open(7, 'Trapezoid Clip')
   await live(page).getByRole('link', { name: /Open experiment/ }).click()
   await expectTrapezoidWorkbench(page)
 })
 
-test('plays one 3D showcase cycle on demand under reduced motion', async ({ page }) => {
+test('plays one 3D and one fractal showcase cycle on demand under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.clock.install()
   await page.goto('/')
-  await nextPreview(page).click()
-  await expect(showcaseName(page)).toHaveText('Cube Wave')
-  const phase = live(page).locator('.live-phase')
-  const artwork = live(page).getByRole('img', { name: 'Cube Wave artwork' })
-  await expectPaintedCanvas(artwork)
-  const still = await canvasPixels(artwork)
-  await page.clock.runFor(10_000)
-  expect(await canvasPixels(artwork)).toBe(still)
-  await expect(showcaseName(page)).toHaveText('Cube Wave')
+  for (const [name, category] of [['Seahorse Valley', 'Fractal Explorer'], ['Cube Wave', '3D Graphics']]) {
+    await nextPreview(page).click()
+    await expect(showcaseName(page)).toHaveText(name)
+    await expect(live(page).getByText(category, { exact: true })).toBeVisible()
+    const phase = live(page).locator('.live-phase')
+    const artwork = live(page).getByRole('img', { name: `${name} artwork` })
+    await expectPaintedCanvas(artwork)
+    if (name === 'Seahorse Valley') await expect(artwork).toHaveAttribute('data-render', 'done')
+    const still = await canvasPixels(artwork)
+    await page.clock.runFor(10_000)
+    expect(await canvasPixels(artwork)).toBe(still)
+    await expect(showcaseName(page)).toHaveText(name)
 
-  await live(page).getByRole('button', { name: 'Play preview', exact: true }).click()
-  await expect(phase).toHaveText('Animating')
-  await page.clock.runFor(1_000)
-  await expect.poll(() => canvasPixels(artwork)).not.toBe(still)
-  await page.clock.runFor(4_200)
-  await expect(phase).toHaveText('Finished')
-  await page.clock.runFor(10_000)
-  await expect(showcaseName(page)).toHaveText('Cube Wave')
+    await live(page).getByRole('button', { name: 'Play preview', exact: true }).click()
+    await expect(phase).toHaveText('Animating')
+    await page.clock.runFor(1_000)
+    await expect.poll(() => canvasPixels(artwork)).not.toBe(still)
+    await page.clock.runFor(4_200)
+    await expect(phase).toHaveText('Finished')
+    await page.clock.runFor(10_000)
+    await expect(showcaseName(page)).toHaveText(name)
+  }
 })
 
 test('rotates automatically and pauses for Pause preview and hidden tabs', async ({ page }) => {
@@ -200,6 +232,8 @@ test('rotates automatically and pauses for Pause preview and hidden tabs', async
   const phase = live(page).locator('.live-phase')
   await expect(showcaseName(page)).toHaveText('Aurora')
 
+  await nextPreview(page).click()
+  await expect(showcaseName(page)).toHaveText('Seahorse Valley')
   await nextPreview(page).click()
   await expect(showcaseName(page)).toHaveText('Cube Wave')
   await expect(phase).toHaveText('Animating')
@@ -219,6 +253,20 @@ test('rotates automatically and pauses for Pause preview and hidden tabs', async
   await expect(showcaseName(page)).toHaveText('Golden Orbit')
 
   await nextPreview(page).click()
+  await expect(showcaseName(page)).toHaveText('Julia Spiral')
+  await expect(phase).toHaveText('Animating')
+  const spiral = live(page).getByRole('img', { name: 'Julia Spiral artwork' })
+  await expect(spiral).toHaveAttribute('data-render', 'done')
+  const spiralStart = await canvasPixels(spiral)
+  await page.clock.runFor(1_000)
+  await expect.poll(() => canvasPixels(spiral)).not.toBe(spiralStart)
+  await setHidden(page, true)
+  await expect(phase).toHaveText('Paused')
+  await setHidden(page, false)
+  await expect(phase).toHaveText('Animating')
+  await page.clock.runFor(4_200)
+  await expect(phase).toHaveText('Finished')
+  await page.clock.runFor(1_700)
   await expect(showcaseName(page)).toHaveText('Infinite Tunnel')
   await expect(phase).toHaveText('Animating')
   await live(page).getByRole('button', { name: 'Pause preview', exact: true }).click()
@@ -255,13 +303,14 @@ test('rotates automatically and pauses for Pause preview and hidden tabs', async
   await expect(showcaseName(page)).toHaveText('Sakura')
 })
 
-test('lists Rasterization and 3D presets in the gallery and opens their exact configurations', async ({ page }) => {
+test('lists Rasterization, 3D, and fractal presets in the gallery and opens their exact configurations', async ({ page }) => {
   await page.goto('/gallery')
   const curated = page.getByRole('region', { name: 'Curated presets' })
-  await expect(curated.getByRole('listitem')).toHaveCount(18)
+  await expect(curated.getByRole('listitem')).toHaveCount(24)
   await expect(curated.getByRole('heading', { level: 3 })).toHaveText([
     ...curatedPresets.map(({ name }) => name), 'String Art', 'Trapezoid Clip',
     'Cube Wave', 'Infinite Tunnel', 'Double Helix', 'Exploded Cube',
+    'Koch Snowflake', 'Barnsley Fern', 'Sierpiński Chaos', 'Seahorse Valley', 'Douady’s Rabbit', 'Mandelbrot × Julia',
   ])
 
   for (const [preset, caption] of [[stringArt, 'Line Drawing'], [trapezoidClip, 'Line Clipping']] as const) {
@@ -280,6 +329,14 @@ test('lists Rasterization and 3D presets in the gallery and opens their exact co
     await expectPaintedCanvas(card.getByRole('img', { name: `${showcase.name} artwork` }))
   }
 
+  for (const showcase of galleryFractalShowcases) {
+    const card = curated.getByRole('link', { name: showcase.name, exact: true })
+    await expect(card).toHaveAttribute('href', showcase.href)
+    await expect(card.getByText('Fractal Explorer', { exact: true })).toBeVisible()
+    await card.scrollIntoViewIfNeeded()
+    await expectPaintedCanvas(card.getByRole('img', { name: `${showcase.name} artwork`, exact: true }))
+  }
+
   await curated.getByRole('link', { name: 'String Art', exact: true }).click()
   await expectStringArtWorkbench(page)
   await page.goBack()
@@ -289,6 +346,11 @@ test('lists Rasterization and 3D presets in the gallery and opens their exact co
     await page.goBack()
     await curated.getByRole('link', { name: showcase.name, exact: true }).click()
     await expectCompositionWorkbench(page, showcase)
+  }
+  for (const showcase of galleryFractalShowcases) {
+    await page.goto('/gallery')
+    await curated.getByRole('link', { name: showcase.name, exact: true }).click()
+    await expectFractalWorkbench(page, showcase)
   }
 })
 
@@ -316,7 +378,7 @@ test('saves a local preset, finds it after reload, and restores a share URL', as
   await expect(offset).toHaveValue('1.234')
 
   await page.goto('/gallery')
-  await expect(page.getByRole('region', { name: 'Curated presets' }).getByRole('listitem')).toHaveCount(18)
+  await expect(page.getByRole('region', { name: 'Curated presets' }).getByRole('listitem')).toHaveCount(24)
   const saved = page.getByRole('region', { name: 'Saved presets' })
   await expect(saved.getByRole('link', { name: 'My Local Curve', exact: true })).toBeVisible()
   await saved.getByRole('button', { name: 'Remove My Local Curve', exact: true }).click()

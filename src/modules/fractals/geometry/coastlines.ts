@@ -7,7 +7,6 @@ import { fitLine } from './fit'
 export type Point = readonly [number, number]
 
 export const CANONICAL_RULERS_KM = [100, 60, 40, 25, 15, 10, 6, 4] as const
-export const RULER_LIMITS = { min: 2, max: 100, default: 25 } as const
 
 export interface DividerWalk {
   rulerKm: number

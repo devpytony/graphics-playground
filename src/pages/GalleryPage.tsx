@@ -6,6 +6,8 @@ import type { CurveConfig } from '../modules/curves/config'
 import { curatedPresets, type CuratedPreset } from '../modules/curves/presets'
 import { readSavedPresets, removeSavedPreset, SAVED_PRESET_KEY_PREFIX } from '../modules/curves/savedPresets'
 import { curveUrl } from '../modules/curves/sharing'
+import { LazyFractalShowcasePreview } from '../modules/fractals/components/LazyFractalShowcasePreviews'
+import { galleryFractalShowcases, type FractalShowcase } from '../modules/fractals/showcase'
 import { LazyCompositionPreview } from '../modules/graphics3d/components/LazyShowcasePreviews'
 import { galleryThreeDShowcases, type ThreeDShowcase } from '../modules/graphics3d/showcase'
 import { RasterPreviewCanvas } from '../modules/rasterization/components/RasterPreviewCanvas'
@@ -65,6 +67,15 @@ function ThreeDThumbnail({ showcase }: { showcase: ThreeDShowcase }) {
   return (
     <div className="gallery-thumbnail three-d-thumbnail" ref={stage}>
       {nearViewport && <LazyCompositionPreview showcase={showcase} label={`${showcase.name} artwork`} />}
+    </div>
+  )
+}
+
+function FractalThumbnail({ showcase }: { showcase: FractalShowcase }) {
+  const { stage, nearViewport } = useNearViewport()
+  return (
+    <div className="gallery-thumbnail fractal-thumbnail" ref={stage}>
+      {nearViewport && <LazyFractalShowcasePreview showcase={showcase} label={`${showcase.name} artwork`} />}
     </div>
   )
 }
@@ -163,6 +174,12 @@ export function GalleryPage() {
             <GalleryCard
               key={showcase.id} name={showcase.name} caption={showcase.category} href={showcase.href}
               thumbnail={<ThreeDThumbnail showcase={showcase} />}
+            />
+          ))}
+          {galleryFractalShowcases.map(showcase => (
+            <GalleryCard
+              key={showcase.id} name={showcase.name} caption={showcase.category} href={showcase.href}
+              thumbnail={<FractalThumbnail showcase={showcase} />}
             />
           ))}
         </ul>

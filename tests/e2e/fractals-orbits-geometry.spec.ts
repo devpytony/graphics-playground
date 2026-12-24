@@ -152,3 +152,142 @@ test.describe('Complex Plane & Orbits', () => {
     await expect(page.locator('.fractal-insight .katex').first()).toBeVisible()
   })
 })
+
+test.describe('Nature & Geometry', () => {
+  const geometry = '/fractals/geometry'
+  const slider = (page: Page, name: string) => page.getByRole('slider', { name, exact: true })
+  const tab = (page: Page, name: string) => page.getByRole('group', { name: 'Experiment tab' }).getByRole('button', { name, exact: true })
+
+  async function pixels(canvas: Locator) {
+    return canvas.evaluate((element: HTMLCanvasElement) => {
+      const { data } = element.getContext('2d')!.getImageData(0, 0, element.width, element.height)
+      let hash = 0
+      for (let index = 0; index < data.length; index += 4) hash = (hash * 31 + data[index] + data[index + 1]) | 0
+      return hash
+    })
+  }
+
+  async function lengths(page: Page) {
+    const table = page.getByRole('table', { name: /^Divider walk/ })
+    const value = async (coast: string) => Number.parseFloat((await table.getByRole('row', { name: new RegExp(`^${coast}`) })
+      .getByRole('cell').nth(2).textContent())!)
+    return { georgia: await value('Georgia'), norway: await value('Norway') }
+  }
+
+  test('measures Georgia and Norway with shrinking rulers and reports the resolution floor', async ({ page }) => {
+    await page.goto(geometry)
+    await expect(page.getByRole('heading', { level: 1, name: 'Nature & Geometry' })).toBeVisible()
+    const georgiaMap = page.getByRole('img', { name: /^Georgia coastline from Sarpi to Psou/ })
+    const norwayMap = page.getByRole('img', { name: /^Norway coastline from Bergen to Ålesund/ })
+    await painted(georgiaMap)
+    await painted(norwayMap)
+    const measured = []
+    for (const ruler of [50, 25, 10]) {
+      await page.getByRole('button', { name: `${ruler} km`, exact: true }).click()
+      await expect(page.getByRole('table', { name: `Divider walk with a ${ruler} km ruler` })).toBeVisible()
+      await expect(inspector(page)).toContainText('Above the map resolution floor')
+      measured.push(await lengths(page))
+    }
+    for (let index = 1; index < measured.length; index++) {
+      expect(measured[index].georgia).toBeGreaterThan(measured[index - 1].georgia)
+      expect(measured[index].norway).toBeGreaterThan(measured[index - 1].norway)
+    }
+    expect(measured.at(-1)!.norway - measured[0].norway).toBeGreaterThan(10 * (measured.at(-1)!.georgia - measured[0].georgia))
+    const plot = page.getByRole('img', { name: /^Richardson log-log plot/ })
+    await expect(plot).toHaveAttribute('aria-label', 'Richardson log-log plot: Georgia dimension 1.033, Norway dimension 1.477')
+
+    const readout = inspector(page)
+    await expect(readout).toContainText('Natural Earth 1:10m coastline (public domain)')
+    await expect(readout).toContainText('Sarpi (41.51°N, 41.52°E) → Psou (43.39°N, 40.01°E), 242 km chord')
+    await expect(readout).toContainText('Bergen (60.40°N, 5.30°E) → Ålesund (62.46°N, 6.22°E), 235 km chord')
+    await page.getByRole('button', { name: '5 km', exact: true }).click()
+    await expect(readout).toContainText('Map resolution limit reached')
+    await slider(page, 'Ruler length s').fill('4')
+    await expect(readout).toContainText('Georgia: map resolution limit reached — below ~5.1 km')
+    await expect(readout).not.toContainText('Norway: map resolution limit reached')
+
+    await page.getByRole('button', { name: 'Norway only' }).click()
+    await expect(georgiaMap).toHaveCount(0)
+    await expect(norwayMap).toBeVisible()
+    await expect(page.getByRole('img', { name: /^Richardson/ })).toHaveAttribute('aria-label', /: Norway dimension 1\.477$/)
+  })
+
+  test('steps the Koch snowflake and counts boxes across four reference shapes', async ({ page }) => {
+    await page.goto(`${geometry}?tab=koch&iter=0`)
+    for (const [n, segments] of [[0, '3'], [1, '12'], [2, '48'], [3, '192'], [4, '768']] as const) {
+      await slider(page, 'Koch iteration n').fill(String(n))
+      await expect(inspector(page)).toContainText(`${segments} segments`)
+      await expect(page.getByRole('img', { name: `Koch snowflake after ${n} iterations` })).toBeVisible()
+    }
+    await expect(inspector(page)).toContainText('Perimeter 9.481')
+
+    await page.getByRole('checkbox', { name: 'Box Counting grid' }).check()
+    for (const [shape, estimate] of [['Line', '0.99'], ['Koch Curve', '1.26'], ['Sierpiński Triangle', '1.58'], ['Filled Square', '2.00']]) {
+      await page.getByRole('group', { name: 'Reference shape' }).getByRole('button', { name: shape }).click()
+      await expect(inspector(page)).toContainText(`D ≈ ${estimate} from grids 4–64`)
+    }
+    const boxes = page.getByRole('img', { name: /^Box counting/ })
+    await page.getByRole('group', { name: 'Grid boxes per side' }).getByRole('button', { name: '8', exact: true }).click()
+    await expect(boxes).toHaveAttribute('data-occupied', '64')
+    await page.getByRole('group', { name: 'Grid boxes per side' }).getByRole('button', { name: '32', exact: true }).click()
+    await expect(inspector(page)).toContainText('1,024 occupied boxes')
+    expect(await shareUrl(page)).toBe(`${geometry}?tab=koch&iter=4&box=1&shape=square&grid=32`)
+  })
+
+  test('compares three Sierpiński constructions and reproduces a seeded Chaos Game', async ({ page }) => {
+    await page.goto(geometry)
+    await tab(page, 'Chaos Game & Fern').click()
+    const chaos = page.getByRole('img', { name: /^Chaos Game with/ })
+    for (const canvas of [page.getByRole('img', { name: /midpoint subdivision/ }), page.getByRole('img', { name: /Pascal/ }), chaos]) {
+      await painted(canvas)
+    }
+    const seeded = await pixels(chaos)
+    await spin(page, 'PRNG seed').fill('8')
+    await expect.poll(() => pixels(chaos)).not.toBe(seeded)
+    await page.getByRole('group', { name: 'Vertices' }).getByRole('button', { name: '5' }).click()
+    await page.getByRole('combobox', { name: 'Vertex rule' }).selectOption('no-repeat')
+    await expect(page.getByRole('img', { name: 'Chaos Game with 5 vertices: 20,000 points' })).toBeVisible()
+    const edited = await chaos.getAttribute('data-fingerprint')
+    const link = await shareUrl(page)
+    expect(link).toBe(`${geometry}?tab=chaos&verts=5&rule=no-repeat&seed=8`)
+    await page.goto(link)
+    await painted(chaos)
+    await expect(chaos).toHaveAttribute('data-fingerprint', edited!)
+  })
+
+  test('grows, edits, resets, and reproduces the Barnsley Fern', async ({ page }) => {
+    await page.goto(`${geometry}?tab=chaos`)
+    await page.getByRole('group', { name: 'Attractor' }).getByRole('button', { name: 'Barnsley Fern' }).click()
+    const fern = page.getByRole('img', { name: /^Barnsley Fern/ })
+    const accumulation = page.getByRole('group', { name: 'Point accumulation' })
+    await expect(accumulation.getByRole('button', { name: 'Pause' })).toBeVisible()
+    await expect(fern).toHaveAttribute('data-points', /^[1-9]\d{2,}$/)
+    await accumulation.getByRole('button', { name: 'Finish' }).click()
+    await expect(fern).toHaveAttribute('data-points', '40000')
+    await painted(fern)
+    const canonicalPixels = await pixels(fern)
+    const canonical = await fern.getAttribute('data-fingerprint')
+
+    await page.getByText('Affine transforms').click()
+    await page.getByRole('group', { name: 'f2 · Main fronds' }).getByRole('spinbutton', { name: 'a' }).fill('0.7')
+    await expect.poll(() => pixels(fern)).not.toBe(canonicalPixels)
+    const bent = await fern.getAttribute('data-fingerprint')
+    expect(bent).not.toBe(canonical)
+    const link = await shareUrl(page)
+    expect(link).toBe(`${geometry}?tab=chaos&mode=fern&f2=0.7,0.04,-0.04,0.85,0,1.6,0.85`)
+    await page.goto(link)
+    await painted(fern)
+    await expect(fern).toHaveAttribute('data-fingerprint', bent!)
+    await page.getByRole('button', { name: 'Reset Fern' }).click()
+    await expect(fern).toHaveAttribute('data-fingerprint', canonical!)
+    expect(await shareUrl(page)).toBe(`${geometry}?tab=chaos&mode=fern`)
+  })
+
+  test('shows the finished fern without accumulation under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(`${geometry}?tab=chaos`)
+    await page.getByRole('group', { name: 'Attractor' }).getByRole('button', { name: 'Barnsley Fern' }).click()
+    await expect(page.getByRole('img', { name: /^Barnsley Fern/ })).toHaveAttribute('data-points', '40000')
+    await expect(page.getByRole('group', { name: 'Point accumulation' }).getByRole('button', { name: 'Play' })).toBeVisible()
+  })
+})

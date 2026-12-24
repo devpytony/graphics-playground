@@ -1,8 +1,4 @@
-import { BASE_SPAN } from './engine/escapeTime'
-import { DEFAULT_INTERIOR } from './engine/palettes'
-import { ORBIT_LIMITS, PATIENCE_LIMITS } from './engine/orbits'
-import { RULER_LIMITS } from './geometry/coastlines'
-import { BARNSLEY_FERN } from './geometry/ifs'
+import { BARNSLEY_FERN, BASE_SPAN, DEFAULT_INTERIOR, ORBIT_LIMITS, PATIENCE_LIMITS, RULER_LIMITS } from './constants'
 import type {
   Camera, ChaosMode, Complex, FractalSet, GeometryState, GeometryTab, JourneyId, MandelbrotJuliaState, OrbitsMode, OrbitsState,
 } from './types'

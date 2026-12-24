@@ -11,8 +11,9 @@ import {
   ComplexPlaneCanvas, OrbitCanvas, PatiencePlot, complexLabel, subscript,
 } from '../modules/fractals/components/OrbitsStage'
 import '../modules/fractals/components/fractals.css'
+import { ORBIT_LIMITS, PATIENCE_LIMITS } from '../modules/fractals/constants'
 import {
-  ORBIT_LIMITS, PATIENCE_CONTROLS, PATIENCE_LIMITS, addI, computeOrbit, detectPeriod, isProvablyBounded, magnitude,
+  PATIENCE_CONTROLS, addI, computeOrbit, detectPeriod, isProvablyBounded, magnitude,
   patienceProduct, patienceTest, square, squarePlus, timesI, type Orbit, type OrbitPreset,
 } from '../modules/fractals/engine/orbits'
 import { defaultOrbitsState } from '../modules/fractals/presets'

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { EscapeScene, FractalSet, Precision } from '../types'
+import { BASE_SPAN } from '../constants'
 import {
-  BASE_SPAN, REFERENCE_4K, complexToCanvas, pixelToComplex, probePrecision, renderRows, samplePoint, ulp,
+  REFERENCE_4K, complexToCanvas, pixelToComplex, probePrecision, renderRows, samplePoint, ulp,
 } from './escapeTime'
 import { PALETTE_STOPS, colorize, hexToRgb, paletteColor } from './palettes'
 

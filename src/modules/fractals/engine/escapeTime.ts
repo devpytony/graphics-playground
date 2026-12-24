@@ -2,10 +2,8 @@
  * Faithful escape-time kernels for the Mandelbrot and Julia sets. There is deliberately no cardioid or period-2 bulb
  * shortcut: every reported iteration is executed, so the telemetry and the precision demonstrations stay exact.
  */
+import { BASE_SPAN } from '../constants'
 import type { Camera, Complex, EscapeScene, FractalSet, FrameSize, Precision } from '../types'
-
-/** Horizontal world span at zoom `1`. */
-export const BASE_SPAN: Readonly<Record<FractalSet, number>> = { mandelbrot: 3.5, julia: 3.2 }
 
 export const BAILOUT_SQUARED = 4
 /** `R = 256` keeps the continuous escape count free of integer banding seams. */

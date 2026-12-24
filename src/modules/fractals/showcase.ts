@@ -2,7 +2,7 @@
  * Descriptors for the Home `Live experiment` and Gallery. They hold no compute kernels: previews are drawn by the
  * lazily loaded preview component.
  */
-import { PALETTE_LABELS } from './engine/palettes'
+import { PALETTE_LABELS } from './constants'
 import { defaultGeometryState, defaultMandelbrotJuliaState } from './presets'
 import { geometryHref, mandelbrotJuliaHref } from './sharing'
 import type { GeometryState, MandelbrotJuliaState } from './types'

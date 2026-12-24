@@ -128,7 +128,7 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
     - **Georgia (Black Sea):** Sarpi `(41.52°N, 41.55°E)` → Psou `(43.39°N, 40.01°E)`, straight-line chord `~243 km`.
     - **Norway (Western Fjords):** Bergen `(60.39°N, 5.32°E)` → Ålesund `(62.47°N, 6.15°E)`, straight-line chord `~236 km`.
   - **Divider-Walk Algorithm (`measureCoastline`):** Starting at vertex `0`, steps forward along consecutive polyline segments to find the exact circle-segment intersection at Euclidean distance `s` from the current divider point; repeats until no forward intersection exists, adding the final straight-line `remainder` distance to the terminal endpoint (`totalKm = steps * s + remainderKm`). The walk is kept faithful: because each value depends on where the steps land, totals grow across the canonical ruler scales but may fluctuate between neighbouring intermediate rulers (notably across Norway's fjord mouths), which the inspector states.
-  - **Resolution Floor & Richardson Plot:** Computes median polyline segment spacing `medianSegKm` and resolution floor `sMinKm = Math.max(2, 2 * medianSegKm)`. Evaluates canonical scales `[100, 60, 40, 25, 15, 10, 6, 4]` km, draws a synchronized side-by-side map view (or focused single-coast view on `< 480px`) plus a live log-log plot (`log(1/s)` vs `log(L(s))`) displaying OLS Richardson dimension `D = 1 + slope` computed strictly over valid scales `s >= sMinKm`. When the visitor drags the ruler slider below `sMinKm`, shows an explicit badge `"Map resolution limit reached — below ~<sMinKm> km this contour has no finer detail"`.
+  - **Resolution Floor & Richardson Plot:** Computes median polyline segment spacing `medianSegKm` and resolution floor `sMinKm = Math.max(2, 2 * medianSegKm)`. Evaluates canonical scales `[100, 60, 40, 25, 15, 10, 6, 4]` km, draws synchronized side-by-side maps at one shared kilometre scale at every width (both contours are taller than wide, so two columns stay legible on phones; `Georgia only` / `Norway only` give a focused view) plus a live log-log plot (`log(1/s)` vs `log(L(s))`) displaying OLS Richardson dimension `D = 1 + slope` computed strictly over valid scales `s >= sMinKm`. When the visitor drags the ruler slider below `sMinKm`, shows an explicit badge `"Map resolution limit reached — below ~<sMinKm> km this contour has no finer detail"`.
 - **Tab 2 — `Koch & Box Counting` (`geometry/koch.ts`, `geometry/boxCounting.ts`):**
   - **Koch Snowflake (`n ∈ 0..5`):** Exact deterministic subdivision from unit equilateral triangle (`3 × 4ⁿ` segments: `3, 12, 48, 192, 768, 3,072`; perimeter `3 × (4/3)ⁿ`; area `A₀ × (1 + (3/5)(1 − (4/9)ⁿ))`, approaching `(8/5) A₀` asymptotically).
   - **Box Counting (`shape ∈ {'line', 'koch', 'sierpinski', 'square'}`, `gridN ∈ {4, 8, 16, 32, 64}`):** Pure analytical segment/triangle box-intersection counter (exact Liang–Barsky segment-AABB intersection for `Line` and `Koch Curve` at `n = 5`, triangle-AABB intersection for a right-isosceles `Sierpiński Triangle` at depth `6` (the Pascal mod 2 orientation, so counts are exactly `3^k` on `2^k` grids), full interior occupancy for `Square`; grid-line touches never count) so counts are 100% deterministic and resolution-independent. Computes multi-scale OLS log-log slope over `N ∈ {4, 8, 16, 32, 64}` and displays measured `D_est` beside theoretical `D` (`1.00`, `1.26`, `1.58`, `2.00`).
@@ -248,6 +248,7 @@ src/
     │   └── geometry.test.ts
     ├── export/
     │   └── fractalWallpaper.ts (+ fractalWallpaper.test.ts) # PNG Wallpaper Studio renderer reusing core wallpaper constants
+    ├── constants.ts                                 # Limits and catalog data with no compute code (safe for eager pages)
     ├── presets.ts (+ presets.test.ts)               # Curated presets & Guided Journeys
     ├── sharing.ts (+ sharing.test.ts)               # Canonical URL encoder/validator for all 3 routes
     ├── showcase.ts                                  # Home (2) & Gallery (6) showcase descriptors
@@ -270,5 +271,6 @@ src/
         ├── GeometryControls.tsx
         ├── FractalShowcasePreviews.tsx
         ├── LazyFractalShowcasePreviews.tsx
+        ├── fractalPreview.css
         └── fractals.css
 ```

@@ -1,4 +1,4 @@
-import { PALETTE_IDS, PALETTE_LABELS } from '../engine/palettes'
+import { PALETTE_IDS, PALETTE_LABELS } from '../constants'
 import { COORDINATE_LIMIT, ESCAPE_PRESETS, ITERATION_LIMITS, JOURNEYS } from '../presets'
 import type { Complex, JourneyId, MandelbrotJuliaState, PaletteId } from '../types'
 import { NumberField, Segmented, Slider } from './fields'

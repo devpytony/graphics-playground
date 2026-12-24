@@ -14,7 +14,7 @@ import { MandelbrotJuliaStage, classifyParameter, escapeScene, zoomAt } from '..
 import { createValueStore } from '../modules/fractals/components/valueStore'
 import '../modules/fractals/components/fractals.css'
 import { REFERENCE_4K, probePrecision, ulp } from '../modules/fractals/engine/escapeTime'
-import { PALETTE_LABELS } from '../modules/fractals/engine/palettes'
+import { PALETTE_LABELS } from '../modules/fractals/constants'
 import {
   ESCAPE_PRESETS, defaultMandelbrotJuliaState, isMisiurewiczFrame, journeyById, journeyCamera, journeyState,
   matchedJuliaCamera,

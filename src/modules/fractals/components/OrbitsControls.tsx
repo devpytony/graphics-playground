@@ -1,4 +1,5 @@
-import { ORBIT_LIMITS, ORBIT_PRESETS, PATIENCE_LIMITS, type OrbitPreset } from '../engine/orbits'
+import { ORBIT_LIMITS, PATIENCE_LIMITS } from '../constants'
+import { ORBIT_PRESETS, type OrbitPreset } from '../engine/orbits'
 import { COORDINATE_LIMIT } from '../presets'
 import type { Complex, OrbitsMode, OrbitsState } from '../types'
 import { NumberField, Segmented } from './fields'

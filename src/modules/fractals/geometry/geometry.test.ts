@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { BOX_SHAPES, THEORETICAL_DIMENSION, boxCount, boxDimension } from './boxCounting'
+import { BARNSLEY_FERN, BOX_SHAPES } from '../constants'
+import { THEORETICAL_DIMENSION, boxCount, boxDimension } from './boxCounting'
 import { coastlineContours, georgiaCoastline, norwayCoastline } from './coastlineData'
 import { CANONICAL_RULERS_KM, contourLengthKm, dividerWalk, resolutionFloorKm, richardson } from './coastlines'
 import {
-  BARNSLEY_FERN, barnsleyFern, chaosGame, mulberry32, normalizeProbabilities, pascalOdd, polygonVertices, sierpinskiTriangles,
+  barnsleyFern, chaosGame, mulberry32, normalizeProbabilities, pascalOdd, polygonVertices, sierpinskiTriangles,
 } from './ifs'
 import { TRIANGLE_AREA, kochSnowflake, polygonArea, snowflakeArea, snowflakePerimeter, snowflakeSegments } from './koch'
 

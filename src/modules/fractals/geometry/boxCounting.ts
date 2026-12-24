@@ -2,15 +2,13 @@
  * Exact box counting of four reference shapes in the unit square. A box is occupied when a segment crosses its
  * interior with positive length, or a solid triangle overlaps it with positive area, so grid-line touches never count.
  */
+import { GRID_SIZES } from '../constants'
 import type { Point } from './coastlines'
 import { fitLine } from './fit'
 import { sierpinskiTriangles } from './ifs'
 import { kochCurve } from './koch'
 
 export type BoxShape = 'line' | 'koch' | 'sierpinski' | 'square'
-
-export const BOX_SHAPES: readonly BoxShape[] = ['line', 'koch', 'sierpinski', 'square']
-export const GRID_SIZES = [4, 8, 16, 32, 64] as const
 
 export const BOX_SHAPE_LABELS: Record<BoxShape, string> = {
   line: 'Line',

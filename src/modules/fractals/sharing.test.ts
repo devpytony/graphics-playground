@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BARNSLEY_FERN } from './geometry/ifs'
+import { BARNSLEY_FERN } from './constants'
 import { ESCAPE_PRESETS, JOURNEYS, defaultGeometryState, defaultMandelbrotJuliaState, defaultOrbitsState, journeyState } from './presets'
 import {
   MAX_SHARED_URL_LENGTH, geometryHref, mandelbrotJuliaHref, orbitsHref, parseGeometryShare, parseMandelbrotJuliaShare,
