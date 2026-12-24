@@ -1,0 +1,114 @@
+@import '../../../styles/workbench.css';
+
+.workbench-main:has(.three-d-stage) { container-type: inline-size; }
+.three-d-stage { height: clamp(21rem, 48svh, 34rem); }
+.three-d-stage-dark { background: var(--background); }
+.three-d-stage:fullscreen { width: 100%; height: 100%; border: 0; border-radius: 0; }
+.three-d-fullscreen, .three-d-stage:fullscreen { padding-top: 44px; }
+.three-d-fullscreen .fullscreen-button, .three-d-stage:fullscreen .fullscreen-button { top: 0; right: 0; }
+.three-d-fullscreen .three-d-canvas-host, .three-d-stage:fullscreen .three-d-canvas-host { top: 44px; }
+.three-d-canvas-host { position: absolute; inset: 0; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.three-d-canvas { display: block; width: 100%; height: 100%; }
+.three-d-caption {
+  position: absolute;
+  left: .65rem;
+  right: 3.5rem;
+  bottom: .45rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: .72rem;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.three-d-stage-error { position: absolute; left: 1rem; bottom: 1rem; color: var(--danger); background: var(--surface); }
+
+.three-d-inspector {
+  display: grid;
+  min-width: 0;
+  gap: .25rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--border-container);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.three-d-inspector p { padding: 0; }
+.three-d-badges { display: flex; flex-wrap: wrap; gap: .3rem; }
+.three-d-badge {
+  padding: .15rem .4rem;
+  border-radius: var(--radius-mode);
+  background: var(--active-surface);
+  font-size: .74rem;
+}
+.three-d-badge.tone-accent { color: var(--accent); font-weight: 700; }
+.three-d-badge.tone-orange { color: var(--brand-orange); }
+.three-d-badge.tone-violet { color: var(--violet); }
+.three-d-badge.tone-danger { color: var(--danger); }
+.three-d-badge.tone-success { color: #6ee7b7; }
+.three-d-badge.tone-muted { background: var(--canvas); color: var(--text); }
+
+.three-d-transport { gap: .2rem; min-width: 0; }
+.three-d-transport .button { min-width: 44px; }
+.three-d-transport .button span[aria-hidden] { display: none; }
+.three-d-transport .timeline { flex-wrap: wrap; }
+.three-d-transport .timeline input { flex: 1 1 6rem; }
+.three-d-transport .timeline span { flex: none; }
+.three-d-time { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+
+.three-d-nav .button, .three-d-controls .button { white-space: normal; overflow-wrap: anywhere; }
+.workbench:has(.three-d-stage) .share-tools .button { white-space: normal; overflow-wrap: anywhere; }
+.three-d-controls { display: grid; gap: .65rem; min-width: 0; font-size: .81rem; }
+.three-d-controls h2 { font-size: .95rem; }
+.three-d-controls fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.three-d-controls legend { color: var(--muted); padding: 0; margin-bottom: .25rem; }
+.three-d-controls .muted { font-size: .76rem; }
+.three-d-segmented { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); gap: .4rem; }
+.three-d-segmented .button { padding-inline: .3rem; }
+.three-d-controls .button[aria-pressed='true'] { background: var(--active-surface); color: var(--accent); border-color: var(--accent); }
+.three-d-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; color: var(--muted); }
+.three-d-slider output { color: var(--text); font-variant-numeric: tabular-nums; }
+.three-d-slider input { grid-column: 1 / -1; width: 100%; min-width: 0; min-height: 44px; margin: 0; accent-color: var(--accent); }
+.three-d-toggles { display: grid; }
+.three-d-toggle { display: flex; align-items: center; gap: .4rem; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.three-d-toggle input { flex: none; margin: 0; width: 1rem; height: 1rem; accent-color: var(--accent); }
+.three-d-actions { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
+.three-d-actions .button { white-space: normal; overflow-wrap: anywhere; }
+.three-d-handoff { color: var(--accent); }
+.three-d-presets { display: grid; gap: .4rem; padding-bottom: .75rem; }
+.three-d-presets .button { justify-content: flex-start; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+
+.three-d-insight, .three-d-insight-content { min-width: 0; }
+.three-d-insight-content { display: grid; gap: .65rem; padding-bottom: .75rem; overflow-wrap: anywhere; }
+.three-d-insight-content h3 { font-size: .95rem; }
+.three-d-insight-content p { padding: 0; font-size: .87rem; max-width: 80ch; }
+.three-d-insight-content a { display: flex; align-items: center; min-height: 44px; justify-self: start; font-size: .82rem; }
+.three-d-formula { min-width: 0; overflow-x: auto; padding: .55rem; background: var(--canvas); border-radius: var(--radius-button); }
+.three-d-formula .katex { font-size: 1.05em; }
+
+@media (max-width: 49rem) {
+  .three-d-stage { height: min(calc(100vw - 2.5rem), 46svh); }
+  .three-d-fullscreen, .three-d-stage:fullscreen { height: 100%; }
+  .workbench-main:has(.three-d-stage) { gap: .45rem; }
+  .three-d-inspector { font-size: .75rem; line-height: 1.35; padding: .5rem; }
+  .three-d-badge { font-size: .69rem; padding: .1rem .25rem; }
+  .three-d-caption { display: none; }
+}
+
+@media (max-width: 34rem) {
+  .site-shell:has(.three-d-stage) .site-identity { max-width: 100%; overflow-wrap: anywhere; }
+  .site-shell:has(.three-d-stage) .brand { max-width: 100%; }
+  .workbench:has(.three-d-stage) .panel-heading { overflow-wrap: anywhere; }
+  .workbench:has(.three-d-stage) .curve-nav a { white-space: normal; }
+  .workbench-grid:has(.three-d-stage) { padding: .5rem; }
+  .three-d-transport .button-group { width: 100%; gap: .25rem; }
+  .three-d-transport .button { flex: 1; padding-inline: .25rem; }
+  .three-d-transport .button-primary { flex: 1.5; }
+  .three-d-transport .button span:first-child { display: none; }
+  .three-d-transport .button span[aria-hidden] { display: inline; font-size: 1.1rem; }
+  .three-d-transport .transport-actions { row-gap: .25rem; }
+  .three-d-transport .timeline { gap: .35rem; font-size: .72rem; }
+  .three-d-transport .speed-select { flex-wrap: wrap; }
+  .three-d-insight-content { font-size: .85rem; }
+}

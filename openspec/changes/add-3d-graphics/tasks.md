@@ -17,7 +17,7 @@
 
 ## 3. Shared 3D Workbench Primitives and App Routing Shell
 
-- [ ] 3.1 Create shared 3D workbench components (`ThreeDStage.tsx` with `<dialog>` fullscreen fallback, `touch-action: none`, and pointer drag-to-orbit/pick; `ThreeDPreviewCanvas.tsx`; `ThreeDInspector.tsx`; `ThreeDTransport.tsx`; `ThreeDShareTools.tsx`; `ThreeDMathInsight.tsx` with KaTeX matrix/vector rendering; and `threeD.css` matching `tokens.css` and `workbench.css` mobile height caps), and verify compilation with `npm run check`.
+- [x] 3.1 Create shared 3D workbench components (`ThreeDStage.tsx` with `<dialog>` fullscreen fallback, `touch-action: none`, and pointer drag-to-orbit/pick; `ThreeDPreviewCanvas.tsx`; `ThreeDInspector.tsx`; `ThreeDTransport.tsx`; `ThreeDShareTools.tsx`; `ThreeDMathInsight.tsx` with KaTeX matrix/vector rendering; and `threeD.css` matching `tokens.css` and `workbench.css` mobile height caps), and verify compilation with `npm run check`.
 - [ ] 3.2 Register lazy-loaded routes `/3d/transforms`, `/3d/camera`, `/3d/visibility`, `/3d/pipeline`, and `/3d/scenes`, add the `/3d` → `/experiments#3d` `<Navigate replace>` redirect, update page `titles`, and expand `inExperiments` active matching to `/3d*` in `src/app/App.tsx`; verify with `npm run check`.
 
 ## 4. Cube & Transforms Workbench (`/3d/transforms`)
