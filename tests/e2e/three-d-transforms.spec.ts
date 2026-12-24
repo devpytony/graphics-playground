@@ -142,6 +142,35 @@ test('keeps the X / Y / Z sliders and canvas drag-to-rotate in sync, and Reset r
   await expect(page).toHaveURL(route)
 })
 
+test('hands Auto-rotate over to manual dragging and the rotation sliders, but not to other controls', async ({ page }) => {
+  await page.goto(route)
+  await button(page, 'Auto-rotate: Off').click()
+  await expect(slider(page, 'Rotate Y')).not.toHaveValue('-32')
+  await button(page, 'Wireframe').click()
+  await expect(button(page, 'Auto-rotate: On')).toBeVisible()
+
+  const box = (await cubeCanvas(page).boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 8 })
+  await expect(button(page, 'Auto-rotate: Off')).toHaveAttribute('aria-pressed', 'false')
+  await page.mouse.up()
+  const dragged = await slider(page, 'Rotate Y').inputValue()
+  await page.waitForTimeout(300)
+  await expect(slider(page, 'Rotate Y')).toHaveValue(dragged)
+
+  for (const [axis, value] of [['X', '40'], ['Y', '15'], ['Z', '-20']]) {
+    await button(page, 'Auto-rotate: Off').click()
+    await expect(button(page, 'Auto-rotate: On')).toBeVisible()
+    await slider(page, `Rotate ${axis}`).fill(value)
+    await expect(button(page, 'Auto-rotate: Off')).toBeVisible()
+    await expect(slider(page, `Rotate ${axis}`)).toHaveValue(value)
+  }
+  const stopped = await slider(page, 'Rotate Y').inputValue()
+  await page.waitForTimeout(300)
+  await expectRotation(page, 40, Number(stopped), -20)
+})
+
 test('switches render modes in place and draws Triangle Diagonals in a distinct style', async ({ page }) => {
   await page.goto(route)
   await slider(page, 'Rotate Z').fill('30')

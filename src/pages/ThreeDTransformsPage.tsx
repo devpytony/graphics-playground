@@ -246,7 +246,7 @@ export function ThreeDTransformsPage() {
 
   useEffect(() => {
     if (!autoRotate) return
-    let frame = 0
+    let frame: number | null = null
     let last: number | null = null
     let carry = 0
     const tick = (now: number) => {
@@ -259,8 +259,21 @@ export function ThreeDTransformsPage() {
       }
       frame = requestAnimationFrame(tick)
     }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    const stop = () => {
+      if (frame !== null) cancelAnimationFrame(frame)
+      frame = null
+      last = null
+    }
+    const syncVisibility = () => {
+      if (document.hidden) stop()
+      else frame ??= requestAnimationFrame(tick)
+    }
+    syncVisibility()
+    document.addEventListener('visibilitychange', syncVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', syncVisibility)
+      stop()
+    }
   }, [autoRotate])
 
   const changeMode = useCallback((mode: TransformsMode) => {
@@ -281,6 +294,7 @@ export function ThreeDTransformsPage() {
 
   const gestures = usePointerGestures({
     onDrag(dx, dy) {
+      setAutoRotate(false)
       const carry = dragCarry.current
       carry.x += dy * DRAG_DEGREES_PER_PX
       carry.y += dx * DRAG_DEGREES_PER_PX
@@ -352,6 +366,7 @@ export function ThreeDTransformsPage() {
             state={state}
             onChange={next => {
               setError('')
+              if (next.pose.rx !== pose.rx || next.pose.ry !== pose.ry || next.pose.rz !== pose.rz) setAutoRotate(false)
               setState(next)
             }}
             onMode={changeMode}

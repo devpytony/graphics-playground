@@ -305,6 +305,22 @@ test.describe('tab visibility', () => {
     }
   })
 
+  test('freezes Cube & Transforms Auto-rotate in a hidden tab and resumes it on return', async ({ page }) => {
+    await openWorkbench(page, '/3d/transforms', 'Cube & Transforms')
+    const rotateY = page.getByRole('slider', { name: 'Rotate Y', exact: true })
+    await page.getByRole('button', { name: 'Auto-rotate: Off', exact: true }).click()
+    await expect(rotateY).not.toHaveValue('-32')
+
+    await setHidden(page, true)
+    const frozen = await rotateY.inputValue()
+    await page.waitForTimeout(400)
+    await expect(rotateY).toHaveValue(frozen)
+
+    await setHidden(page, false)
+    await expect(rotateY).not.toHaveValue(frozen)
+    await expect(page.getByRole('button', { name: 'Auto-rotate: On', exact: true })).toBeVisible()
+  })
+
   test('pauses stepped playback when hidden and keeps a manual pause after the tab returns', async ({ page }) => {
     await openWorkbench(page, '/3d/pipeline?mode=parallel', 'Rendering Pipeline')
     const status = playback(page).getByRole('status')
