@@ -84,7 +84,7 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
     1. **Pass 1 (`scale = 0.25`, `1/16` pixel count):** completes in `< 8 ms` for instant feedback while dragging `c`, panning, or zooming.
     2. **Pass 2 (`scale = 0.5`):** intermediate refinement.
     3. **Pass 3 (`scale = 1.0`):** full capped interactive resolution with final `Precision Inspector` metrics.
-  - **Cancellation:** Before posting a new `jobId`, the client marks the prior job superseded and ignores any late messages whose `jobId !== activeJobId`. Inside the worker, long renders slice work into row bands (`32` rows per tick) and check a cancel message between bands (or terminate & respawn the worker if a heavy `maxIter = 5000` render is aborted). When `typeof Worker === 'undefined'` (e.g. Vitest/jsdom), the exact same chunked band loop runs via `setTimeout(0)` with `AbortSignal`.
+  - **Cancellation:** Before posting a new `jobId`, the client marks the prior job superseded and ignores any late messages whose `jobId !== activeJobId`. Inside the worker, long renders are time-sliced into short row bands (about `12 ms` each, so high `maxIter` cannot stall the queue) and check for a cancel message between rows and after every slice; a channel-message yield lets cancels arrive without `setTimeout` clamping. When `typeof Worker === 'undefined'` (e.g. Vitest), or the worker fails to load, the exact same pass loop (`engine/progressive.ts`) runs on the main thread, yielding via `setTimeout(0)`. Exports abort through an `AbortSignal`.
   - **Linked-Mode Pointer Ergonomics:**
     - Desktop: moving or dragging with primary button on the left Mandelbrot canvas updates `c` live (Pass 1 per `requestAnimationFrame`, full Pass 3 after `90 ms` settle or pointer-up). Wheel zoom zooms toward the cursor; holding `Shift + drag` (or toggling `Lock c (Zoom Mode)`) pans Mandelbrot without moving `c`.
     - Mobile / Touch: tapping Mandelbrot sets `c`; toggling the `>= 44px` `Lock c (Zoom Mode)` button switches drags and `+ / −` zoom buttons cleanly between moving `c` and panning/zooming. Right Julia canvas always supports independent pan/zoom while sharing `c`.
@@ -233,8 +233,9 @@ src/
     │   ├── escapeTime.ts (+ escapeTime.test.ts)     # Pure Float64/Float32 kernels, smooth coloring, precision probe
     │   ├── palettes.ts                              # Curated dark-theme palettes & interior color mapping
     │   ├── orbits.ts (+ orbits.test.ts)             # Complex ops, Orbit Explorer, Patience Test
+    │   ├── progressive.ts                           # Time-sliced 3-pass loop shared by worker and fallback
     │   ├── fractalWorker.ts                         # Vite module Web Worker with row-band cancellation
-    │   └── workerClient.ts                          # Progressive 3-pass client + chunked main-thread fallback
+    │   └── workerClient.ts (+ workerClient.test.ts) # jobId client, coalescing, chunked main-thread fallback
     ├── geometry/
     │   ├── coastlineData.ts                         # Bundled Public Domain Natural Earth 1:10m Georgia & Norway km polylines
     │   ├── coastlines.ts                            # Divider walk, resolution floor, Richardson log-log slope
