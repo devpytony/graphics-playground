@@ -156,6 +156,16 @@ describe('Step 7 triangle and pixel ownership', () => {
     expect(report.pixel).toBeNull()
   })
 
+  it('reports clipping before a hidden corner when both apply', () => {
+    const shifted = composeSRT({ ...DEFAULT_POSE, tx: 5 })
+    expect(traceVertex(1, shifted, camera).inside).toBe(false)
+    const incident = classifyFaces(shifted, camera).filter(({ face }) => face.quad.includes(1))
+    expect(incident.map(({ front }) => front)).toEqual([false, false, false])
+    expect(inspectOwnership(1, shifted, camera)).toMatchObject({
+      status: 'clipped', triangle: null, face: null, suggestedVertex: null, pixel: null, ownsPixel: false,
+    })
+  })
+
   it('copies the real 11 × 11 framebuffer window around the inspected pixel into the loupe', () => {
     const rendered = render(model, PIPELINE_CAMERA)
     const { px, py } = inspectOwnership(6, model, camera).pixel!

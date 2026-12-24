@@ -642,6 +642,15 @@ test('flags the failing Right clip plane at Step 4 and explains why the clipped 
   await expectStage(page, 7)
   await expect(badge(panel, 'Clipped')).toBeVisible()
   await expect(panel).toContainText('V6 is clipped, so Step 7 has no on-screen corner to inspect.')
+
+  // V1 is outside the frustum and all three faces around it are back faces: every step agrees on `Clipped`.
+  await page.goto(`${pipelineRoute}?tx=5&v=1&step=7`)
+  await expectStage(page, 7)
+  await expect(badge(panel, 'Clipped')).toBeVisible()
+  await expect(badge(panel, 'Hidden corner')).toHaveCount(0)
+  await expect(panel).toContainText('V1 is clipped, so Step 7 has no on-screen corner to inspect.')
+  await expect(page.getByRole('button', { name: /^Jump to V/ })).toHaveCount(0)
+  await expect(canvas(page, 'Pixel Loupe: no pixel to inspect for this vertex')).toBeVisible()
 })
 
 test('picks Step 7 pixels on the Screen Frame and the loupe and explains edge and z-buffer ownership', async ({ page }) => {

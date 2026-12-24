@@ -319,7 +319,7 @@ export type OwnershipStatus = 'owned' | 'clipped' | 'hidden-corner'
 
 export interface OwnershipReport {
   status: OwnershipStatus
-  /** Chosen front-facing triangle `T` containing the vertex. */
+  /** Chosen front-facing triangle `T` containing the vertex; `null` when every face around it is a back face. */
   triangle: CubeTriangle | null
   face: FaceVisibility | null
   /** Front-facing vertex suggested when the selected one is a hidden corner. */
@@ -363,12 +363,13 @@ export function inspectOwnership(
   const triangles = projectCube(model, camera, viewport, 'none')
   const empty = { triangles, probe: null, sample: null, ownsPixel: false, competitors: [] as ProbeFragment[] }
   const choice = pickTriangle(vertex, faces)
+  // Steps 4–6 already report a clipped vertex, so clipping wins over a hidden corner.
+  if (!trace.inside) {
+    return { status: 'clipped', triangle: choice?.triangle ?? null, face: choice?.face ?? null, suggestedVertex: null, pixel: null, ...empty }
+  }
   if (!choice) {
     const suggested = ([6, 7, 5, 2, 4, 3, 1, 0] as VertexIndex[]).find(candidate => pickTriangle(candidate, faces)) ?? null
     return { status: 'hidden-corner', triangle: null, face: null, suggestedVertex: suggested, pixel: null, ...empty }
-  }
-  if (!trace.inside) {
-    return { status: 'clipped', triangle: choice.triangle, face: choice.face, suggestedVertex: null, pixel: null, ...empty }
   }
   const pieces = screenTrianglesFor(triangles, choice.triangle.index)
   const owns = (px: number, py: number) => probePixel(triangles, px, py).winnerOwner === choice.triangle.index
