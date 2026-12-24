@@ -183,7 +183,7 @@ export const DEFAULT_VISIBILITY: VisibilityState = {
   mode: 'culling',
   rotation: VISIBILITY_ROTATIONS.culling,
   cull: true,
-  normals: false,
+  normals: true,
   grid: 16,
   pixel: null,
   zbuffer: true,
@@ -462,6 +462,20 @@ export const cameraPresets: readonly ThreeDPreset<CameraState>[] = [
 
 export const visibilityPresets: readonly ThreeDPreset<VisibilityState>[] = [
   {
+    id: 'back-face-culling',
+    name: 'Back-face Culling',
+    focus: 'Three kept front faces and three culled back faces with live normals',
+    href: '/3d/visibility',
+    state: DEFAULT_VISIBILITY,
+  },
+  {
+    id: 'shared-diagonal-split',
+    name: 'Shared Diagonal Split',
+    focus: 'The top-left rule gives every diagonal pixel to exactly one triangle',
+    href: '/3d/visibility?mode=triangle&grid=20&step=42',
+    state: { ...defaultVisibilityState('triangle'), grid: 20, step: 42 },
+  },
+  {
     id: 'intersecting-cubes',
     name: 'Intersecting Cubes',
     focus: 'Per-pixel depth testing resolves the exact intersection seam beside the Depth Map',
@@ -474,20 +488,6 @@ export const visibilityPresets: readonly ThreeDPreset<VisibilityState>[] = [
     focus: 'Draw order alone paints far faces over near ones',
     href: '/3d/visibility?mode=depth&zbuf=0',
     state: { ...defaultVisibilityState('depth'), zbuffer: false },
-  },
-  {
-    id: 'back-face-culling',
-    name: 'Back-face Culling',
-    focus: 'Three kept front faces and three culled back faces with live normals',
-    href: '/3d/visibility?normals=1',
-    state: { ...DEFAULT_VISIBILITY, normals: true },
-  },
-  {
-    id: 'shared-diagonal-split',
-    name: 'Shared Diagonal Split',
-    focus: 'The top-left rule gives every diagonal pixel to exactly one triangle',
-    href: '/3d/visibility?mode=triangle&grid=20&step=42',
-    state: { ...defaultVisibilityState('triangle'), grid: 20, step: 42 },
   },
 ]
 

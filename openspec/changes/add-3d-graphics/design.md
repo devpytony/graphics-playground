@@ -160,7 +160,7 @@ Canonical relative URLs strictly validated and capped at `MAX_SHARED_URL_LENGTH 
 |---|---|---|
 | `/3d/transforms` | `single` *(default)*, `order` | `mode`, `rx`, `ry`, `rz`, `sx`, `sy`, `sz`, `tx`, `ty`, `tz`, `render` (`vertices\|wireframe\|solid\|solid-wireframe`), `diag=1`, `axes=1`, `ghost=1`, `trail=1`, `v` (`0..7`), `proj` (`perspective\|orthographic`), `order` (`rt\|tr`), `axis` (`x\|y\|z`), `offset`, `angle` (sweep amplitude `θmax`), `t` *(only when `Order Matters` is paused)* |
 | `/3d/camera` | `inspector` *(default)*, `projections`, `relative` | `mode`, `proj`, `fov`, `ortho`, `dist`, `rx`, `ry`, `rz`, `v` (`0..7`), `obs` (`iso\|side\|top`), `dz`, `action` (`cube\|camera\|compare`), `showObs=1` |
-| `/3d/visibility` | `culling` *(default)*, `triangle`, `depth` | `mode`, `rx`, `ry`, `rz`, `cull=0`, `normals=1`, `grid` (`16\|20\|24`), `px`, `py`, `zbuf=0`, `step` (`0..grid²−1`, *when the triangle run is paused mid-run*) |
+| `/3d/visibility` | `culling` *(default)*, `triangle`, `depth` | `mode`, `rx`, `ry`, `rz`, `cull=0`, `normals=0` *(face normals are shown by default)*, `grid` (`16\|20\|24`), `px`, `py`, `zbuf=0`, `step` (`0..grid²−1`, *when the triangle run is paused mid-run*) |
 | `/3d/pipeline` | `pipeline` *(default)*, `parallel` | `mode`, `rx`, `ry`, `rz`, `sx`, `sy`, `sz`, `tx`, `ty`, `tz`, `proj`, `v` (`0..7`), `px`, `py`, `step` (stage `0..7`; paused parallel tick `0..ticks`), `exec` (`seq\|batch`), `cubes` (`1\|4\|16\|64\|256`), `batch` (`8\|16\|32`) |
 | `/3d/scenes` | `wave` *(default)*, `tunnel`, `helix`, `exploded` | `scene`, `pattern` (`linear\|radial\|interference\|spiral`), `grid` (`12\|16\|24\|32`; omitted = responsive default), `amp`, `freq`, `speed`, `palette` (`oceanic\|blue-amber\|aurora\|spectrum`), `render`, `proj`, `cam` (`orbit\|low\|top\|side`), `yaw`, `pitch`, `count` (tunnel cubes or helix pairs), `twist`, `turns`, `radius`, `explode`, `track=0` *(tracking is on by default)*, `t` *(when paused)* |
 
@@ -190,6 +190,12 @@ Every experiment maps directly to a deterministic preset, URL, and testable visu
 | **6. Parallel Computing** | `Parallel Vertices` — `/3d/pipeline?mode=parallel&cubes=16&batch=16` | Sequential vs batch highlighting produces the identical 16-cube frame (`128` unique vertex transforms/frame), scales analytically to `1,024` / `10,000` / `100,000` cubes, and displays the conceptual disclaimer. |
 | **Gallery: Cube Wave** | `Cube Wave (Radial)` — `/3d/scenes?scene=wave&pattern=radial&palette=oceanic` | Dark background, `32 × 32` desktop / `16 × 16` mobile cubes with distinct face-tone contrast, smooth orbit; pausing and switching to `Wireframe` + `Top-Down Ortho` preserves frozen `t` and cube separability. |
 | **Gallery: Tunnel / Helix / Exploded** | `/3d/scenes?scene=tunnel`, `?scene=helix`, `?scene=exploded` | Concentric rotating wireframe tunnel; dual helical cube strands clear in Side & Top-Down views; 27 sub-cubes exploding radially with tracked single piece vs global spin. |
+
+Visibility workbench details (`engine/visibility.ts`):
+
+- `/3d/visibility` opens the `Back-face Culling` preset (culling mode with face normals on); the matrix spelling above restates those defaults. Culling ON marks faces `Kept`/`Culled`; culling OFF marks every face `Drawn` while the diagnostic view keeps the front/back classification visible.
+- `Triangle Rasterization` fits the most camera-facing face into the `grid × grid` zoom and snaps the two diagonal endpoints to pixel centers, so the shared diagonal yields exact `E = 0` ties that the top-left rule resolves; one playback step samples one pixel in row-major order.
+- `Depth Buffer` draws two intersecting `0.9`-scaled cubes in a fixed `400 × 300` frame (`Cube A` in blue face tones at `(-0.45, -0.1, 0.3)`, `Cube B` in amber face tones at `(0.45, 0.12, -0.3)` with its own `(24°, 20°, 14°)` tilt) in draw order `A → B`, so with the Z-buffer OFF the later Cube B overwrites nearer Cube A pixels. The default depth probe is the `A`-nearer overlap pixel closest to that region's centroid; the Depth Map always visualizes the live buffer, i.e. the last written depth when the test is disabled.
 
 ### 8. Visual Language, Responsive Layout, and Proposed SVG References
 

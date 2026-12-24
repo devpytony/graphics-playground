@@ -9,7 +9,7 @@ import { ThreeDHeading } from '../modules/graphics3d/components/ThreeDNav'
 import { ThreeDInspector, type InspectorBadge } from '../modules/graphics3d/components/ThreeDInspector'
 import { ThreeDMathInsight } from '../modules/graphics3d/components/ThreeDMathInsight'
 import { ThreeDShareTools } from '../modules/graphics3d/components/ThreeDShareTools'
-import { ThreeDStage, usePointerGestures } from '../modules/graphics3d/components/ThreeDStage'
+import { DRAG_DEGREES_PER_PX, ThreeDStage, usePointerGestures, useRotationDrag, type RotationDrag } from '../modules/graphics3d/components/ThreeDStage'
 import '../modules/graphics3d/components/threeD.css'
 import {
   OBSERVER_LABELS, OBSERVER_ORBITS, OBSERVER_PITCH_LIMIT, compareProjection, compareRelative, cubeRotation, edgePartner,
@@ -21,9 +21,6 @@ import { formatAngles, formatNumber, formatTuple, wrapDegrees } from '../modules
 import { OBSERVER_PRESETS, PROJECTION_LABELS, cameraPresets, defaultCameraState, type ThreeDPreset } from '../modules/graphics3d/presets'
 import { THREE_D_ROUTES, cameraPipelineHandoffHref, encodeCameraShare, parseCameraShare } from '../modules/graphics3d/sharing'
 import type { CameraMode, CameraState, Mat4, ObserverPreset, VertexIndex } from '../modules/graphics3d/types'
-
-/** Degrees per CSS pixel of canvas drag, for both the cube rotation and the observer orbit. */
-const DRAG_DEGREES_PER_PX = 0.5
 
 function initialCamera(search: string): { state: CameraState; error: string } {
   const shared = parseCameraShare(search)
@@ -136,28 +133,6 @@ function RelativeReadout({ state }: { state: CameraState }) {
     </ThreeDInspector>
   )
 }
-
-function useRotationDrag(onRotate: (dx: number, dy: number) => void) {
-  const carry = useRef({ x: 0, y: 0 })
-  return {
-    drag(dx: number, dy: number) {
-      const current = carry.current
-      current.x += dy * DRAG_DEGREES_PER_PX
-      current.y += dx * DRAG_DEGREES_PER_PX
-      const wholeX = Math.trunc(current.x)
-      const wholeY = Math.trunc(current.y)
-      if (!wholeX && !wholeY) return
-      current.x -= wholeX
-      current.y -= wholeY
-      onRotate(wholeX, wholeY)
-    },
-    end() {
-      carry.current = { x: 0, y: 0 }
-    },
-  }
-}
-
-type RotationDrag = ReturnType<typeof useRotationDrag>
 
 /** Canvas gestures for a cube viewport: drag rotates the cube, a click picks the nearest visible vertex. */
 function useCubeGestures(

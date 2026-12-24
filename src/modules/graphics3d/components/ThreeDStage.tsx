@@ -5,6 +5,34 @@ import './threeD.css'
 
 /** Movement (CSS px) after which a press becomes a drag instead of a pick. */
 export const DRAG_THRESHOLD = 4
+/** Degrees per CSS pixel of canvas drag for cube rotations and observer orbits. */
+export const DRAG_DEGREES_PER_PX = 0.5
+
+/**
+ * Accumulates drag deltas into whole-degree rotation steps (vertical drag turns X, horizontal drag turns Y) so the
+ * shared integer rotation sliders and URLs stay in sync with the canvas.
+ */
+export function useRotationDrag(onRotate: (wholeX: number, wholeY: number) => void) {
+  const carry = useRef({ x: 0, y: 0 })
+  return {
+    drag(dx: number, dy: number) {
+      const current = carry.current
+      current.x += dy * DRAG_DEGREES_PER_PX
+      current.y += dx * DRAG_DEGREES_PER_PX
+      const wholeX = Math.trunc(current.x)
+      const wholeY = Math.trunc(current.y)
+      if (!wholeX && !wholeY) return
+      current.x -= wholeX
+      current.y -= wholeY
+      onRotate(wholeX, wholeY)
+    },
+    end() {
+      carry.current = { x: 0, y: 0 }
+    },
+  }
+}
+
+export type RotationDrag = ReturnType<typeof useRotationDrag>
 
 export interface PointerGestures {
   /** Called for each pointer move once the press became a drag (deltas in CSS pixels). */

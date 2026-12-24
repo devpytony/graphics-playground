@@ -147,7 +147,9 @@ describe('restoring configured and paused 3D scenes', () => {
     roundTrip(parseVisibilityShare, encodeVisibilityShare, {
       ...defaultVisibilityState('depth'), zbuffer: false, pixel: { x: 399, y: 299 }, rotation: { rx: 10, ry: -20, rz: 30 },
     } satisfies VisibilityState)
-    roundTrip(parseVisibilityShare, encodeVisibilityShare, { ...DEFAULT_VISIBILITY, cull: false, normals: true } satisfies VisibilityState)
+    expect(roundTrip(parseVisibilityShare, encodeVisibilityShare, {
+      ...DEFAULT_VISIBILITY, cull: false, normals: false,
+    } satisfies VisibilityState)).toBe('?cull=0&normals=0')
   })
 
   it('restores the traced SRT pose, loupe pixel, stage, and paused parallel tick', () => {

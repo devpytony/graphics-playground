@@ -52,7 +52,9 @@ describe('curated 3D presets', () => {
       'University Assignment', 'Single-Axis Orbit Trace', 'Order Matters: R·T vs T·R', 'Triangle Topology', 'Full SRT Matrix',
     ])
     expect(cameraPresets[0].name).toBe('Camera Inspector (Perspective)')
-    expect(visibilityPresets[0].name).toBe('Intersecting Cubes')
+    expect(visibilityPresets.map(({ name }) => name)).toEqual([
+      'Back-face Culling', 'Shared Diagonal Split', 'Intersecting Cubes', 'Overlap Error (Z-Buffer Off)',
+    ])
     expect(pipelinePresets.slice(0, 2).map(({ name }) => name)).toEqual(['Visible V6', 'Clipped Right'])
     expect(scenesPresets.map(({ name }) => name)).toEqual([
       'Cube Wave (Radial)', 'Interference Wave', 'Infinite Tunnel', 'Double Helix', 'Exploded Cube',
@@ -68,7 +70,8 @@ describe('curated 3D presets', () => {
     expect(cameraPresets[0]).toMatchObject({ href: routes.camera, state: DEFAULT_CAMERA })
     expect(DEFAULT_CAMERA).toMatchObject({ mode: 'inspector', projection: 'perspective', dist: 4.8, fov: 48, vertex: 6 })
     expect(DEFAULT_CAMERA.rotation.ry).toBe(-28)
-    expect(DEFAULT_VISIBILITY).toMatchObject({ mode: 'culling', cull: true, zbuffer: true, normals: false })
+    expect(visibilityPresets[0]).toMatchObject({ href: routes.visibility, state: DEFAULT_VISIBILITY })
+    expect(DEFAULT_VISIBILITY).toMatchObject({ mode: 'culling', cull: true, zbuffer: true, normals: true, rotation: { rx: 24, ry: -35, rz: 0 } })
     expect(DEFAULT_PIPELINE).toMatchObject({ mode: 'pipeline', vertex: 6, step: 0, rotation: { rx: 22, ry: -32, rz: 8 } })
     expect(DEFAULT_SCENES).toMatchObject({ scene: 'wave', grid: null, camera: 'orbit', render: 'solid', t: null })
   })
