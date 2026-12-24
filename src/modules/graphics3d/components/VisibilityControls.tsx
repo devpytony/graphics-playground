@@ -28,7 +28,7 @@ interface PixelNudgeProps {
 }
 
 /** Keyboard and touch equivalent of picking a pixel on the canvas. */
-function PixelNudge({ title, pixel, onNudge }: PixelNudgeProps) {
+export function PixelNudge({ title, pixel, onNudge }: PixelNudgeProps) {
   return (
     <fieldset>
       <legend>{title}: ({pixel.x}, {pixel.y})</legend>

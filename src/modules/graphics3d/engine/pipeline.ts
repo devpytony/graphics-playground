@@ -1,6 +1,6 @@
 import { lookAt, mat4, multiply, transformPointInto, translation } from '../math/mat4'
 import { add, cross, dot, normalize, scale, sub } from '../math/vec'
-import type { CameraMatrices, CameraSpec, ClipPlane, Mat4, Pose, Size, Vec3, Vec4, VertexIndex } from '../types'
+import type { CameraMatrices, CameraSpec, ClipPlane, Mat4, Pose, Projection, Size, Vec3, Vec4, VertexIndex } from '../types'
 import { ALL_PLANES_MASK, HomogeneousClipper, type PlaneTest, clipTests, outcode } from './clipper'
 import { CUBE_FACES, CUBE_TRIANGLES, CUBE_VERTICES, type CubeFace, type CubeTriangle, facesOfVertex } from './geometry'
 import { type PixelProbe, type ProbeFragment, type ScreenTriangle, type TriangleSample, probePixel, sampleTriangle } from './rasterizer'
@@ -39,6 +39,29 @@ export const PIPELINE_STAGES: readonly PipelineStage[] = [
 ]
 
 export const LAST_PIPELINE_STEP = PIPELINE_STAGES.length - 1
+
+/** The traced camera: `PIPELINE_CAMERA` with the selected projection, always rendered into the `400 × 300` frame. */
+export function pipelineCamera(projection: Projection): CameraSpec {
+  return projection === PIPELINE_CAMERA.projection ? PIPELINE_CAMERA : { ...PIPELINE_CAMERA, projection }
+}
+
+/** Step 7 loupe: an `11 × 11` window of real framebuffer pixels centered on the inspected pixel. */
+export const LOUPE_RADIUS = 5
+export const LOUPE_SIZE = LOUPE_RADIUS * 2 + 1
+
+/**
+ * Copies the `LOUPE_SIZE²` pixels around `(cx, cy)` from a packed color buffer into `out` (row-major, `y-down`);
+ * cells outside the frame receive `outside`.
+ */
+export function copyLoupe(color: Uint32Array, width: number, height: number, cx: number, cy: number, out: Uint32Array, outside: number): void {
+  for (let row = 0; row < LOUPE_SIZE; row++) {
+    const y = cy - LOUPE_RADIUS + row
+    for (let col = 0; col < LOUPE_SIZE; col++) {
+      const x = cx - LOUPE_RADIUS + col
+      out[row * LOUPE_SIZE + col] = x >= 0 && y >= 0 && x < width && y < height ? color[y * width + x] : outside
+    }
+  }
+}
 
 const FACE_COUNT = CUBE_FACES.length
 const TRIANGLE_COUNT = CUBE_TRIANGLES.length

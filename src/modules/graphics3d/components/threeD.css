@@ -54,7 +54,7 @@
 .three-d-transport .button span[aria-hidden] { display: none; }
 .three-d-transport .timeline { flex-wrap: wrap; }
 .three-d-transport .timeline input { flex: 1 1 6rem; }
-.three-d-transport .timeline span { flex: none; }
+.three-d-transport .timeline span { flex: 0 1 auto; min-width: 0; }
 .three-d-time { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
 
 .three-d-nav .button, .three-d-controls .button { white-space: normal; overflow-wrap: anywhere; }
@@ -126,6 +126,7 @@
   .three-d-viewport + .three-d-viewport { border-left: 0; border-top: 1px solid var(--border-container); }
   .three-d-viewport:first-child .three-d-viewport-label { right: 3.5rem; }
   .three-d-viewport:last-child .three-d-viewport-label { right: .55rem; }
+  .three-d-viewport:only-child .three-d-viewport-label { right: 3.5rem; }
 }
 
 .camera-split { grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); }
@@ -197,6 +198,36 @@
 
 @container (max-width: 21rem) {
   .cull-facing { display: none; }
+}
+
+.pipeline-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .3rem; min-width: 0; }
+.pipeline-strip .button {
+  min-width: 0;
+  padding: .2rem .25rem;
+  font-size: .76rem;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.pipeline-strip .button[aria-pressed='true'] { background: var(--active-surface); color: var(--accent); border-color: var(--accent); }
+.pipeline-strip-index { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 700; }
+.three-d-canvas-host.pipeline-titled-host { inset: 2.9rem .5rem 1.7rem; }
+.three-d-note { margin: 0; padding: .35rem .55rem; border-left: 3px solid var(--brand-orange); border-radius: 2px; background: var(--surface); }
+.clip-table .clip-pass .three-d-status { color: #6ee7b7; }
+.clip-table .clip-fail :is(th, td) { color: var(--danger); }
+.pipeline-fragment-t { color: var(--brand-orange); }
+.pipeline-row-active th { color: var(--accent); }
+.pipeline-edge-table { width: auto; min-width: min(100%, 24rem); justify-self: start; }
+.pipeline-scale-table tbody :is(th, td) { white-space: nowrap; }
+
+@container (max-width: 30rem) {
+  .pipeline-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .three-d-stage:has(.pipeline-split) { height: min(150cqi, 70svh); }
+  .three-d-canvas-host.pipeline-titled-host { inset: 2.75rem .35rem .35rem; }
+}
+
+@container (max-width: 21rem) {
+  .pipeline-strip .button { padding-inline: .15rem; font-size: .7rem; }
 }
 
 .three-d-insight, .three-d-insight-content { min-width: 0; }

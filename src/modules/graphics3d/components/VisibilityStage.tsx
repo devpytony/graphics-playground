@@ -10,10 +10,8 @@ import {
 import type { Mat4, Vec3, VisibilityState } from '../types'
 import { drawTrackedRing } from './CameraInspectorStage'
 import { EDGE_STYLE } from './cubeDrawing'
+import { LABEL_BACKGROUND, LABEL_FONT, centroid, cssRgba, fillPolygon, labelCorners, strokePolygon } from './overlayPaint'
 import { ThreeDPreviewCanvas, type ThreeDPaintFrame, type ThreeDPointerHandler } from './ThreeDPreviewCanvas'
-
-const LABEL_BACKGROUND = 'rgba(12, 18, 26, 0.8)'
-const LABEL_FONT = '600 11px ui-monospace, SFMono-Regular, Consolas, monospace'
 
 /** Triangle 0 is blue and Triangle 1 is green in every view, badge, and table. */
 export const TRIANGLE_COLORS = [THREE_D_COLORS.brandBlue, THREE_D_COLORS.success] as const
@@ -33,71 +31,6 @@ const DIAGONAL: LineStyle = { color: THREE_D_COLORS.violet, width: 2.2, dash: [6
 const GRID_LINE = 'rgba(176, 196, 214, 0.22)'
 
 export const CULL_STATUS_COLORS = { kept: THREE_D_COLORS.success, culled: THREE_D_COLORS.danger, drawn: THREE_D_COLORS.orange } as const
-
-/** `#rrggbb` → `rgba(r, g, b, alpha)` for translucent overlay fills. */
-function cssRgba(hex: string, alpha: number): string {
-  const rgb = hexToRgb(hex)
-  return `rgba(${(rgb >> 16) & 255}, ${(rgb >> 8) & 255}, ${rgb & 255}, ${alpha})`
-}
-
-function applyStroke(context: CanvasRenderingContext2D, style: LineStyle) {
-  context.strokeStyle = style.color
-  context.lineWidth = style.width ?? 1
-  context.globalAlpha = style.alpha ?? 1
-  context.setLineDash(style.dash ?? [])
-}
-
-function polygonPath(context: CanvasRenderingContext2D, points: readonly { x: number; y: number }[]) {
-  context.beginPath()
-  points.forEach((point, index) => (index === 0 ? context.moveTo(point.x, point.y) : context.lineTo(point.x, point.y)))
-  context.closePath()
-}
-
-function fillPolygon(context: CanvasRenderingContext2D, points: readonly { x: number; y: number }[], color: string, alpha: number) {
-  context.save()
-  polygonPath(context, points)
-  context.globalAlpha = alpha
-  context.fillStyle = color
-  context.fill()
-  context.restore()
-}
-
-function strokePolygon(context: CanvasRenderingContext2D, points: readonly { x: number; y: number }[], style: LineStyle, closed = true) {
-  context.save()
-  applyStroke(context, style)
-  if (closed) polygonPath(context, points)
-  else {
-    context.beginPath()
-    points.forEach((point, index) => (index === 0 ? context.moveTo(point.x, point.y) : context.lineTo(point.x, point.y)))
-  }
-  context.stroke()
-  context.restore()
-}
-
-function centroid(points: readonly { x: number; y: number }[]): { x: number; y: number } {
-  const sum = points.reduce((total, point) => ({ x: total.x + point.x, y: total.y + point.y }), { x: 0, y: 0 })
-  return { x: sum.x / points.length, y: sum.y / points.length }
-}
-
-/** Corner labels pushed away from the polygon centroid so they never sit on the edges. */
-function labelCorners(
-  renderer: SoftwareRenderer,
-  context: CanvasRenderingContext2D,
-  points: readonly { x: number; y: number }[],
-  labels: readonly string[],
-  color: string,
-  push = 14,
-) {
-  const center = centroid(points)
-  points.forEach((point, index) => {
-    const dx = point.x - center.x
-    const dy = point.y - center.y
-    const length = Math.hypot(dx, dy) || 1
-    renderer.fillCssLabel(context, point.x + (dx / length) * push, point.y + (dy / length) * push, labels[index], {
-      color, align: 'center', background: LABEL_BACKGROUND, font: LABEL_FONT,
-    })
-  })
-}
 
 function add(a: Vec3, b: Vec3, scale: number): Vec3 {
   return [a[0] + b[0] * scale, a[1] + b[1] * scale, a[2] + b[2] * scale]

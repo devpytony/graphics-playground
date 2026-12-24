@@ -197,6 +197,14 @@ Visibility workbench details (`engine/visibility.ts`):
 - `Triangle Rasterization` fits the most camera-facing face into the `grid × grid` zoom and snaps the two diagonal endpoints to pixel centers, so the shared diagonal yields exact `E = 0` ties that the top-left rule resolves; one playback step samples one pixel in row-major order.
 - `Depth Buffer` draws two intersecting `0.9`-scaled cubes in a fixed `400 × 300` frame (`Cube A` in blue face tones at `(-0.45, -0.1, 0.3)`, `Cube B` in amber face tones at `(0.45, 0.12, -0.3)` with its own `(24°, 20°, 14°)` tilt) in draw order `A → B`, so with the Z-buffer OFF the later Cube B overwrites nearer Cube A pixels. The default depth probe is the `A`-nearer overlap pixel closest to that region's centroid; the Depth Map always visualizes the live buffer, i.e. the last written depth when the test is disabled.
 
+Pipeline workbench details (`engine/pipeline.ts`, `scenes/parallelSim.ts`):
+
+- `Vertex to Pixel` traces the cube through a fixed `400 × 300` Screen Frame (camera at `(0, 0, 6)`, `fovY = 45°`, `near = 1`, `far = 20`); a stage strip `0 Local … 7 Pixel` sits above the stage, and playback advances one stage per second. Preset identity ignores `step` and the inspected pixel, so a clean `/3d/pipeline` reads `Visible V6` at Step `0`.
+- Editing rotation, translation, scale, projection, or the tracked vertex keeps the active step; any such edit (including drag-to-rotate) clears an explicitly inspected pixel so the default interior pixel follows the tracked triangle. Presets open at their own step (`Visible V6` and `Hidden Corner V0` at `7`, `Clipped Right` at `4`); `Reset` and mode switches restart at Step `0`.
+- At Step `7` a Screen Frame click or a loupe-cell click inspects that pixel (`px`, `py`); at other steps a click on a corner switches the tracked vertex. The context view stays drag-rotatable through Step `4`. A hidden corner offers `Jump to V{k}` toward the first visible corner in the order `V6, V7, V5, V2, V4, V3, V1, V0`.
+- Step `4` lists all six clip inequalities as `Plane | Inequality | Margin | Result` with the failing plane highlighted in both the table and the frustum view; Step `5` reports `Skipped — clipped by {plane}` for a failing vertex.
+- `Parallel Vertices` autoplays at `4 · max(1, N / 16)` ticks per second; with `prefers-reduced-motion` it opens paused at tick `max(1, ⌊ticks / 2⌋)`. Changing execution, `N`, or batch width keeps the progress fraction and the play state. `step` is shared only while paused (the tick) or completed (`ticks`). The conceptual disclaimer is always rendered inline as a note.
+
 ### 8. Visual Language, Responsive Layout, and Proposed SVG References
 
 - **Token Continuity (`src/styles/tokens.css`):**

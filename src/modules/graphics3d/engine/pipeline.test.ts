@@ -3,8 +3,8 @@ import { cameraMatrices, composeSRT, multiply, rotationXYZ } from '../math/mat4'
 import type { CameraSpec, Mat4, Pose, Vec3 } from '../types'
 import { DEFAULT_FACE_RGB } from './geometry'
 import {
-  CubeProjector, DEFAULT_POSE, PIPELINE_CAMERA, PIPELINE_STAGES, REFERENCE_VIEWPORT, classifyFaces, frameDifference, inspectOwnership,
-  projectOntoPlane, relativeMotion, traceVertex,
+  CubeProjector, DEFAULT_POSE, LOUPE_RADIUS, LOUPE_SIZE, PIPELINE_CAMERA, PIPELINE_STAGES, REFERENCE_VIEWPORT, classifyFaces, copyLoupe,
+  frameDifference, inspectOwnership, projectOntoPlane, relativeMotion, traceVertex,
 } from './pipeline'
 import { Framebuffer, packColor, rasterizeTriangle } from './rasterizer'
 
@@ -153,6 +153,21 @@ describe('Step 7 triangle and pixel ownership', () => {
     const report = inspectOwnership(6, composeSRT({ ...DEFAULT_POSE, tx: 4.2 }), camera)
     expect(report.status).toBe('clipped')
     expect(report.pixel).toBeNull()
+  })
+
+  it('copies the real 11 × 11 framebuffer window around the inspected pixel into the loupe', () => {
+    const rendered = render(model, PIPELINE_CAMERA)
+    const { px, py } = inspectOwnership(6, model, camera).pixel!
+    const loupe = new Uint32Array(LOUPE_SIZE * LOUPE_SIZE)
+    copyLoupe(rendered.color, rendered.width, rendered.height, px, py, loupe, 7)
+    expect(loupe[LOUPE_RADIUS * LOUPE_SIZE + LOUPE_RADIUS]).toBe(rendered.color[rendered.index(px, py)])
+    expect(loupe[0]).toBe(rendered.color[rendered.index(px - LOUPE_RADIUS, py - LOUPE_RADIUS)])
+    expect(loupe[LOUPE_SIZE * LOUPE_SIZE - 1]).toBe(rendered.color[rendered.index(px + LOUPE_RADIUS, py + LOUPE_RADIUS)])
+
+    copyLoupe(rendered.color, rendered.width, rendered.height, 0, 299, loupe, 7)
+    expect(loupe[0]).toBe(7)
+    expect(loupe[LOUPE_RADIUS * LOUPE_SIZE + LOUPE_RADIUS]).toBe(rendered.color[rendered.index(0, 299)])
+    expect(loupe[(LOUPE_RADIUS + 1) * LOUPE_SIZE + LOUPE_RADIUS]).toBe(7)
   })
 })
 
