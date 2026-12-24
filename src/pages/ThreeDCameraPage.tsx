@@ -91,8 +91,8 @@ function ProjectionsReadout({ state }: { state: CameraState }) {
       <p><strong>Perspective</strong> · {name} {formatPixel(perspective.screen)} · edge {edge} = {formatEdge(perspective.edge)}</p>
       <p><strong>Orthographic</strong> · {name} {formatPixel(orthographic.screen)} · edge {edge} = {formatEdge(orthographic.edge)}</p>
       <p className="muted">
-        At z_ref = −5 both views match; farther away only the Perspective cube shrinks (≈ 5 / {formatNumber(state.dist)} ={' '}
-        {formatNumber(5 / state.dist, 3)}), while the Orthographic size never changes.
+        Points in the z_ref = −5 plane land on identical pixels in both views; farther away only the Perspective cube shrinks
+        (≈ 5 / {formatNumber(state.dist)} = {formatNumber(5 / state.dist, 3)}), while the Orthographic size never changes.
       </p>
     </ThreeDInspector>
   )
