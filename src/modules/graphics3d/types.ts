@@ -177,6 +177,8 @@ export interface ScenesState {
   /** Custom orbit (or tunnel look) angles from dragging; `null` follows the camera preset. */
   yaw: number | null
   pitch: number | null
+  /** Cube Wave only: circles the `3/4 Orbit` preset with scene time until custom angles take over. */
+  autoOrbit: boolean
   /** Tunnel cube count or Double Helix pair count. */
   count: number
   twist: number

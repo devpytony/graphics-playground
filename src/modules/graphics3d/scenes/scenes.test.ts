@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { cameraMatrices, transformPoint } from '../math/mat4'
 import { distance, length } from '../math/vec'
-import type { Vec3 } from '../types'
+import type { ScenesState, Vec3 } from '../types'
+import { DEFAULT_ANIMATION_PERIOD } from '../playback/animationClock'
+import { defaultScenesState } from '../presets'
 import { CUBE_FACES } from '../engine/geometry'
 import { PIPELINE_CAMERA } from '../engine/pipeline'
 import { CubeBatch, SoftwareRenderer } from '../engine/renderer'
@@ -35,9 +37,11 @@ import {
   TUNNEL_EYE_Z,
   TUNNEL_HALF_SIZE,
   TUNNEL_RATE,
+  WAVE_ORBIT_DEGREES_PER_SECOND,
   buildExplodedCube,
   buildHelix,
   buildTunnel,
+  compositionCamera,
   explodeAt,
   explodedTrajectory,
   helixPair,
@@ -165,12 +169,17 @@ describe('Cube Wave', () => {
     expect(defaultWaveGrid(390)).toBe(16)
   })
 
-  it('frames the whole grid at maximum amplitude in the Top-Down Ortho and 3/4 Orbit cameras', () => {
+  it('frames the whole grid at maximum amplitude in Top-Down Ortho and through a full 3/4 auto-orbit turn', () => {
     const half = WAVE_SPAN / 2
     // Column tops reach the maximum amplitude `2`; the floor sits one (coarsest, 12 × 12) cube edge below `-2`.
     const floor = waveFloor(2, 12)
     const corners: Vec3[] = [-half, half].flatMap(x => [-half, half].flatMap(z => [[x, 2, z], [x, floor, z]] as Vec3[]))
-    for (const [projection, yaw, pitch, aspect] of [['orthographic', 0, 90, 1.6], ['perspective', 35, 28, 1.6], ['perspective', 35, 28, 0.9]] as const) {
+    const turn = Array.from({ length: 72 }, (_, index) => index * 5)
+    const views = [
+      ['orthographic', 0, 90, 1.6] as const,
+      ...turn.flatMap(yaw => [['perspective', yaw, 28, 1.6] as const, ['perspective', yaw, 28, 0.9] as const]),
+    ]
+    for (const [projection, yaw, pitch, aspect] of views) {
       const camera = cameraMatrices(sceneCamera('wave', projection, yaw, pitch, aspect), aspect)
       for (const corner of corners) {
         const clip = transformPoint(camera.viewProjection, corner)
@@ -178,6 +187,27 @@ describe('Cube Wave', () => {
         expect(Math.abs(clip[1] / clip[3])).toBeLessThan(1)
       }
     }
+  })
+
+  it('circles the 3/4 Orbit camera with scene time and holds every other view still', () => {
+    const wave = defaultScenesState('wave')
+    const eyeAt = (state: ScenesState, t: number) => compositionCamera(state, 1.6, t).eye
+    const start = eyeAt(wave, 0)
+    const later = eyeAt(wave, 2)
+    expect(start).toEqual(sceneCamera('wave', 'perspective', 35, 28, 1.6).eye)
+    expect(later).toEqual(sceneCamera('wave', 'perspective', 35 + 2 * WAVE_ORBIT_DEGREES_PER_SECOND, 28, 1.6).eye)
+    expect(later[1]).toBeCloseTo(start[1], 9)
+    const wrapped = eyeAt(wave, DEFAULT_ANIMATION_PERIOD)
+    wrapped.forEach((value, axis) => expect(value).toBeCloseTo(start[axis], 6))
+
+    const still: ScenesState[] = [
+      { ...wave, autoOrbit: false },
+      { ...wave, camera: 'top' },
+      { ...wave, camera: 'low' },
+      { ...wave, yaw: 35, pitch: 28 },
+      defaultScenesState('tunnel'), defaultScenesState('helix'), defaultScenesState('exploded'),
+    ]
+    for (const state of still) expect(eyeAt(state, 2)).toEqual(eyeAt(state, 0))
   })
 
   it('renders a 32 × 32 wave without allocating new batch storage between frames', () => {

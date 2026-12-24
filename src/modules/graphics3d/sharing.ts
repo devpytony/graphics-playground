@@ -393,6 +393,10 @@ const scenesCodec: RouteCodec<ScenesState, SceneId> = {
     enumField('cam', SCENE_CAMERA_IDS, state => state.camera, (state, camera) => ({ ...state, camera }), notTunnel),
     numberField('yaw', 0, state => state.yaw, (state, yaw) => ({ ...state, yaw })),
     numberField('pitch', 0, state => state.pitch, (state, pitch) => ({ ...state, pitch })),
+    flagField(
+      'orbit', state => state.autoOrbit, (state, autoOrbit) => ({ ...state, autoOrbit }),
+      state => state.scene === 'wave' && state.camera === 'orbit' && state.yaw === null,
+    ),
     numberField('count', 0, state => state.count, (state, count) => ({ ...state, count }), sceneIn('tunnel', 'helix')),
     numberField('twist', 0, state => state.twist, (state, twist) => ({ ...state, twist }), sceneIn('tunnel')),
     numberField('turns', 2, state => state.turns, (state, turns) => ({ ...state, turns }), sceneIn('helix')),

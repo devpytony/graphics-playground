@@ -31,6 +31,9 @@ export const SCENE_CAMERAS: Record<SceneId, readonly SceneCameraPreset[]> = {
 }
 export const DEFAULT_SCENE_CAMERA: Record<SceneId, SceneCameraPreset> = { wave: 'orbit', tunnel: 'side', helix: 'orbit', exploded: 'orbit' }
 
+/** Cube Wave `Auto-orbit` rate. A turn takes 45 s, so the one-hour clock wraps after whole turns without a jump. */
+export const WAVE_ORBIT_DEGREES_PER_SECOND = 8
+
 /** Orbit framing; the wave columns stand on a floor below the origin, so its target is lowered to their middle. */
 const SCENE_FRAMING: Record<Exclude<SceneId, 'tunnel'>, { distance: number; fovY: number; targetY: number }> = {
   wave: { distance: 18.4, fovY: 36, targetY: -0.3 },
@@ -376,7 +379,19 @@ export function buildComposition(
   return { cubes: batch.count, vertices: batch.count * 8 }
 }
 
-export function compositionCamera(state: ScenesState, aspect: number): CameraSpec {
+/** `Auto-orbit` circles only the untouched `3/4 Orbit` view of Cube Wave. */
+export function isAutoOrbiting(state: ScenesState): boolean {
+  return state.scene === 'wave' && state.camera === 'orbit' && state.yaw === null && state.autoOrbit
+}
+
+/** Orbit (or tunnel look) angles in degrees at scene time `t`: custom angles win over the camera preset; yaw is unwrapped. */
+export function compositionView(state: ScenesState, t: number): { yaw: number; pitch: number } {
   const preset = state.camera ? SCENE_CAMERA_PRESETS[state.camera] : { yaw: 0, pitch: 0 }
-  return sceneCamera(state.scene, state.projection, state.yaw ?? preset.yaw, state.pitch ?? preset.pitch, aspect)
+  const orbit = isAutoOrbiting(state) ? t * WAVE_ORBIT_DEGREES_PER_SECOND : 0
+  return { yaw: (state.yaw ?? preset.yaw) + orbit, pitch: state.pitch ?? preset.pitch }
+}
+
+export function compositionCamera(state: ScenesState, aspect: number, t = 0): CameraSpec {
+  const { yaw, pitch } = compositionView(state, t)
+  return sceneCamera(state.scene, state.projection, yaw, pitch, aspect)
 }

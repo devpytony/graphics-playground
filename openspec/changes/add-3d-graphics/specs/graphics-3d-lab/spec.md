@@ -135,6 +135,11 @@ In `Parallel Vertices` mode on `/3d/pipeline`, the application SHALL visually co
 - **WHEN** a visitor opens `/3d/scenes` (`Cube Wave`), selects `Linear Wave`, `Radial Wave`, `Interference`, or `Spiral`, adjusts amplitude, frequency, speed, or palette, pauses motion, and switches to `Wireframe` and `Top-Down Ortho`
 - **THEN** the frozen wave instant `t` is preserved across render-mode and projection changes while individual cubes remain distinguishable
 
+#### Scenario: Auto-orbiting the Cube Wave camera
+- **WHEN** `Cube Wave` plays in the default `3/4 Orbit` view
+- **THEN** the camera circles the grid smoothly as a function of `t`, and stops while playback is paused, the tab is hidden, or `prefers-reduced-motion` opens the scene paused
+- **AND** dragging the canvas, moving an orbit slider, or clearing `Auto-orbit` keeps the camera still, with the cleared toggle shared as `orbit=0`
+
 #### Scenario: Responsive default density on mobile vs explicit share-link density
 - **WHEN** a visitor opens `/3d/scenes` without a `grid` parameter on a viewport `< 768px` versus `>= 768px`
 - **THEN** `Cube Wave` defaults to `16 × 16` on `< 768px` and `32 × 32` on `>= 768px` (while allowing manual selection among `12`, `16`, `24`, and `32`)

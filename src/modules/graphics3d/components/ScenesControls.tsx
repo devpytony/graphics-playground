@@ -1,8 +1,11 @@
+import { useSyncExternalStore } from 'react'
+import { wrapDegrees } from '../format'
+import type { AnimationClockController } from '../playback/animationClock'
 import {
   PROJECTION_LABELS, PROJECTIONS, RENDER_MODE_LABELS, SCENE_RENDER_MODES, SCENES_LIMITS, sceneCountLimit, sceneLookLimits, scenesPresets,
   type ThreeDPreset,
 } from '../presets'
-import { SCENE_CAMERA_PRESETS, SCENE_CAMERAS, SCENE_IDS, explodeAt } from '../scenes/compositions'
+import { SCENE_CAMERA_PRESETS, SCENE_CAMERAS, SCENE_IDS, compositionView, explodeAt, isAutoOrbiting } from '../scenes/compositions'
 import { WAVE_GRIDS, WAVE_PALETTE_LABELS, WAVE_PALETTES, WAVE_PATTERN_LABELS, WAVE_PATTERNS } from '../scenes/cubeWave'
 import type { Projection, RenderMode, SceneCameraPreset, SceneId, ScenesState, WaveGrid, WavePalette, WavePattern } from '../types'
 import { ThreeDSegmented, ThreeDSlider, ThreeDToggle, formatDegrees, formatFixed } from './ThreeDFields'
@@ -21,10 +24,15 @@ export function sceneCameraLabel(scene: SceneId, camera: SceneCameraPreset): str
   return (scene === 'helix' ? HELIX_CAMERA_LABELS[camera] : undefined) ?? SCENE_CAMERA_PRESETS[camera].label
 }
 
-/** Effective orbit (or tunnel look) angles: custom drag angles win over the camera preset. */
-export function sceneView(state: ScenesState): { yaw: number; pitch: number } {
-  const preset = state.camera ? SCENE_CAMERA_PRESETS[state.camera] : { yaw: 0, pitch: 0 }
-  return { yaw: state.yaw ?? preset.yaw, pitch: state.pitch ?? preset.pitch }
+/** Effective view at scene time `t` in the whole wrapped degrees used by the sliders, drag gestures, and share links. */
+export function sceneView(state: ScenesState, t: number): { yaw: number; pitch: number } {
+  const { yaw, pitch } = compositionView(state, t)
+  return { yaw: wrapDegrees(Math.round(yaw)), pitch }
+}
+
+/** Follows a camera preset again; the Cube Wave `3/4 Orbit` resumes its `Auto-orbit`. */
+export function presetView(camera: SceneCameraPreset | null): Pick<ScenesState, 'camera' | 'yaw' | 'pitch' | 'autoOrbit'> {
+  return { camera, yaw: null, pitch: null, autoOrbit: true }
 }
 
 interface ScenesControlsProps {
@@ -33,8 +41,8 @@ interface ScenesControlsProps {
   onScene: (scene: SceneId) => void
   /** Cube Wave density resolved for the current viewport (explicit `grid` or the responsive default). */
   grid: WaveGrid
-  /** Current scene time, used to seed manual Exploded Cube separation from the running oscillation. */
-  time: () => number
+  /** Scene clock: seeds manual Exploded Cube separation and keeps the orbit sliders on the auto-orbiting camera. */
+  clock: AnimationClockController
   presetId: string | null
   onPreset: (preset: ThreeDPreset<ScenesState>) => void
 }
@@ -75,7 +83,7 @@ function WaveControls({ state, onChange, grid }: Pick<ScenesControlsProps, 'stat
   )
 }
 
-function CompositionControls({ state, onChange, time }: Pick<ScenesControlsProps, 'state' | 'onChange' | 'time'>) {
+function CompositionControls({ state, onChange, clock }: Pick<ScenesControlsProps, 'state' | 'onChange' | 'clock'>) {
   const count = sceneCountLimit(state.scene)
   if (state.scene === 'tunnel') {
     return (
@@ -105,7 +113,7 @@ function CompositionControls({ state, onChange, time }: Pick<ScenesControlsProps
         label="Separation"
         options={[{ value: 'oscillate', label: 'Oscillate' }, { value: 'manual', label: 'Manual' }]}
         value={state.explode === null ? 'oscillate' : 'manual'}
-        onChange={mode => onChange({ ...state, explode: mode === 'oscillate' ? null : Number(explodeAt(time()).toFixed(2)) })}
+        onChange={mode => onChange({ ...state, explode: mode === 'oscillate' ? null : Number(explodeAt(clock.getSnapshot().t).toFixed(2)) })}
       />
       {state.explode !== null && (
         <ThreeDSlider
@@ -118,13 +126,31 @@ function CompositionControls({ state, onChange, time }: Pick<ScenesControlsProps
   )
 }
 
-function ViewControls({ state, onChange }: Pick<ScenesControlsProps, 'state' | 'onChange'>) {
+function OrbitSliders({ state, onChange, clock }: Pick<ScenesControlsProps, 'state' | 'onChange' | 'clock'>) {
   const tunnel = state.scene === 'tunnel'
   const limits = sceneLookLimits(state.scene)
-  const view = sceneView(state)
+  const yaw = useSyncExternalStore(clock.subscribe, () => sceneView(state, clock.getSnapshot().t).yaw)
+  const { pitch } = sceneView(state, 0)
+  const setView = (patch: Partial<{ yaw: number; pitch: number }>) =>
+    onChange({ ...state, ...sceneView(state, clock.getSnapshot().t), ...patch, autoOrbit: false })
+  return (
+    <>
+      <ThreeDSlider
+        label={tunnel ? 'Look yaw' : 'Orbit yaw'} value={yaw} min={limits.yaw.min} max={limits.yaw.max} step={1}
+        format={formatDegrees} onChange={value => setView({ yaw: value })}
+      />
+      <ThreeDSlider
+        label={tunnel ? 'Look pitch' : 'Orbit pitch'} value={pitch} min={limits.pitch.min} max={limits.pitch.max} step={1}
+        format={formatDegrees} onChange={value => setView({ pitch: value })}
+      />
+    </>
+  )
+}
+
+function ViewControls({ state, onChange, clock }: Pick<ScenesControlsProps, 'state' | 'onChange' | 'clock'>) {
+  const tunnel = state.scene === 'tunnel'
   const cameras = SCENE_CAMERAS[state.scene]
   const customView = state.yaw !== null
-  const setView = (patch: Partial<{ yaw: number; pitch: number }>) => onChange({ ...state, ...view, ...patch })
   return (
     <>
       {cameras.length > 0 && (
@@ -132,8 +158,18 @@ function ViewControls({ state, onChange }: Pick<ScenesControlsProps, 'state' | '
           label="Camera"
           options={cameras.map(value => ({ value, label: sceneCameraLabel(state.scene, value) }))}
           value={customView ? 'custom' : state.camera ?? 'custom'}
-          onChange={camera => onChange({ ...state, camera: camera as SceneCameraPreset, yaw: null, pitch: null })}
+          onChange={camera => onChange({ ...state, ...presetView(camera as SceneCameraPreset) })}
         />
+      )}
+      {state.scene === 'wave' && (
+        <div className="three-d-toggles">
+          <ThreeDToggle
+            label="Auto-orbit"
+            checked={isAutoOrbiting(state)}
+            onChange={autoOrbit => onChange(autoOrbit ? { ...state, ...presetView('orbit') } : { ...state, autoOrbit })}
+          />
+          <p className="muted">Circles the 3/4 Orbit camera while playing. Dragging or the orbit sliders take over.</p>
+        </div>
       )}
       <ThreeDSegmented
         label="Projection"
@@ -161,16 +197,9 @@ function ViewControls({ state, onChange }: Pick<ScenesControlsProps, 'state' | '
         <summary>{tunnel ? 'Look direction' : 'Orbit'}{customView ? ' · custom' : ''}</summary>
         <div className="three-d-disclosure-body">
           <p className="muted">{tunnel ? 'Drag the canvas or use the sliders to look around inside the tunnel.' : 'Drag the canvas or use the sliders to orbit the camera.'}</p>
-          <ThreeDSlider
-            label={tunnel ? 'Look yaw' : 'Orbit yaw'} value={view.yaw} min={limits.yaw.min} max={limits.yaw.max} step={1}
-            format={formatDegrees} onChange={yaw => setView({ yaw })}
-          />
-          <ThreeDSlider
-            label={tunnel ? 'Look pitch' : 'Orbit pitch'} value={view.pitch} min={limits.pitch.min} max={limits.pitch.max} step={1}
-            format={formatDegrees} onChange={pitch => setView({ pitch })}
-          />
+          <OrbitSliders state={state} onChange={onChange} clock={clock} />
           {customView && (
-            <button type="button" className="button" onClick={() => onChange({ ...state, yaw: null, pitch: null })}>
+            <button type="button" className="button" onClick={() => onChange({ ...state, ...presetView(state.camera) })}>
               {tunnel ? 'Look straight ahead' : 'Back to camera preset'}
             </button>
           )}
@@ -180,7 +209,7 @@ function ViewControls({ state, onChange }: Pick<ScenesControlsProps, 'state' | '
   )
 }
 
-export function ScenesControls({ state, onChange, onScene, grid, time, presetId, onPreset }: ScenesControlsProps) {
+export function ScenesControls({ state, onChange, onScene, grid, clock, presetId, onPreset }: ScenesControlsProps) {
   return (
     <div className="three-d-controls">
       <h2>Parameters</h2>
@@ -192,8 +221,8 @@ export function ScenesControls({ state, onChange, onScene, grid, time, presetId,
       />
       {state.scene === 'wave'
         ? <WaveControls state={state} onChange={onChange} grid={grid} />
-        : <CompositionControls state={state} onChange={onChange} time={time} />}
-      <ViewControls state={state} onChange={onChange} />
+        : <CompositionControls state={state} onChange={onChange} clock={clock} />}
+      <ViewControls state={state} onChange={onChange} clock={clock} />
       <details className="disclosure">
         <summary>Presets <span>({scenesPresets[0].name} + {scenesPresets.length - 1})</span></summary>
         <div className="three-d-presets">

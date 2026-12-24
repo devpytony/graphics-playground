@@ -30,7 +30,7 @@ function paintTrackedPiece(frame: ThreeDPaintFrame, state: ScenesState, t: numbe
 /** Paints one composition frame at scene time `t` on the dark stage background and returns its cube accounting. */
 export function paintComposition(frame: ThreeDPaintFrame, state: ScenesState, t: number, viewportWidth: number): CompositionFrame {
   const { renderer, context } = frame
-  renderer.setCamera(compositionCamera(state, renderer.aspect))
+  renderer.setCamera(compositionCamera(state, renderer.aspect, t))
   renderer.beginFrame(THREE_D_RGB.background)
   const built = buildComposition(state, t, sharedBatch, viewportWidth, THREE_D_RGB.background)
   renderer.drawBatch(sharedBatch, batchStyle(state))

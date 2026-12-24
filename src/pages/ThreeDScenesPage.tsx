@@ -2,7 +2,7 @@ import { useCallback, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useReducedMotion } from '../components/useCurveAnimation'
 import { paintComposition } from '../modules/graphics3d/components/compositionPaint'
-import { ScenesControls, sceneCameraLabel, sceneView } from '../modules/graphics3d/components/ScenesControls'
+import { ScenesControls, presetView, sceneCameraLabel, sceneView } from '../modules/graphics3d/components/ScenesControls'
 import { SCENES_INSIGHT_HINTS, ScenesInsight } from '../modules/graphics3d/components/ScenesInsight'
 import { ThreeDHeading } from '../modules/graphics3d/components/ThreeDNav'
 import { ThreeDInspector, type InspectorBadge } from '../modules/graphics3d/components/ThreeDInspector'
@@ -84,7 +84,7 @@ function sceneDetail(state: ScenesState, grid: WaveGrid): string {
 }
 
 function viewLabel(state: ScenesState): string {
-  const { yaw, pitch } = sceneView(state)
+  const { yaw, pitch } = sceneView(state, 0)
   if (state.scene === 'tunnel') return state.yaw === null ? 'Looking straight ahead' : `Look ${yaw}°, ${pitch}°`
   if (state.yaw !== null || !state.camera) return `Orbit ${yaw}°, ${pitch}°`
   return sceneCameraLabel(state.scene, state.camera)
@@ -225,11 +225,12 @@ export function ThreeDScenesPage() {
   }, [clock, reducedMotion, state.scene])
 
   const drag = useRotationDrag((wholeX, wholeY) => {
+    const { t } = clock.getSnapshot()
     setState(current => {
-      const view = sceneView(current)
+      const view = sceneView(current, t)
       const limits = sceneLookLimits(current.scene)
       const yaw = current.scene === 'tunnel' ? clampTo(view.yaw - wholeY, limits.yaw) : wrapDegrees(view.yaw - wholeY)
-      return { ...current, yaw, pitch: clampTo(view.pitch + wholeX, limits.pitch) }
+      return { ...current, yaw, pitch: clampTo(view.pitch + wholeX, limits.pitch), autoOrbit: false }
     })
   })
   const gestures = usePointerGestures({ onDrag: drag.drag, onDragEnd: drag.end })
@@ -274,10 +275,8 @@ export function ThreeDScenesPage() {
                 aria-pressed={topDownOrtho}
                 onClick={() => setState(current => ({
                   ...current,
-                  camera: topDownOrtho ? 'orbit' : 'top',
+                  ...presetView(topDownOrtho ? 'orbit' : 'top'),
                   projection: topDownOrtho ? 'perspective' : 'orthographic',
-                  yaw: null,
-                  pitch: null,
                 }))}
               >
                 Top-Down Ortho
@@ -294,7 +293,7 @@ export function ThreeDScenesPage() {
             }}
             onScene={changeScene}
             grid={grid}
-            time={() => clock.getSnapshot().t}
+            clock={clock}
             presetId={activePreset(state)?.id ?? null}
             onPreset={preset => applyState(preset.state)}
           />

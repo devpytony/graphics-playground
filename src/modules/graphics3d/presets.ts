@@ -310,6 +310,7 @@ const WAVE_DEFAULTS: ScenesState = {
   camera: DEFAULT_SCENE_CAMERA.wave,
   yaw: null,
   pitch: null,
+  autoOrbit: true,
   count: 24,
   twist: 8,
   turns: 2,

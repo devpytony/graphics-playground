@@ -101,7 +101,7 @@ describe('canonical 3D share links', () => {
       'mode', 'rx', 'ry', 'rz', 'sx', 'sy', 'sz', 'tx', 'ty', 'tz', 'proj', 'v', 'px', 'py', 'step', 'exec', 'cubes', 'batch',
     ])
     expect(THREE_D_SHARE_KEYS.scenes).toEqual([
-      'scene', 'pattern', 'grid', 'amp', 'freq', 'speed', 'palette', 'render', 'proj', 'cam', 'yaw', 'pitch', 'count', 'twist',
+      'scene', 'pattern', 'grid', 'amp', 'freq', 'speed', 'palette', 'render', 'proj', 'cam', 'yaw', 'pitch', 'orbit', 'count', 'twist',
       'turns', 'radius', 'explode', 'track', 't',
     ])
 
@@ -178,6 +178,17 @@ describe('restoring configured and paused 3D scenes', () => {
       ...defaultScenesState('exploded'), explode: 0.35, track: false, t: 12.5,
     } satisfies ScenesState)).toBe('?scene=exploded&explode=0.35&track=0&t=12.5')
     expect(value(parseScenesShare('?scene=exploded&track=1'))).toEqual(defaultScenesState('exploded'))
+  })
+
+  it('shares a disabled Cube Wave auto-orbit only where the camera could orbit', () => {
+    const still: ScenesState = { ...DEFAULT_SCENES, autoOrbit: false }
+    expect(encodeScenesShare(DEFAULT_SCENES)).toBe('')
+    expect(roundTrip(parseScenesShare, encodeScenesShare, still)).toBe('?orbit=0')
+    expect(roundTrip(parseScenesShare, encodeScenesShare, { ...still, pattern: 'radial', t: 1.6 })).toBe('?pattern=radial&orbit=0&t=1.6')
+    expect(value(parseScenesShare('?orbit=1'))).toEqual(DEFAULT_SCENES)
+    expect(encodeScenesShare({ ...still, camera: 'top', projection: 'orthographic' })).toBe('?proj=orthographic&cam=top')
+    expect(encodeScenesShare({ ...still, yaw: 8, pitch: 18 })).toBe('?yaw=8&pitch=18')
+    expect(encodeScenesShare({ ...defaultScenesState('helix'), autoOrbit: false })).toBe('?scene=helix')
   })
 
   it('accepts route settings unused by the current mode and drops them from the canonical link', () => {
