@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { ScreenPoint } from '../types'
 import {
-  DEPTH_FAR_LEVEL, DEPTH_NEAR_LEVEL, Framebuffer, type ScreenTriangle, createRasterTrace, depthLevel, edgeFunction, isTopLeft,
-  packColor, probePixel, rasterizeLine, rasterizeTriangle, sampleTriangle, unpackColor, writeDepthMap,
+  DEPTH_FAR_LEVEL, DEPTH_NEAR_LEVEL, Framebuffer, type ScreenTriangle, blendPacked, blendTriangle, createRasterTrace, depthLevel,
+  edgeFunction, isTopLeft, packColor, probePixel, rasterizeLine, rasterizeTriangle, sampleTriangle, unpackColor, writeDepthMap,
 } from './rasterizer'
 
 const point = (x: number, y: number, z = 0.5): ScreenPoint => ({ x, y, z })
@@ -209,5 +209,36 @@ describe('fragment ownership probe and step trace', () => {
       return sampleTriangle(pair[0].a, pair[0].b, pair[0].c, px, py).edges[1] === 0
     })
     expect(diagonal.length).toBeGreaterThan(5)
+  })
+})
+
+describe('translucent triangles', () => {
+  it('mixes every channel independently of the byte order', () => {
+    expect(blendPacked(packColor(0x000000), packColor(0xffffff), 0.5)).toBe(packColor(0x808080))
+    expect(unpackColor(blendPacked(packColor(0x204060), packColor(0x6040ff), 0.25))).toBe(0x304088)
+    expect(blendPacked(packColor(0x123456), packColor(0xabcdef), 0)).toBe(packColor(0x123456))
+  })
+
+  it('covers exactly the opaque top-left pixels, honors the depth test, and never writes depth or owners', () => {
+    const triangles = [tri(point(1, 1, 0.4), point(15, 2, 0.4), point(4, 12, 0.4), 0), tri(point(15, 2), point(14, 14), point(4, 12), 1)]
+    for (const triangle of triangles) {
+      const opaque = new Framebuffer(16, 16)
+      opaque.clear(packColor(0))
+      draw(opaque, triangle)
+      const tinted = new Framebuffer(16, 16)
+      tinted.clear(packColor(0))
+      const { a, b, c } = triangle
+      const painted = blendTriangle(tinted, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, packColor(0xffffff), 0.5)
+      const covered = [...opaque.owner].filter(owner => owner >= 0).length
+      expect(painted).toBe(covered)
+      tinted.color.forEach((value, index) => expect(value).toBe(opaque.owner[index] >= 0 ? packColor(0x808080) : packColor(0)))
+      expect([...tinted.owner].every(owner => owner === -1)).toBe(true)
+      expect([...tinted.depth].every(value => value === Infinity)).toBe(true)
+    }
+
+    const occluded = new Framebuffer(8, 8)
+    occluded.clear(packColor(0x102030))
+    rasterizeTriangle(occluded, 0, 0, 0.2, 8, 0, 0.2, 0, 8, 0.2, packColor(0x102030), 7, true)
+    expect(blendTriangle(occluded, 0, 0, 0.5, 8, 0, 0.5, 0, 8, 0.5, packColor(0xffffff), 0.5)).toBe(0)
   })
 })

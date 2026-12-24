@@ -1,9 +1,9 @@
-import { lookAt, mat4, multiply, projectionMatrix, transformPointInto } from '../math/mat4'
+import { lookAt, mat4, multiply, projectionMatrix, transformPoint, transformPointInto } from '../math/mat4'
 import type { CameraMatrices, CameraSpec, Mat4, Size, Vec3, VertexIndex } from '../types'
-import { planeDistance } from './clipper'
+import { clipPolygon, planeDistance } from './clipper'
 import { CUBE_EDGES, CUBE_FACES, CUBE_VERTICES, vertexLabel } from './geometry'
 import { CubeProjector, PIPELINE_CAMERA, type CullMode } from './pipeline'
-import { Framebuffer, packColor, rasterizeLine, rasterizeTriangle, writeDepthMap, type DepthRange } from './rasterizer'
+import { Framebuffer, blendTriangle, packColor, rasterizeLine, rasterizeTriangle, writeDepthMap, type DepthRange } from './rasterizer'
 
 export const DESKTOP_RASTER_CAP = 720
 export const MOBILE_RASTER_CAP = 420
@@ -139,6 +139,10 @@ const FACE_QUADS = Int32Array.from(CUBE_FACES.flatMap(({ quad }) => quad))
 const OCCLUSION_BIAS = 0.003
 /** Screen-space sampling step (CSS px) of the occlusion-aware overlay lines. */
 const OCCLUSION_SAMPLE_PX = 3
+/** Minimum gap (CSS px) between a label's text and the canvas side edges. */
+const LABEL_INSET = 6
+/** Half of the 18 px label box: the minimum distance of the text baseline from the top and bottom edges. */
+const LABEL_HALF_HEIGHT = 9
 
 /** `out = a · b[offset .. offset + 15]` with the same arithmetic order as `multiply`. */
 function multiplyAt(a: Mat4, b: Float32Array, offset: number, out: Mat4): void {
@@ -353,6 +357,24 @@ export class SoftwareRenderer {
     this.stats.triangles += count
     this.stats.pixels += pixels
     return count
+  }
+
+  /**
+   * Alpha-blends a convex world-space polygon (e.g. a translucent projection plane) into Layer 1: six-plane clipped, depth
+   * tested against the Z-buffer, but without writing depth so geometry behind it stays visible through the tint.
+   */
+  blendPolygon(points: readonly Vec3[], rgb: number, alpha: number): number {
+    const polygon = clipPolygon(points.map(point => transformPoint(this.camera.viewProjection, point)))
+    if (polygon.length < 3) return 0
+    const { width, height } = this.framebuffer
+    const screen = polygon.map(([x, y, z, w]) => [(x / w + 1) * 0.5 * width, (1 - y / w) * 0.5 * height, (z / w + 1) * 0.5])
+    const color = packColor(rgb)
+    let painted = 0
+    for (let fan = 1; fan + 1 < screen.length; fan++) {
+      const [a, b, c] = [screen[0], screen[fan], screen[fan + 1]]
+      painted += blendTriangle(this.framebuffer, a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], color, alpha)
+    }
+    return painted
   }
 
   /** Draws the cube edges as depth-tested 1-pixel software lines (homogeneously clipped before `/w`). */
@@ -867,19 +889,23 @@ export class SoftwareRenderer {
     this.fillCssLabel(context, point.x + (style.dx ?? 0), point.y + (style.dy ?? 0), text, style)
   }
 
+  /** Draws a text label in CSS pixels, shifted when needed so the label box stays inside the canvas. */
   fillCssLabel(context: CanvasRenderingContext2D, x: number, y: number, text: string, style: LabelStyle = {}): void {
     context.save()
     context.font = style.font ?? '600 12px ui-monospace, SFMono-Regular, Consolas, monospace'
-    context.textAlign = style.align ?? 'left'
+    context.textAlign = 'left'
     context.textBaseline = 'middle'
+    const width = context.measureText(text).width
+    const { css } = this.layout
+    const anchor = style.align === 'center' ? x - width / 2 : style.align === 'right' ? x - width : x
+    const left = Math.max(LABEL_INSET, Math.min(anchor, css.width - width - LABEL_INSET))
+    const top = Math.max(LABEL_HALF_HEIGHT, Math.min(y, css.height - LABEL_HALF_HEIGHT))
     if (style.background) {
-      const width = context.measureText(text).width
-      const left = style.align === 'center' ? x - width / 2 : style.align === 'right' ? x - width : x
       context.fillStyle = style.background
-      context.fillRect(left - 4, y - 9, width + 8, 18)
+      context.fillRect(left - 4, top - 9, width + 8, 18)
     }
     context.fillStyle = style.color ?? THREE_D_COLORS.text
-    context.fillText(text, x, y)
+    context.fillText(text, left, top)
     context.restore()
   }
 

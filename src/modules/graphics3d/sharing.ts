@@ -477,10 +477,19 @@ export function pipelineHandoff(state: TransformsState): PipelineState {
   }
 }
 
+/** `Trace V{k} in Pipeline →` from `Camera Inspector`: the cube there has unit scale and no translation. */
+export function cameraPipelineHandoff(state: CameraState): PipelineState {
+  return { ...DEFAULT_PIPELINE, rotation: { ...state.rotation }, projection: state.projection, vertex: state.vertex }
+}
+
 export function cameraHandoffHref(state: TransformsState): string {
   return `${THREE_D_ROUTES.camera}${encodeCameraShare(cameraHandoff(state))}`
 }
 
 export function pipelineHandoffHref(state: TransformsState): string {
   return `${THREE_D_ROUTES.pipeline}${encodePipelineShare(pipelineHandoff(state))}`
+}
+
+export function cameraPipelineHandoffHref(state: CameraState): string {
+  return `${THREE_D_ROUTES.pipeline}${encodePipelineShare(cameraPipelineHandoff(state))}`
 }

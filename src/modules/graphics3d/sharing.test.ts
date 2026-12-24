@@ -7,8 +7,9 @@ import {
 } from './presets'
 import type { ThreeDPreset } from './presets'
 import {
-  MAX_SHARED_URL_LENGTH, THREE_D_ROUTES, THREE_D_SHARE_KEYS, cameraHandoff, cameraHandoffHref, encodeCameraShare,
-  encodePipelineShare, encodeScenesShare, encodeTransformsShare, encodeVisibilityShare, formatShareNumber,
+  MAX_SHARED_URL_LENGTH, THREE_D_ROUTES, THREE_D_SHARE_KEYS, cameraHandoff, cameraHandoffHref, cameraPipelineHandoff,
+  cameraPipelineHandoffHref, encodeCameraShare, encodePipelineShare, encodeScenesShare, encodeTransformsShare,
+  encodeVisibilityShare, formatShareNumber,
   parseCameraShare, parsePipelineShare, parseScenesShare, parseTransformsShare, parseVisibilityShare, pipelineHandoff,
   pipelineHandoffHref, quantizeTime,
 } from './sharing'
@@ -310,5 +311,15 @@ describe('explicit pose handoff', () => {
     expect(href).toBe('/3d/pipeline?rx=40&ry=65&rz=-10&sx=1.2&sy=0.8&tx=0.5&ty=-0.25&proj=orthographic&v=5')
     expect(value(parsePipelineShare(query(href)))).toEqual(pipelineHandoff(rotated))
     expect(pipelineHandoffHref(DEFAULT_TRANSFORMS)).toBe('/3d/pipeline')
+  })
+
+  it('traces the inspected camera vertex in Pipeline with a unit-scale cube at the origin', () => {
+    const inspected = { ...DEFAULT_CAMERA, rotation: { rx: 12, ry: -70, rz: 5 }, projection: 'orthographic' as const, vertex: 2 as const, dist: 7 }
+    expect(cameraPipelineHandoff(inspected)).toEqual({
+      ...DEFAULT_PIPELINE, rotation: { rx: 12, ry: -70, rz: 5 }, projection: 'orthographic', vertex: 2,
+    })
+    const href = cameraPipelineHandoffHref(inspected)
+    expect(href).toBe('/3d/pipeline?rx=12&ry=-70&rz=5&proj=orthographic&v=2')
+    expect(value(parsePipelineShare(query(href)))).toEqual(cameraPipelineHandoff(inspected))
   })
 })

@@ -12,6 +12,7 @@ class RecordingContext {
   readonly moves: [number, number][] = []
   readonly arcs: [number, number][] = []
   readonly texts: string[] = []
+  readonly textPositions: [number, number][] = []
   strokeStyle = ''
   fillStyle = ''
   lineWidth = 1
@@ -36,7 +37,10 @@ class RecordingContext {
   stroke() { this.calls.push('stroke') }
   fill() { this.calls.push('fill') }
   setLineDash() {}
-  fillText(text: string) { this.texts.push(text) }
+  fillText(text: string, x: number, y: number) {
+    this.texts.push(text)
+    this.textPositions.push([x, y])
+  }
   fillRect() {}
   measureText(text: string) { return { width: text.length * 7 } }
   setTransform(...values: number[]) { this.calls.push(`setTransform(${values.join(',')})`) }
@@ -165,6 +169,33 @@ describe('SoftwareRenderer layer 1', () => {
   })
 })
 
+describe('SoftwareRenderer translucent polygons', () => {
+  it('tints only fragments in front of the Z-buffer and leaves depth and owners untouched', () => {
+    const renderer = referenceRenderer()
+    const model = composeSRT(DEFAULT_POSE)
+    renderer.beginFrame(THREE_D_RGB.canvas)
+    renderer.fillCube(model, DEFAULT_FACE_RGB, 'back')
+    const color = renderer.framebuffer.color.slice()
+    const depth = renderer.framebuffer.depth.slice()
+    const owner = renderer.framebuffer.owner.slice()
+    const quad = (z: number, h = 1.2): Vec3[] => [[-h, -h, z], [h, -h, z], [h, h, z], [-h, h, z]]
+
+    expect(renderer.blendPolygon(quad(-2.5), 0xffffff, 0.5)).toBe(0)
+    expect(renderer.blendPolygon(quad(-2.5, 4), 0xffffff, 0.5)).toBeGreaterThan(0)
+    const front = traceVertex(6, model, renderer.camera).pixel!
+    const center = renderer.framebuffer.index(200, 150)
+    expect(renderer.framebuffer.color[center]).toBe(color[center])
+    expect(renderer.framebuffer.owner).toEqual(owner)
+    expect(renderer.framebuffer.depth).toEqual(depth)
+
+    expect(renderer.blendPolygon(quad(3), 0xffffff, 0.5)).toBeGreaterThan(0)
+    expect(renderer.framebuffer.color[center]).not.toBe(color[center])
+    expect(renderer.framebuffer.color[renderer.framebuffer.index(front.px, front.py)]).not.toBe(color[renderer.framebuffer.index(front.px, front.py)])
+    expect(renderer.framebuffer.depth).toEqual(depth)
+    expect(renderer.blendPolygon(quad(9), 0xffffff, 0.5)).toBe(0)
+  })
+})
+
 describe('SoftwareRenderer layer 2 overlay', () => {
   const model = composeSRT(DEFAULT_POSE)
 
@@ -203,6 +234,15 @@ describe('SoftwareRenderer layer 2 overlay', () => {
     expect(renderer.pickVertex(model, v6!.x + 3, v6!.y - 2)).toBe(6)
     expect(renderer.pickVertex(model, 4, 4)).toBeNull()
     expect(renderer.cssToPixel(v6!.x, v6!.y)).toEqual(trace.pixel)
+  })
+
+  it('keeps label boxes inside the canvas near its edges', () => {
+    const renderer = referenceRenderer()
+    const context = new RecordingContext()
+    renderer.fillCssLabel(asContext(context), -40, -5, 'Camera E', { align: 'right' })
+    renderer.fillCssLabel(asContext(context), 790, 598, 'Plane d = 1.4')
+    renderer.fillCssLabel(asContext(context), 400, 300, 'V6', { align: 'center' })
+    expect(context.textPositions).toEqual([[6, 9], [800 - 13 * 7 - 6, 600 - 9], [400 - 7, 300]])
   })
 
   it('clips world segments at the near plane and skips segments behind the camera', () => {

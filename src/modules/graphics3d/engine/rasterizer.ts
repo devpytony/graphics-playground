@@ -142,6 +142,68 @@ export function rasterizeTriangle(
   return painted
 }
 
+/** Mixes every byte of two packed colors: `dst + (src - dst) · alpha` (byte-order independent). */
+export function blendPacked(dst: number, src: number, alpha: number): number {
+  let out = 0
+  for (let shift = 0; shift < 32; shift += 8) {
+    const d = (dst >>> shift) & 255
+    const s = (src >>> shift) & 255
+    out |= Math.round(d + (s - d) * alpha) << shift
+  }
+  return out >>> 0
+}
+
+/**
+ * Translucent variant of {@link rasterizeTriangle} with the same top-left coverage: fragments that pass the depth test
+ * are alpha-blended over the color buffer while depth and owners stay untouched, so overlays never hide later geometry.
+ */
+export function blendTriangle(
+  target: Framebuffer,
+  ax: number, ay: number, az: number,
+  bx: number, by: number, bz: number,
+  cx: number, cy: number, cz: number,
+  color: number,
+  alpha: number,
+): number {
+  ax = snapSubpixel(ax); ay = snapSubpixel(ay)
+  bx = snapSubpixel(bx); by = snapSubpixel(by)
+  cx = snapSubpixel(cx); cy = snapSubpixel(cy)
+  let area2 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+  if (area2 === 0 || !Number.isFinite(area2)) return 0
+  if (area2 > 0) {
+    let swap = bx; bx = cx; cx = swap
+    swap = by; by = cy; cy = swap
+    swap = bz; bz = cz; cz = swap
+    area2 = -area2
+  }
+  const area = -area2
+  const { width, height, color: colors, depth } = target
+  const minX = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5))
+  const maxX = Math.min(width - 1, Math.floor(Math.max(ax, bx, cx) - 0.5))
+  const minY = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5))
+  const maxY = Math.min(height - 1, Math.floor(Math.max(ay, by, cy) - 0.5))
+  if (minX > maxX || minY > maxY) return 0
+  const tl0 = isTopLeft(bx, by, cx, cy)
+  const tl1 = isTopLeft(cx, cy, ax, ay)
+  const tl2 = isTopLeft(ax, ay, bx, by)
+  let painted = 0
+  for (let py = minY; py <= maxY; py++) {
+    const sampleY = py + 0.5
+    for (let px = minX; px <= maxX; px++) {
+      const sampleX = px + 0.5
+      const e0 = (bx - cx) * (sampleY - by) - (by - cy) * (sampleX - bx)
+      const e1 = (cx - ax) * (sampleY - cy) - (cy - ay) * (sampleX - cx)
+      const e2 = (ax - bx) * (sampleY - ay) - (ay - by) * (sampleX - ax)
+      if (!((e0 > 0 || (e0 === 0 && tl0)) && (e1 > 0 || (e1 === 0 && tl1)) && (e2 > 0 || (e2 === 0 && tl2)))) continue
+      const index = py * width + px
+      if ((e0 * az + e1 * bz + e2 * cz) / area >= depth[index]) continue
+      colors[index] = blendPacked(colors[index], color, alpha)
+      painted++
+    }
+  }
+  return painted
+}
+
 /** Paints a 1-pixel DDA line; with `depthTest` it is hidden behind surfaces nearer than `z - bias`. */
 export function rasterizeLine(
   target: Framebuffer,
