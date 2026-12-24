@@ -1,4 +1,4 @@
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useReducedMotion } from '../components/useCurveAnimation'
 import { paintComposition } from '../modules/graphics3d/components/compositionPaint'
@@ -210,6 +210,11 @@ export function ThreeDScenesPage() {
   const tunnel = state.scene === 'tunnel'
   const topDownOrtho = state.scene === 'wave' && state.camera === 'top' && state.yaw === null && state.projection === 'orthographic'
 
+  const latest = useRef(state)
+  useEffect(() => {
+    latest.current = state
+  }, [state])
+
   const applyState = useCallback((next: ScenesState) => {
     setError('')
     setState({ ...next, t: null })
@@ -218,11 +223,8 @@ export function ThreeDScenesPage() {
   }, [clock, reducedMotion])
 
   const changeScene = useCallback((scene: SceneId) => {
-    if (scene === state.scene) return
-    setError('')
-    setState(defaultScenesState(scene))
-    startSceneClock(clock, reducedMotion, scene)
-  }, [clock, reducedMotion, state.scene])
+    if (scene !== latest.current.scene) applyState(defaultScenesState(scene))
+  }, [applyState])
 
   const drag = useRotationDrag((wholeX, wholeY) => {
     const { t } = clock.getSnapshot()

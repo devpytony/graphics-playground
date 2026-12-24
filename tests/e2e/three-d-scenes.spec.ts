@@ -275,6 +275,21 @@ test('auto-orbits Cube Wave by default and stops on pause, toggle, drag, and red
   await expect(yaw).toHaveValue('48')
 })
 
+test('restores the default speed when switching compositions', async ({ page }) => {
+  await page.goto(route)
+  const speed = page.getByLabel('Speed')
+  await speed.selectOption('2')
+  await expect(badge(page, 'Playing · 2×')).toBeVisible()
+  await expectSharedPath(page, `${route}?speed=2`)
+
+  await option(page, 'Composition', 'Cube Wave').click()
+  await expect(speed).toHaveValue('2')
+  await option(page, 'Composition', 'Infinite Tunnel').click()
+  await expect(speed).toHaveValue('1')
+  await expect(badge(page, 'Playing · 1×')).toBeVisible()
+  await expectSharedPath(page, `${route}?scene=tunnel`)
+})
+
 test('scrubs compositions on the Timeline within the current window and steps by 0.1 s', async ({ page }) => {
   await page.goto(`${route}?t=23.4`)
   const timeline = slider(page, 'Timeline')
