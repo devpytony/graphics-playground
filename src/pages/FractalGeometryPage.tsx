@@ -42,47 +42,54 @@ const chord = ({ points }: CoastlineContour) => {
 
 const degrees = (value: number, positive: string) => `${value.toFixed(2)}°${positive}`
 
-function CoastReadout({ contours, ruler }: { contours: readonly CoastlineContour[]; ruler: number }) {
+function CoastTable({ contours, ruler }: { contours: readonly CoastlineContour[]; ruler: number }) {
   return (
-    <>
-      <table className="fractal-table">
-        <caption>Divider walk with a {ruler} km ruler</caption>
-        <thead>
-          <tr>
-            <th scope="col">Coast</th><th scope="col">Steps</th><th scope="col">Remainder</th>
-            <th scope="col">Length</th><th scope="col">D</th>
-          </tr>
-        </thead>
-        <tbody>
-          {contours.map(contour => {
-            const walk = walkFor(contour, ruler)
-            return (
-              <tr key={contour.id}>
-                <th scope="row" style={{ color: COAST_COLORS[contour.id] }}>{contour.name}</th>
-                <td>{walk.steps}</td>
-                <td>{walk.remainderKm.toFixed(1)} km</td>
-                <td>{walk.totalKm.toFixed(1)} km</td>
-                <td>{coastFits.get(contour.id)!.dimension.toFixed(3)}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      <div className="fractal-provenance">
-        <p>
-          Source: Natural Earth 1:10m coastline (public domain), version 5.1.2; lengths in kilometres. Full contour lengths:{' '}
-          {contours.map(contour => `${contour.name} ${contourLengthKm(contour.points).toFixed(0)} km`).join(', ')}.
-        </p>
-        <ul>
-          {contours.map(contour => (
-            <li key={contour.id}>
-              {contour.name}: {contour.from.name} ({degrees(contour.from.lat, 'N')}, {degrees(contour.from.lon, 'E')}) → {contour.to.name} (
-              {degrees(contour.to.lat, 'N')}, {degrees(contour.to.lon, 'E')}), {chord(contour).toFixed(0)} km chord
-            </li>
-          ))}
-        </ul>
-      </div>
-    </>
+    <table className="fractal-table fractal-coast-table">
+      <caption>Divider walk with a {ruler} km ruler</caption>
+      <thead>
+        <tr>
+          <th scope="col">Coast</th><th scope="col">Steps</th><th scope="col">Rest</th>
+          <th scope="col">Length</th><th scope="col">D</th>
+        </tr>
+      </thead>
+      <tbody>
+        {contours.map(contour => {
+          const walk = walkFor(contour, ruler)
+          return (
+            <tr key={contour.id}>
+              <th scope="row" style={{ color: COAST_COLORS[contour.id] }}>{contour.name}</th>
+              <td>{walk.steps}</td>
+              <td>{walk.remainderKm.toFixed(1)} km</td>
+              <td>{walk.totalKm.toFixed(1)} km</td>
+              <td>{coastFits.get(contour.id)!.dimension.toFixed(3)}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
+
+function CoastProvenance({ contours }: { contours: readonly CoastlineContour[] }) {
+  return (
+    <section className="fractal-provenance" aria-label="Map data and method">
+      <p>
+        The divider walk depends on where each step lands, so neighbouring rulers can differ; the trend across the ruler steps is what
+        reveals the roughness.
+      </p>
+      <p>
+        Source: Natural Earth 1:10m coastline (public domain), version 5.1.2; lengths in kilometres. Full contour lengths:{' '}
+        {contours.map(contour => `${contour.name} ${contourLengthKm(contour.points).toFixed(0)} km`).join(', ')}.
+      </p>
+      <ul>
+        {contours.map(contour => (
+          <li key={contour.id}>
+            {contour.name}: {contour.from.name} ({degrees(contour.from.lat, 'N')}, {degrees(contour.from.lon, 'E')}) → {contour.to.name} (
+            {degrees(contour.to.lat, 'N')}, {degrees(contour.to.lon, 'E')}), {chord(contour).toFixed(0)} km chord
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -200,10 +207,6 @@ export function FractalGeometryPage() {
 
           {state.tab === 'coastlines' && (
             <>
-              <RichardsonPlot
-                ruler={state.rulerKm}
-                series={contours.map(contour => ({ contour, fit: coastFits.get(contour.id)!, walk: walkFor(contour, state.rulerKm) }))}
-              />
               <FractalInspector badges={[
                 { text: `Ruler s = ${state.rulerKm} km`, tone: 'orange' },
                 belowFloor.length
@@ -216,18 +219,18 @@ export function FractalGeometryPage() {
                     no finer detail.
                   </p>
                 ))}
-                <p>
-                  The divider walk depends on where each step lands, so neighbouring rulers can differ; the trend across the ruler steps is
-                  what reveals the roughness.
-                </p>
-                <CoastReadout contours={contours} ruler={state.rulerKm} />
+                <CoastTable contours={contours} ruler={state.rulerKm} />
               </FractalInspector>
+              <RichardsonPlot
+                ruler={state.rulerKm}
+                series={contours.map(contour => ({ contour, fit: coastFits.get(contour.id)!, walk: walkFor(contour, state.rulerKm) }))}
+              />
+              <CoastProvenance contours={contours} />
             </>
           )}
 
           {state.tab === 'koch' && (state.boxCounting ? (
             <>
-              <BoxPlot shape={state.shape} grid={state.grid} />
               <FractalInspector badges={[
                 { text: BOX_SHAPE_LABELS[state.shape], tone: 'accent' },
                 { text: `Grid ${state.grid} × ${state.grid}`, tone: 'muted' },
@@ -238,6 +241,7 @@ export function FractalGeometryPage() {
                   {THEORETICAL_DIMENSION[state.shape].toFixed(2)}.
                 </p>
               </FractalInspector>
+              <BoxPlot shape={state.shape} grid={state.grid} />
             </>
           ) : (
             <FractalInspector badges={[

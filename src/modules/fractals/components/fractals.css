@@ -64,6 +64,9 @@
 .fractal-controls .muted { font-size: .76rem; }
 .fractal-controls .button { white-space: normal; overflow-wrap: anywhere; }
 .fractal-controls .button[aria-pressed='true'] { background: var(--active-surface); color: var(--accent); border-color: var(--accent); }
+/* Without an explicit column, an input's intrinsic width widens the whole panel at 200% text. */
+.workbench:has(.fractal-stage) .workbench-controls, .workbench:has(.fractal-stage) .tool-fields { grid-template-columns: minmax(0, 1fr); }
+.workbench:has(.fractal-stage) .share-tools .button { white-space: normal; overflow-wrap: anywhere; }
 .fractal-segmented { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.6rem), 1fr)); gap: .4rem; }
 .fractal-segmented .button { padding-inline: .3rem; }
 .fractal-stack { display: grid; gap: .4rem; }
@@ -97,6 +100,7 @@
 .studio-progress progress { width: 100%; accent-color: var(--accent); }
 .fractal-insight-content { display: grid; gap: .55rem; padding-bottom: .75rem; font-size: .83rem; }
 .fractal-insight-content p { padding: 0; }
+.fractal-insight-link { display: inline-flex; align-items: center; justify-self: start; gap: .35rem; min-height: 44px; }
 .fractal-formula { min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 .fractal-formula .katex-display { margin: .2rem 0; }
 
@@ -130,8 +134,9 @@
 @container (max-width: 15rem) {
   .fractal-view-detail { display: none; }
 }
-.fractal-fullscreen .fractal-views, .fractal-stage:fullscreen .fractal-views { height: 100%; }
-.fractal-fullscreen .fractal-view, .fractal-stage:fullscreen .fractal-view { aspect-ratio: auto; max-height: none; height: 100%; }
+/* The stage centres its content, so the views need a definite height; the second class outranks the mobile caps. */
+.fractal-fullscreen .fractal-views, .fractal-stage:fullscreen .fractal-views { height: calc(100vh - 56px); }
+.fractal-fullscreen .fractal-views .fractal-view, .fractal-stage:fullscreen .fractal-views .fractal-view { aspect-ratio: auto; height: auto; max-height: none; }
 
 /* ---------------------------------------------------------------- Plane and geometry canvases */
 
@@ -152,12 +157,15 @@
 .fractal-table tbody th .button { justify-content: flex-start; width: 100%; overflow-wrap: anywhere; white-space: normal; }
 .fractal-table .button[aria-pressed='true'] { background: var(--active-surface); color: var(--accent); border-color: var(--accent); }
 .transport.raster-transport { min-width: 0; }
+.workbench:has(.fractal-stage) .timeline { flex-wrap: wrap; }
+.workbench:has(.fractal-stage) .timeline input { flex: 1 1 6rem; }
 
 /* ---------------------------------------------------------------- Nature & Geometry */
 
 .fractal-coasts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding-top: 52px; }
 .fractal-coasts-solo { grid-template-columns: minmax(0, 1fr); }
 .fractal-coast { position: relative; height: clamp(16rem, 56svh, 30rem); min-width: 0; container-type: inline-size; }
+.fractal-fullscreen .fractal-coasts .fractal-coast, .fractal-stage:fullscreen .fractal-coasts .fractal-coast { height: calc(100vh - 112px); }
 @container (max-width: 15rem) {
   .fractal-coast-label span { display: none; }
 }
@@ -166,6 +174,7 @@
 .fractal-coast-label span { color: var(--muted); font-weight: 400; }
 .fractal-richardson { height: clamp(12rem, 30svh, 17rem); border: 1px solid var(--border-container); border-radius: var(--radius-button); background: var(--background); }
 .fractal-box-plot { height: 11rem; border: 1px solid var(--border-container); border-radius: var(--radius-button); background: var(--background); }
+.fractal-coast-table th, .fractal-coast-table td { padding-inline: .2rem; }
 .fractal-provenance { color: var(--muted); font-size: .74rem; }
 .fractal-provenance ul { margin: .2rem 0 0; padding-left: 1.1rem; }
 .fractal-constructions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .5rem; padding: 52px .5rem .5rem; }
@@ -189,8 +198,10 @@
   .fractal-views-linked .fractal-view { max-height: min(calc(100vw - 2.5rem), 46svh); }
   .fractal-plane { max-width: min(calc(100vw - 2.5rem), 46svh); max-height: min(calc(100vw - 2.5rem), 46svh); }
   .fractal-patience-curve { height: min(14rem, 36svh); }
-  .fractal-coast { height: min(20rem, calc(46svh - 52px)); min-height: 12rem; }
+  .fractal-coast { height: min(19rem, calc(45svh - 52px)); min-height: 12rem; }
   .fractal-fern { height: min(calc(100vw - 2.5rem), 46svh); }
+  .fractal-constructions:not(.fractal-constructions-solo) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fractal-constructions:not(.fractal-constructions-solo) > figure:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - .25rem); }
   .fractal-constructions-solo .fractal-canvas-box { max-height: 46svh; }
   .fractal-insight { margin: 0 .65rem .65rem; }
 }

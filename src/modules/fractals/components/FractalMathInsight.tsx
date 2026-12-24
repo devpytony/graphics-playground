@@ -36,10 +36,8 @@ function EscapeInsight() {
       <h3>The main cardioid is an epicycloid</h3>
       <Formula math={String.raw`c(t) = \tfrac{1}{2}e^{it} - \tfrac{1}{4}e^{2it}`} />
       <Formula math={String.raw`x(t) = (R + r)\cos t - r\cos\!\Big(\tfrac{R + r}{r}t\Big),\quad y(t) = (R + r)\sin t - r\sin\!\Big(\tfrac{R + r}{r}t\Big)`} />
-      <p>
-        With R = r = 1/4 these are the same curve, the boundary of the main cardioid, with its cusp at c = 0.25. See how rolling circles
-        draw it in <Link to="/curves/epicycloid">Epicycloid</Link>.
-      </p>
+      <p>With R = r = 1/4 these are the same curve, the boundary of the main cardioid, with its cusp at c = 0.25.</p>
+      <Link className="fractal-insight-link" to="/curves/epicycloid">Draw it with rolling circles in Epicycloid <span aria-hidden="true">→</span></Link>
       <h3>Finite precision</h3>
       <p>
         Neighbouring pixels differ by the pixel step Δx. When Δx falls below the spacing of representable numbers around c (about
