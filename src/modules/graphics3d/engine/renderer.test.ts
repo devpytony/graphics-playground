@@ -127,7 +127,13 @@ describe('SoftwareRenderer layer 1', () => {
     renderer.beginFrame(THREE_D_RGB.background)
     renderer.strokeCubeEdges(composeSRT(DEFAULT_POSE), 0xffffff, false, false)
     renderer.strokeCubeEdges(multiply(translation(0.3, 0.2, -3), composeSRT(DEFAULT_POSE)), 0xffffff, false, false)
-    expect(renderer.framebuffer.color.filter(color => color === packColor(0xffffff)).length).toBeGreaterThan(edgePixels)
+    const allEdges = Uint32Array.from(renderer.framebuffer.color)
+    expect(allEdges.filter(color => color === packColor(0xffffff)).length).toBeGreaterThan(edgePixels)
+
+    renderer.beginFrame(THREE_D_RGB.background)
+    renderer.drawBatch(batch, { mode: 'wireframe', seeThrough: true })
+    expect(renderer.framebuffer.color).toEqual(allEdges)
+    expect(renderer.stats).toMatchObject({ cubes: 2, rejected: 0, triangles: 0 })
   })
 
   it('clips software edges that cross the near plane when the camera is inside a cube', () => {

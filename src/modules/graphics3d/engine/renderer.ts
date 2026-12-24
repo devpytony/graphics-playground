@@ -114,6 +114,8 @@ export interface BatchStyle {
   background?: number
   /** Overrides the per-cube edge colors. */
   edgeRgb?: number
+  /** `wireframe` only: skips hidden-line removal and draws all 12 edges of every cube without depth testing. */
+  seeThrough?: boolean
 }
 
 export interface CssPoint {
@@ -381,26 +383,33 @@ export class SoftwareRenderer {
 
   /**
    * Draws a batch of cubes. `wireframe` performs hidden-line removal: faces fill the depth buffer with the
-   * background color, then depth-tested edges are drawn in a second pass.
+   * background color, then depth-tested edges are drawn in a second pass (unless `seeThrough` is set).
    */
   drawBatch(batch: CubeBatch, style: BatchStyle): void {
     const cull = style.cull ?? 'back'
-    const depthTest = style.depthTest ?? true
+    const seeThrough = style.mode === 'wireframe' && style.seeThrough === true
+    const depthTest = !seeThrough && (style.depthTest ?? true)
     const background = style.background ?? THREE_D_RGB.canvas
     const fill = style.mode === 'wireframe' ? this.backgroundFaces.fill(background) : null
-    for (let index = 0; index < batch.count; index++) {
-      this.stats.cubes++
-      if (!this.prepareAt(batch.models, index * 16)) {
-        this.stats.rejected++
-        continue
+    if (!seeThrough) {
+      for (let index = 0; index < batch.count; index++) {
+        this.stats.cubes++
+        if (!this.prepareAt(batch.models, index * 16)) {
+          this.stats.rejected++
+          continue
+        }
+        if (fill) this.fillPrepared(fill, 0, cull, depthTest, index * 12)
+        else this.fillPrepared(batch.faceColors, index * 6, cull, depthTest, index * 12)
       }
-      if (fill) this.fillPrepared(fill, 0, cull, depthTest, index * 12)
-      else this.fillPrepared(batch.faceColors, index * 6, cull, depthTest, index * 12)
     }
     if (style.mode === 'solid') return
     for (let index = 0; index < batch.count; index++) {
-      if (!this.prepareAt(batch.models, index * 16)) continue
-      this.strokePreparedEdges(style.edgeRgb ?? batch.edgeColors[index], depthTest, true, 0.002)
+      if (seeThrough) this.stats.cubes++
+      if (!this.prepareAt(batch.models, index * 16)) {
+        if (seeThrough) this.stats.rejected++
+        continue
+      }
+      this.strokePreparedEdges(style.edgeRgb ?? batch.edgeColors[index], depthTest, !seeThrough, 0.002)
     }
   }
 
