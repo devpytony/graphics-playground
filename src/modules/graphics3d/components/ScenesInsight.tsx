@@ -22,8 +22,9 @@ const PATTERN_TEX: Record<WavePattern, string> = {
   spiral: String.raw`r = \sqrt{u^2 + v^2},\ \theta = \operatorname{atan2}(v, u),\quad h = \sin(f\,r\,\pi + 2\theta - t)`,
 }
 
-function hex(rgb: number): string {
-  return `#${rgb.toString(16).padStart(6, '0')}`
+/** Hex color for TeX text mode, where a bare `#` is a parse error. */
+function hexTex(rgb: number): string {
+  return String.raw`\#${rgb.toString(16).padStart(6, '0')}`
 }
 
 function WaveInsight({ state, grid, t }: { state: ScenesState; grid: WaveGrid; t: number }) {
@@ -44,7 +45,7 @@ function WaveInsight({ state, grid, t }: { state: ScenesState; grid: WaveGrid; t
       <Formula math={String.raw`C = \text{palette}\!\left(\tfrac{h + 1}{2}\right) \cdot \begin{cases} 1 & i_x + i_z \text{ even} \\ ${WAVE_PARITY_TONE} & i_x + i_z \text{ odd} \end{cases}`} />
       <p>Live sample, cell ({index}, {index}) at t = {t.toFixed(2)} s:</p>
       <Formula
-        math={String.raw`u = v = ${texNumber(u, 3)},\ f = ${texNumber(state.frequency)}\ \Rightarrow\ h = ${texNumber(h, 3)},\ y_{top} = ${texNumber(state.amplitude)} \cdot h = ${texNumber(state.amplitude * h, 3)},\ \text{height} = ${texNumber(state.amplitude * h - waveFloor(state.amplitude, grid), 3)},\ C = \texttt{${hex(waveCellColor(state.palette, h, index, index))}}`}
+        math={String.raw`u = v = ${texNumber(u, 3)},\ f = ${texNumber(state.frequency)}\ \Rightarrow\ h = ${texNumber(h, 3)},\ y_{top} = ${texNumber(state.amplitude)} \cdot h = ${texNumber(state.amplitude * h, 3)},\ \text{height} = ${texNumber(state.amplitude * h - waveFloor(state.amplitude, grid), 3)},\ C = \texttt{${hexTex(waveCellColor(state.palette, h, index, index))}}`}
       />
       <h3>Why every column stays readable without lighting</h3>
       <p>

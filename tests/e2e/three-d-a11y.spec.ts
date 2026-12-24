@@ -219,6 +219,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         const insight = page.locator('main details').filter({ has: page.locator('summary', { hasText: 'Mathematical Insight' }) })
         await expect(insight).toHaveAttribute('open', '')
         await expect(insight.locator('.katex').first()).toBeVisible()
+        await expect(insight.locator('.katex-error')).toHaveCount(0)
         await expect(page.locator('main .three-d-inspector')).toBeVisible()
         await expectNoHorizontalOverflow(page)
         expect(await smallTargets(page)).toEqual([])

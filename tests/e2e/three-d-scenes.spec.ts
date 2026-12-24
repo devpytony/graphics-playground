@@ -379,6 +379,8 @@ test('explains each composition with live formulas in Mathematical Insight', asy
   await expect(insight).toContainText('at t = 1.60 s')
   await expect(insight.getByRole('heading', { name: 'Why every column stays readable without lighting' })).toBeVisible()
   await expect(insight.locator('.katex').first()).toBeVisible()
+  await expect(insight.locator('.katex-error')).toHaveCount(0)
+  await expect(insight.locator('.katex .texttt')).toHaveText(/^#[0-9a-f]{6}$/)
 
   await option(page, 'Wave pattern', 'Spiral').click()
   await expect(insight.getByRole('heading', { name: 'Spiral: one height per grid cell' })).toBeVisible()
@@ -389,4 +391,5 @@ test('explains each composition with live formulas in Mathematical Insight', asy
   await option(page, 'Composition', 'Exploded Cube').click()
   await expect(insight.getByRole('heading', { name: 'Local radial travel' })).toBeVisible()
   await expect(insight.getByRole('heading', { name: 'Whole-cube rotation' })).toBeVisible()
+  await expect(insight.locator('.katex-error')).toHaveCount(0)
 })
