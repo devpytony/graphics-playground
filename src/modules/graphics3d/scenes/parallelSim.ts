@@ -1,12 +1,10 @@
-import type { Mat4 } from '../types'
+import type { Mat4, ParallelBatchSize, ParallelCubeCount, ParallelExec } from '../types'
 import { composeSRT } from '../math/mat4'
 import { DEFAULT_FACE_RGB } from '../engine/geometry'
 import type { CubeBatch } from '../engine/renderer'
 import { THREE_D_RGB } from '../engine/renderer'
 
-export type ParallelExec = 'seq' | 'batch'
-export type ParallelCubeCount = 1 | 4 | 16 | 64 | 256
-export type ParallelBatchSize = 8 | 16 | 32
+export type { ParallelBatchSize, ParallelCubeCount, ParallelExec } from '../types'
 
 export const PARALLEL_CUBE_COUNTS: readonly ParallelCubeCount[] = [1, 4, 16, 64, 256]
 export const PARALLEL_BATCH_SIZES: readonly ParallelBatchSize[] = [8, 16, 32]

@@ -1,13 +1,14 @@
-import type { CameraSpec, Mat4, Projection, Vec3 } from '../types'
+import type { CameraSpec, Mat4, Projection, SceneCameraPreset, SceneId, ScenesState, Vec3, WaveGrid } from '../types'
 import { degToRad } from '../math/vec'
 import { mat4, multiply, orbitEye, rotationXYZ, rotationY, rotationZ, transformPoint, toVec3 } from '../math/mat4'
 import { hexToRgb } from '../engine/geometry'
 import type { CubeBatch } from '../engine/renderer'
 import { THREE_D_RGB } from '../engine/renderer'
 import type { WavePalette } from './cubeWave'
-import { paletteColor, writeFaceTones } from './cubeWave'
+import { buildCubeWave, defaultWaveGrid, paletteColor, writeFaceTones } from './cubeWave'
 
-export type SceneId = 'wave' | 'tunnel' | 'helix' | 'exploded'
+export type { SceneCameraPreset, SceneId } from '../types'
+
 export const SCENE_IDS: readonly SceneId[] = ['wave', 'tunnel', 'helix', 'exploded']
 export const SCENE_LABELS: Record<SceneId, string> = {
   wave: 'Cube Wave',
@@ -16,7 +17,6 @@ export const SCENE_LABELS: Record<SceneId, string> = {
   exploded: 'Exploded Cube',
 }
 
-export type SceneCameraPreset = 'orbit' | 'low' | 'top' | 'side'
 export const SCENE_CAMERA_PRESETS: Record<SceneCameraPreset, { yaw: number; pitch: number; label: string }> = {
   orbit: { yaw: 35, pitch: 28, label: '3/4 Orbit' },
   low: { yaw: 28, pitch: 8, label: 'Low Angle' },
@@ -32,7 +32,7 @@ export const SCENE_CAMERAS: Record<SceneId, readonly SceneCameraPreset[]> = {
 export const DEFAULT_SCENE_CAMERA: Record<SceneId, SceneCameraPreset> = { wave: 'orbit', tunnel: 'side', helix: 'orbit', exploded: 'orbit' }
 
 const SCENE_FRAMING: Record<Exclude<SceneId, 'tunnel'>, { distance: number; fovY: number }> = {
-  wave: { distance: 14, fovY: 45 },
+  wave: { distance: 16, fovY: 45 },
   helix: { distance: 11, fovY: 45 },
   exploded: { distance: 10, fovY: 45 },
 }
@@ -333,4 +333,49 @@ export function explodedTrajectory(explode: number, t: number, piece = TRACKED_P
     orbit.push(toVec3(transformPoint(wholeCubeRotation(t + (i / samples) * (360 / EXPLODED_SPIN)), center)))
   }
   return { current: world(center), radial: [world(pieceCenter(piece, 0)), world(pieceCenter(piece, 1))], orbit }
+}
+
+/* ---------------------------------------------------------------- Composition dispatch */
+
+export interface CompositionFrame {
+  cubes: number
+  vertices: number
+}
+
+/** Explicit `grid=` always wins; otherwise Cube Wave follows the responsive `32` desktop / `16` mobile default. */
+export function resolveWaveGrid(state: Pick<ScenesState, 'grid'>, viewportWidth: number): WaveGrid {
+  return state.grid ?? defaultWaveGrid(viewportWidth)
+}
+
+/** Fills `batch` with the composition described by `state` at scene time `t` (seconds). */
+export function buildComposition(
+  state: ScenesState,
+  t: number,
+  batch: CubeBatch,
+  viewportWidth: number,
+  background: number = THREE_D_RGB.background,
+): CompositionFrame {
+  const { palette } = state
+  switch (state.scene) {
+    case 'wave': {
+      const { pattern, amplitude, frequency } = state
+      const frame = buildCubeWave({ pattern, grid: resolveWaveGrid(state, viewportWidth), amplitude, frequency, palette }, t, batch)
+      return { cubes: frame.cubes, vertices: frame.vertices }
+    }
+    case 'tunnel':
+      buildTunnel({ count: state.count, twist: state.twist, palette }, t, batch, background)
+      break
+    case 'helix':
+      buildHelix({ pairs: state.count, turns: state.turns, radius: state.radius, palette }, t, batch)
+      break
+    case 'exploded':
+      buildExplodedCube({ explode: state.explode ?? explodeAt(t), track: state.track, palette }, t, batch)
+      break
+  }
+  return { cubes: batch.count, vertices: batch.count * 8 }
+}
+
+export function compositionCamera(state: ScenesState, aspect: number): CameraSpec {
+  const preset = state.camera ? SCENE_CAMERA_PRESETS[state.camera] : { yaw: 0, pitch: 0 }
+  return sceneCamera(state.scene, state.projection, state.yaw ?? preset.yaw, state.pitch ?? preset.pitch, aspect)
 }

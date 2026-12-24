@@ -137,9 +137,10 @@ describe('Cube Wave', () => {
     expect(defaultWaveGrid(390)).toBe(16)
   })
 
-  it('frames the whole grid in the Top-Down Ortho and 3/4 Orbit cameras', () => {
+  it('frames the whole grid at maximum amplitude in the Top-Down Ortho and 3/4 Orbit cameras', () => {
     const half = WAVE_SPAN / 2
-    const corners: Vec3[] = [[-half, 1, -half], [half, 1, -half], [half, -1, half], [-half, -1, half]]
+    // Tallest cube tops and bottoms at the maximum amplitude `2` plus half a cube.
+    const corners: Vec3[] = [[-half, 2.2, -half], [half, 2.2, -half], [half, -2.2, half], [-half, -2.2, half]]
     for (const [projection, yaw, pitch, aspect] of [['orthographic', 0, 90, 1.6], ['perspective', 35, 28, 1.6], ['perspective', 35, 28, 0.9]] as const) {
       const camera = cameraMatrices(sceneCamera('wave', projection, yaw, pitch, aspect), aspect)
       for (const corner of corners) {

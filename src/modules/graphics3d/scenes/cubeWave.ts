@@ -1,10 +1,8 @@
-import type { Mat4 } from '../types'
+import type { Mat4, WaveGrid, WavePalette, WavePattern } from '../types'
 import { CUBE_FACES, hexToRgb } from '../engine/geometry'
 import type { CubeBatch } from '../engine/renderer'
 
-export type WavePattern = 'linear' | 'radial' | 'interference' | 'spiral'
-export type WavePalette = 'oceanic' | 'blue-amber' | 'aurora' | 'spectrum'
-export type WaveGrid = 12 | 16 | 24 | 32
+export type { WaveGrid, WavePalette, WavePattern } from '../types'
 
 export const WAVE_PATTERNS: readonly WavePattern[] = ['linear', 'radial', 'interference', 'spiral']
 export const WAVE_PATTERN_LABELS: Record<WavePattern, string> = {
@@ -51,7 +49,7 @@ export interface WaveSettings {
   palette: WavePalette
 }
 
-export const DEFAULT_WAVE: Omit<WaveSettings, 'grid'> = { pattern: 'linear', amplitude: 0.8, frequency: 1.5, palette: 'oceanic' }
+export const DEFAULT_WAVE: Omit<WaveSettings, 'grid'> = { pattern: 'linear', amplitude: 1.4, frequency: 2.2, palette: 'oceanic' }
 
 export function defaultWaveGrid(viewportWidth: number): WaveGrid {
   return viewportWidth >= WAVE_BREAKPOINT ? DESKTOP_WAVE_GRID : MOBILE_WAVE_GRID
