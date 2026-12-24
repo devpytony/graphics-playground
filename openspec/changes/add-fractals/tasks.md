@@ -18,8 +18,8 @@
 
 ## 4. Shared Fractal Workbench Primitives and App Routing Shell
 
-- [ ] 4.1 Create shared fractal UI primitives (`FractalNav.tsx` 3-tab `.curve-nav`, `FractalStage.tsx` with `<dialog>` fullscreen fallback and canvas-scoped `touch-action: none`, `FractalInspector.tsx`, `FractalShareTools.tsx`, `FractalMathInsight.tsx` with KaTeX formulas including the `R = r = 1/4` cardioid equivalence, `FractalWallpaperStudio.tsx` reusing `exportTools.css`, and `fractals.css` honoring `tokens.css` and `<= 46svh` mobile stage height caps); verify compilation with `npm run check`.
-- [ ] 4.2 Register lazy-loaded routes `/fractals/mandelbrot-julia`, `/fractals/orbits`, and `/fractals/geometry`, add `/fractals` -> `/experiments#fractals` `<Navigate replace>` redirect, update page `titles`, and expand `inExperiments` active matching to `/fractals*` in `src/app/App.tsx`; verify with `npm run check`.
+- [x] 4.1 Create shared fractal UI primitives (`FractalNav.tsx` 3-tab `.curve-nav`, `FractalStage.tsx` with `<dialog>` fullscreen fallback and canvas-scoped `touch-action: none`, `FractalInspector.tsx`, `FractalShareTools.tsx`, `FractalMathInsight.tsx` with KaTeX formulas including the `R = r = 1/4` cardioid equivalence, `FractalWallpaperStudio.tsx` reusing `exportTools.css`, and `fractals.css` honoring `tokens.css` and `<= 46svh` mobile stage height caps); verify compilation with `npm run check`.
+- [x] 4.2 Register lazy-loaded routes `/fractals/mandelbrot-julia`, `/fractals/orbits`, and `/fractals/geometry`, add `/fractals` -> `/experiments#fractals` `<Navigate replace>` redirect, update page `titles`, and expand `inExperiments` active matching to `/fractals*` in `src/app/App.tsx`; verify with `npm run check`.
 
 ## 5. Mandelbrot & Julia Workbench (`/fractals/mandelbrot-julia`)
 

@@ -258,6 +258,7 @@ src/
         ├── FractalShareTools.tsx
         ├── FractalMathInsight.tsx                   # KaTeX insight panels per workbench
         ├── FractalWallpaperStudio.tsx               # PNG Wallpaper Studio modal reusing exportTools.css
+        ├── hooks.ts                                 # Document visibility and animation-frame loop hooks
         ├── MandelbrotJuliaStage.tsx                 # Linked / solo interactive canvases + crosshair + zoom/pan
         ├── MandelbrotJuliaControls.tsx              # View, Guided Journeys, Precision Inspector, Coloring, Presets
         ├── OrbitsStage.tsx                          # Complex Plane / Orbit Explorer / Patience Test canvas
