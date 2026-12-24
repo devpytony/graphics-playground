@@ -62,12 +62,12 @@ export class Framebuffer {
   }
 }
 
-/** Top-left predicate for a directed edge `P → Q` of a screen-CW (`y-down`, `area2 < 0`) triangle. */
+/** Top-left predicate for a directed edge `P → Q` of a visually screen-CCW (`y-down`, `area2 < 0`) triangle. */
 export function isTopLeft(px: number, py: number, qx: number, qy: number): boolean {
   return qy > py || (qy === py && qx < px)
 }
 
-/** Inward edge function `E(P, Q, X)`; positive inside a screen-CW triangle. */
+/** Inward edge function `E(P, Q, X)`; positive inside a screen-CCW (`area2 < 0`) triangle. */
 export function edgeFunction(px: number, py: number, qx: number, qy: number, x: number, y: number): number {
   return (px - qx) * (y - py) - (py - qy) * (x - px)
 }
@@ -77,7 +77,7 @@ export function signedArea2(a: ScreenPoint, b: ScreenPoint, c: ScreenPoint): num
 }
 
 /**
- * Rasterizes one triangle with the top-left fill rule. Screen-CCW (`area2 > 0`) triangles are swapped so both
+ * Rasterizes one triangle with the top-left fill rule. Screen-CW (`area2 > 0`) triangles are swapped so both
  * orientations share one path; culling decisions belong to the caller. Returns the number of painted pixels.
  */
 export function rasterizeTriangle(

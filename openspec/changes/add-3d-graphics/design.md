@@ -80,12 +80,12 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
   - Runs Sutherland–Hodgman homogeneous polygon clipping against the near plane (`z + w >= 0`, `EPS = 1e-6`) before every perspective divide — and full 6-plane clipping when clipping triangles against the frustum — preventing division by zero or inverted polygons whenever geometry moves behind or across the near plane.
 - **Back-Face Culling (`pipeline.ts`, `rasterizer.ts`):**
   - Computes face visibility rigorously: in Perspective, `dot(faceNormalWorld, eyeWorld - faceCenterWorld) > 0` (exact perspective-correct view vector, never a constant `(0, 0, 1)` shortcut); in Orthographic, `dot(faceNormalView, (0, 0, 1)) > 0`.
-  - Cross-checked against 2D screen-space signed area: a front-facing CCW 3D triangle maps to screen-space **clockwise** (`y-down`) with `area2 = (x1 - x0)*(y2 - y0) - (y1 - y0)*(x2 - x0) < 0`. When culling is OFF, screen-CCW (`area2 > 0`) back-facing triangles swap `(v1, v2)` before rasterization so both sides share one rasterization path.
+  - Cross-checked against 2D screen-space signed area: a front-facing CCW 3D triangle stays visually **counter-clockwise** on screen, and the `y-down` axis makes its signed area negative: `area2 = (x1 - x0)*(y2 - y0) - (y1 - y0)*(x2 - x0) < 0`. When culling is OFF, screen-CW (`area2 > 0`) back-facing triangles swap `(v1, v2)` before rasterization so both sides share one rasterization path.
 - **Edge-Function Triangle Rasterizer with Top-Left Fill Rule (`rasterizer.ts`):**
-  - For screen-CW (`y-down`) vertices `(A, B, C)` with `area2Abs = -area2 > 0`:
+  - For screen-CCW (`y-down`) vertices `(A, B, C)` with `area2Abs = -area2 > 0`:
     - Inward edge function for directed edge `P → Q` at pixel center `X = (px + 0.5, py + 0.5)`:
       `E(P, Q, X) = (P.x - Q.x) * (X.y - P.y) - (P.y - Q.y) * (X.x - P.x)`
-    - Top-left predicate for screen-CW (`y-down`) directed edge `P → Q`:
+    - Top-left predicate for screen-CCW (`y-down`) directed edge `P → Q`:
       `isTopLeft(P, Q) = (Q.y > P.y) || (Q.y === P.y && Q.x < P.x)`
     - Sample `X` is covered iff for all 3 edges `E_i > 0 || (E_i === 0 && isTopLeft_i)`.
     - **Proof on shared diagonal:** Two adjacent triangles sharing edge `(P, Q)` traverse it in opposite directions (`P → Q` vs `Q → P`). For any non-degenerate diagonal, exactly one direction satisfies `isTopLeft`, so every pixel center lying exactly on the shared diagonal belongs to strictly one triangle — zero cracks and zero double-paint.

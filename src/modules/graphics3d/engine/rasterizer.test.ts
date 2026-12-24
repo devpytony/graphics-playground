@@ -54,7 +54,7 @@ function expectSeamless(triangles: readonly ScreenTriangle[], quad: readonly Scr
 }
 
 describe('top-left edge-function coverage', () => {
-  it('classifies top and left edges of a screen-CW triangle', () => {
+  it('classifies top and left edges of a screen-CCW (y-down, area2 < 0) triangle', () => {
     const [a, b, c] = [point(0, 10), point(10, 10), point(10, 0)]
     expect(isTopLeft(a.x, a.y, b.x, b.y)).toBe(false)
     expect(isTopLeft(b.x, b.y, c.x, c.y)).toBe(false)

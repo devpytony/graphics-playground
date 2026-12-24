@@ -35,7 +35,8 @@ export function CullingInsight({ state }: { state: VisibilityState }) {
       <Formula math={String.raw`${faceTerms(culled)} \Rightarrow \text{${state.cull ? 'Culled' : 'Drawn (culling OFF)'}}`} />
       <h3>2D cross-check: signed screen area</h3>
       <p>
-        With y pointing down, an outward-CCW triangle of a front face appears clockwise on screen, so its doubled signed area is negative.
+        An outward-CCW triangle of a front face stays visually counter-clockwise on screen. Because the screen y axis points down, that
+        orientation gives a negative doubled signed area, 2A &lt; 0.
       </p>
       <Formula math={String.raw`2A = (x_1 - x_0)(y_2 - y_0) - (y_1 - y_0)(x_2 - x_0)`} />
       <Formula math={String.raw`2A_{${kept.face.name}} = ${area(kept)} < 0,\qquad 2A_{${culled.face.name}} = ${area(culled)} > 0`} />
@@ -68,7 +69,7 @@ export function TriangleInsight({ split, pixel }: { split: TriangleSplit; pixel:
       <h3>Edge functions at the pixel center</h3>
       <p>
         The sample point is the pixel center (px + 0.5, py + 0.5) = ({pixel.x + 0.5}, {pixel.y + 0.5}). For a directed edge P → Q the
-        edge function is positive on the inner side of a screen-clockwise (y-down) triangle.
+        edge function is positive on the inner side of a screen-CCW (y-down, 2A &lt; 0) triangle.
       </p>
       <Formula math={String.raw`E_{PQ}(x, y) = (P_x - Q_x)(y - P_y) - (P_y - Q_y)(x - P_x)`} />
       <Formula math={line(0)} />

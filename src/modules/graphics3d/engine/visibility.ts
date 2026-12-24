@@ -80,7 +80,7 @@ export interface TriangleSplit {
   face: number
   /** Face corners `a, b, c, d` (quad order) in zoomed grid pixels (`y-down`); `a` and `c` sit on pixel centers. */
   corners: [GridCorner, GridCorner, GridCorner, GridCorner]
-  /** `T0 = (a, b, c)` with owner `0` and `T1 = (a, c, d)` with owner `1`, both screen-CW (front-facing). */
+  /** `T0 = (a, b, c)` with owner `0` and `T1 = (a, c, d)` with owner `1`, both screen-CCW (front-facing, `area2 < 0`). */
   triangles: [ScreenTriangle, ScreenTriangle]
   /** Triangle whose directed diagonal edge satisfies the top-left rule (`T0: c → a` is `E1`, `T1: a → c` is `E2`). */
   diagonalOwner: 0 | 1
@@ -109,8 +109,8 @@ function cross2(o: GridCorner, p: GridCorner, q: GridCorner): number {
   return (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x)
 }
 
-/** Strictly convex and screen-CW (`y-down`, every corner turn negative). */
-function convexClockwise(quad: readonly GridCorner[]): boolean {
+/** Strictly convex and visually screen-CCW (every corner turn is negative because `y` points down). */
+function convexScreenCCW(quad: readonly GridCorner[]): boolean {
   return quad.every((corner, index) => cross2(corner, quad[(index + 1) % 4], quad[(index + 2) % 4]) < 0)
 }
 
@@ -171,7 +171,7 @@ export function triangleSplit(rotation: Rotation, grid: TriangleGrid): TriangleS
   for (const a of centersNear(a0)) {
     for (const c of centersNear(c0)) {
       const quad = [a, b, c, d]
-      if (!convexClockwise(quad)) continue
+      if (!convexScreenCCW(quad)) continue
       const dx = c.x - a.x
       const dy = c.y - a.y
       const divisor = gcd(dx, dy)

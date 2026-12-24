@@ -254,7 +254,7 @@ function OwnershipLines({ view, faces }: { view: PipelineView; faces: readonly F
     <>
       <p>
         1 · Back-face check: {face?.face.label} n · v = {formatNumber(face?.dot ?? 0, 3)} &gt; 0 → <strong>Front</strong>
-        {face?.screenArea2 != null && ` (screen area 2A = ${formatNumber(face.screenArea2, 1)} < 0, clockwise on a y-down screen)`}
+        {face?.screenArea2 != null && ` (screen area 2A = ${formatNumber(face.screenArea2, 1)} < 0, counter-clockwise on a y-down screen)`}
       </p>
       <p>2 · Edge tests at the pixel center ({pixel.px + 0.5}, {pixel.py + 0.5}):</p>
       <table className="three-d-table edge-table pipeline-edge-table">

@@ -461,11 +461,13 @@ test('explains each visibility experiment with live formulas in Mathematical Ins
   await insight.locator('summary').click()
   await expect(insight.getByRole('heading', { name: '3D test: normal against the view vector' })).toBeVisible()
   await expect(insight.getByRole('heading', { name: '2D cross-check: signed screen area' })).toBeVisible()
+  await expect(insight).toContainText('stays visually counter-clockwise on screen')
   await expect(insight.locator('.katex').first()).toBeVisible()
 
   await button(page, 'Triangle Rasterization').click()
   await expect(insight.locator('summary')).toContainText('Edge functions E0, E1, E2 and the top-left rule on the shared diagonal')
   await expect(insight.getByRole('heading', { name: 'Edge functions at the pixel center' })).toBeVisible()
+  await expect(insight).toContainText('inner side of a screen-CCW (y-down, 2A < 0) triangle')
   await expect(insight.getByRole('heading', { name: 'Top-left rule on the shared diagonal' })).toBeVisible()
   await expect(insight).toContainText('top-left')
 
@@ -587,6 +589,7 @@ test('steps the default visible V6 from Local Space to pixel ownership with exac
   expect(report.ownsPixel).toBe(true)
   expect(report.competitors.length).toBeGreaterThan(0)
   await expectOwnership(page, report)
+  await expect(panel).toContainText(/screen area 2A = −[\d.]+ < 0, counter-clockwise on a y-down screen/)
 
   await button(page, 'Previous Step').click()
   await expectStage(page, 6)
