@@ -9,6 +9,11 @@ import { HomePage } from '../pages/HomePage'
 const CurvePage = lazy(() => import('../pages/CurvePage').then(module => ({ default: module.CurvePage })))
 const LineDrawingPage = lazy(() => import('../pages/LineDrawingPage').then(module => ({ default: module.LineDrawingPage })))
 const LineClippingPage = lazy(() => import('../pages/LineClippingPage').then(module => ({ default: module.LineClippingPage })))
+const ThreeDTransformsPage = lazy(() => import('../pages/ThreeDTransformsPage').then(module => ({ default: module.ThreeDTransformsPage })))
+const ThreeDCameraPage = lazy(() => import('../pages/ThreeDCameraPage').then(module => ({ default: module.ThreeDCameraPage })))
+const ThreeDVisibilityPage = lazy(() => import('../pages/ThreeDVisibilityPage').then(module => ({ default: module.ThreeDVisibilityPage })))
+const ThreeDPipelinePage = lazy(() => import('../pages/ThreeDPipelinePage').then(module => ({ default: module.ThreeDPipelinePage })))
+const ThreeDScenesPage = lazy(() => import('../pages/ThreeDScenesPage').then(module => ({ default: module.ThreeDScenesPage })))
 
 const titles: Record<string, string> = {
   '/': 'Graphics Playground',
@@ -17,6 +22,11 @@ const titles: Record<string, string> = {
   '/curves/epitrochoid': 'Epitrochoid',
   '/rasterization/line-drawing': 'Line Drawing',
   '/rasterization/line-clipping': 'Line Clipping',
+  '/3d/transforms': 'Cube & Transforms',
+  '/3d/camera': 'Camera & Projection',
+  '/3d/visibility': 'Visibility & Rasterization',
+  '/3d/pipeline': 'Rendering Pipeline',
+  '/3d/scenes': '3D Compositions',
   '/gallery': 'Gallery',
   '/about': 'About Graphics Playground',
 }
@@ -24,6 +34,7 @@ const titles: Record<string, string> = {
 const familyRedirects: Record<string, string> = {
   '/curves': '/experiments#curves',
   '/rasterization': '/experiments#rasterization',
+  '/3d': '/experiments#3d',
 }
 
 export const repositoryUrl = 'https://github.com/devpytony/graphics-playground'
@@ -32,7 +43,7 @@ export function App() {
   const { pathname, search, hash } = useLocation()
   const navigation = useNavigationType()
   const path = pathname.replace(/\/+$/, '') || '/'
-  const inExperiments = path === '/experiments' || /^\/(curves|rasterization)(\/|$)/.test(path)
+  const inExperiments = path === '/experiments' || /^\/(curves|rasterization|3d)(\/|$)/.test(path)
 
   useEffect(() => {
     if (path in familyRedirects) return
@@ -81,6 +92,11 @@ export function App() {
             <Route path="/curves/epitrochoid" element={<CurvePage key={`epitrochoid${search}`} kind="epitrochoid" />} />
             <Route path="/rasterization/line-drawing" element={<LineDrawingPage key={search} />} />
             <Route path="/rasterization/line-clipping" element={<LineClippingPage key={search} />} />
+            <Route path="/3d/transforms" element={<ThreeDTransformsPage key={search} />} />
+            <Route path="/3d/camera" element={<ThreeDCameraPage key={search} />} />
+            <Route path="/3d/visibility" element={<ThreeDVisibilityPage key={search} />} />
+            <Route path="/3d/pipeline" element={<ThreeDPipelinePage key={search} />} />
+            <Route path="/3d/scenes" element={<ThreeDScenesPage key={search} />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<section className="panel page-panel">

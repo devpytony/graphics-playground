@@ -5,6 +5,8 @@ import { UpcomingExperimentCards } from '../components/ExperimentCatalog'
 import { createSamplingPlan } from '../modules/curves/algorithms/sampling'
 import { curatedPresets } from '../modules/curves/presets'
 import { curveUrl } from '../modules/curves/sharing'
+import { LazyCubeWavePreview, LazyThreeDCatalogPreview } from '../modules/graphics3d/components/LazyShowcasePreviews'
+import type { ThreeDCatalogWorkbench } from '../modules/graphics3d/components/ThreeDShowcasePreviews'
 import { RasterPreviewCanvas } from '../modules/rasterization/components/RasterPreviewCanvas'
 import { createRasterScene } from '../modules/rasterization/rendering/scene'
 import { defaultLineClippingShareConfig, defaultLineDrawingShareConfig } from '../modules/rasterization/sharing'
@@ -15,6 +17,8 @@ interface ExperimentCard {
   description: string
   href: string
   artwork: ReactNode
+  /** Spans the whole row of its section. */
+  featured?: boolean
 }
 
 const curveTypes = {
@@ -54,6 +58,57 @@ const rasterCards: ExperimentCard[] = [
   },
 ]
 
+const threeDWorkbenches: { workbench: ThreeDCatalogWorkbench; name: string; preview: string; description: string }[] = [
+  {
+    workbench: 'transforms',
+    name: 'Cube & Transforms',
+    preview: 'University Assignment',
+    description: 'Rotate, scale, and move a cube, then see why the order of transforms matters.',
+  },
+  {
+    workbench: 'camera',
+    name: 'Camera & Projection',
+    preview: 'Camera Inspector',
+    description: 'Follow each vertex onto the projection plane and the screen.',
+  },
+  {
+    workbench: 'visibility',
+    name: 'Visibility & Rasterization',
+    preview: 'Depth Buffer',
+    description: 'See which faces survive culling, which pixels a triangle owns, and what the depth buffer keeps.',
+  },
+  {
+    workbench: 'pipeline',
+    name: 'Rendering Pipeline',
+    preview: 'Vertex to Pixel',
+    description: 'Trace one vertex through every stage, from local space to a single pixel.',
+  },
+]
+
+const threeDCards: ExperimentCard[] = [
+  ...threeDWorkbenches.map(({ workbench, name, preview, description }) => ({
+    name,
+    description,
+    href: `/3d/${workbench}`,
+    artwork: (
+      <div className="artwork-stage curve-catalog-artwork three-d-catalog-artwork" aria-hidden="true">
+        <LazyThreeDCatalogPreview workbench={workbench} label={`${preview} artwork`} />
+      </div>
+    ),
+  })),
+  {
+    name: '3D Compositions',
+    description: 'Animate hundreds of cubes as waves, tunnels, helices, and exploding grids, all on the same software renderer.',
+    href: '/3d/scenes',
+    featured: true,
+    artwork: (
+      <div className="artwork-stage curve-catalog-artwork three-d-catalog-artwork three-d-featured-artwork" aria-hidden="true">
+        <LazyCubeWavePreview label="Cube Wave artwork" />
+      </div>
+    ),
+  },
+]
+
 const families = [
   {
     id: 'curves',
@@ -68,6 +123,13 @@ const families = [
     title: 'Rasterization',
     description: 'See how continuous lines become pixels and how a window decides what stays visible.',
     cards: rasterCards,
+  },
+  {
+    id: '3d',
+    icon: '◇',
+    title: '3D Graphics',
+    description: 'Build a cube from vertices, edges, and faces, then follow it through the camera to the screen.',
+    cards: threeDCards,
   },
 ]
 
@@ -97,7 +159,11 @@ export function ExperimentsPage() {
           </div>
           <div className="catalog-grid curve-grid curve-catalog">
             {family.cards.map(card => (
-              <Link className="catalog-card catalog-card-active curve-catalog-card" key={card.href} to={card.href}>
+              <Link
+                className={`catalog-card catalog-card-active curve-catalog-card${card.featured ? ' featured-catalog-card' : ''}`}
+                key={card.href}
+                to={card.href}
+              >
                 {card.artwork}
                 <h3>{card.name}</h3>
                 <p>{card.description}</p>

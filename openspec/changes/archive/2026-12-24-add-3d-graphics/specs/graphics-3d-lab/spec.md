@@ -15,7 +15,7 @@ The application SHALL expose `/3d/transforms`, `/3d/camera`, `/3d/visibility`, `
 
 #### Scenario: Explicit pose handoff from Cube & Transforms to Pipeline or Camera
 - **WHEN** a visitor rotates the cube in `/3d/transforms`, selects vertex `V5`, and activates `Trace V5 in Pipeline` (or `Inspect in Camera`)
-- **THEN** the target workbench opens with the exact transferred rotation, SRT transform, projection, and selected vertex encoded in its URL
+- **THEN** the target workbench opens with the exact transferred pose, projection, and selected vertex encoded in its URL: `Pipeline` receives the full SRT transform, and `Camera`, whose cube stays at the origin with unit scale, receives the rotation
 - **AND** clicking `Reset` restores the target workbench's default curated preset
 
 ### Requirement: University Assignment first screen and render mode comparison
@@ -134,6 +134,11 @@ In `Parallel Vertices` mode on `/3d/pipeline`, the application SHALL visually co
 #### Scenario: Exploring Cube Wave patterns and pausing into top-down wireframe view
 - **WHEN** a visitor opens `/3d/scenes` (`Cube Wave`), selects `Linear Wave`, `Radial Wave`, `Interference`, or `Spiral`, adjusts amplitude, frequency, speed, or palette, pauses motion, and switches to `Wireframe` and `Top-Down Ortho`
 - **THEN** the frozen wave instant `t` is preserved across render-mode and projection changes while individual cubes remain distinguishable
+
+#### Scenario: Auto-orbiting the Cube Wave camera
+- **WHEN** `Cube Wave` plays in the default `3/4 Orbit` view
+- **THEN** the camera circles the grid smoothly as a function of `t`, and stops while playback is paused, the tab is hidden, or `prefers-reduced-motion` opens the scene paused
+- **AND** dragging the canvas, moving an orbit slider, or clearing `Auto-orbit` keeps the camera still, with the cleared toggle shared as `orbit=0`
 
 #### Scenario: Responsive default density on mobile vs explicit share-link density
 - **WHEN** a visitor opens `/3d/scenes` without a `grid` parameter on a viewport `< 768px` versus `>= 768px`

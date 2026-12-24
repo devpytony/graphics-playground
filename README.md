@@ -1,8 +1,8 @@
 # Graphics Playground
 
-Graphics Playground is a browser lab for mathematical art. Animate an epicycloid or epitrochoid, change its geometry and palette, and see the current equations and closure period beside the drawing. In Rasterization, follow Bresenham’s algorithm as it turns a line into pixels, and watch Cohen–Sutherland and Cyrus–Beck clip a line to a rectangle or a convex window, one step at a time.
+Graphics Playground is a browser lab for mathematical art. Animate an epicycloid or epitrochoid, change its geometry and palette, and see the current equations and closure period beside the drawing. In Rasterization, follow Bresenham’s algorithm as it turns a line into pixels, and watch Cohen–Sutherland and Cyrus–Beck clip a line to a rectangle or a convex window, one step at a time. In 3D Graphics, rotate, scale, and move a cube, inspect the camera and its projection, see back-face culling, triangle rasterization, and the depth buffer at work, trace one vertex through the rendering pipeline to a pixel, and watch animated compositions of hundreds of cubes. A dependency-free software renderer in TypeScript draws every 3D frame with Canvas 2D.
 
-The Gallery includes 14 curated presets (12 curves and 2 Rasterization scenes) and the curve presets saved in the current browser. Share a link to reopen any scene, or a JSON configuration to reopen the same curve. Wallpaper Studio exports PNG and SVG curve artwork with custom framing and sizes up to 4,096 pixels per side and 16 million pixels total.
+The Gallery includes 18 curated presets (12 curves, 2 Rasterization scenes, and 4 3D compositions) and the curve presets saved in the current browser. Share a link to reopen any scene, or a JSON configuration to reopen the same curve. Wallpaper Studio exports PNG and SVG curve artwork with custom framing and sizes up to 4,096 pixels per side and 16 million pixels total.
 
 ## Run with Docker Compose
 

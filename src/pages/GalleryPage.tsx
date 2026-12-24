@@ -6,6 +6,8 @@ import type { CurveConfig } from '../modules/curves/config'
 import { curatedPresets, type CuratedPreset } from '../modules/curves/presets'
 import { readSavedPresets, removeSavedPreset, SAVED_PRESET_KEY_PREFIX } from '../modules/curves/savedPresets'
 import { curveUrl } from '../modules/curves/sharing'
+import { LazyCompositionPreview } from '../modules/graphics3d/components/LazyShowcasePreviews'
+import { galleryThreeDShowcases, type ThreeDShowcase } from '../modules/graphics3d/showcase'
 import { RasterPreviewCanvas } from '../modules/rasterization/components/RasterPreviewCanvas'
 import { rasterShowcases, type RasterShowcase } from '../modules/rasterization/showcase'
 import '../styles/gallery.css'
@@ -54,6 +56,15 @@ function RasterThumbnail({ showcase }: { showcase: RasterShowcase }) {
   return (
     <div className="gallery-thumbnail raster-thumbnail" ref={stage}>
       {nearViewport && <RasterPreviewCanvas scene={showcase.scene} label={`${showcase.name} artwork`} />}
+    </div>
+  )
+}
+
+function ThreeDThumbnail({ showcase }: { showcase: ThreeDShowcase }) {
+  const { stage, nearViewport } = useNearViewport()
+  return (
+    <div className="gallery-thumbnail three-d-thumbnail" ref={stage}>
+      {nearViewport && <LazyCompositionPreview showcase={showcase} label={`${showcase.name} artwork`} />}
     </div>
   )
 }
@@ -146,6 +157,12 @@ export function GalleryPage() {
             <GalleryCard
               key={showcase.id} name={showcase.name} caption={showcase.category} href={showcase.href}
               thumbnail={<RasterThumbnail showcase={showcase} />}
+            />
+          ))}
+          {galleryThreeDShowcases.map(showcase => (
+            <GalleryCard
+              key={showcase.id} name={showcase.name} caption={showcase.category} href={showcase.href}
+              thumbnail={<ThreeDThumbnail showcase={showcase} />}
             />
           ))}
         </ul>
