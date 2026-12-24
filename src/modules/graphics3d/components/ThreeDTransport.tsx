@@ -1,6 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { STEP_SPEED_MULTIPLIERS, type StepPlaybackController } from '../../rasterization/playback/stepController'
-import { ANIMATION_SPEEDS, FRAME_STEP_SECONDS, type AnimationClockController } from '../playback/animationClock'
+import {
+  ANIMATION_SPEEDS, TRANSPORT_STEP_SECONDS, timelineEnd, timelinePosition, timelineTime, type AnimationClockController,
+} from '../playback/animationClock'
 import { quantizeTime } from '../sharing'
 
 /** Pauses on the nearest share-link time (`0.01 s`) so a copied link reproduces the frozen frame exactly. */
@@ -9,9 +11,9 @@ export function pauseAtShareableTime(controller: AnimationClockController) {
   controller.seek(quantizeTime(controller.getSnapshot().t))
 }
 
-/** Steps one display frame forward (or backward with `direction = -1`) and snaps to the nearest share-link time. */
-export function stepShareableFrame(controller: AnimationClockController, direction: 1 | -1 = 1) {
-  controller.stepBy(direction * FRAME_STEP_SECONDS)
+/** Steps forward (or backward with `direction = -1`) and snaps to the nearest share-link time. */
+export function stepShareableFrame(controller: AnimationClockController, direction: 1 | -1 = 1, stepSeconds = TRANSPORT_STEP_SECONDS) {
+  controller.stepBy(direction * stepSeconds)
   controller.seek(quantizeTime(controller.getSnapshot().t))
 }
 
@@ -32,6 +34,10 @@ const stepPhases = { paused: 'Paused', running: 'Playing', completed: 'Complete'
 interface ClockTransportProps {
   kind: 'clock'
   controller: AnimationClockController
+  /** Timeline length in seconds; longer scene times scrub within their current window. Omit to hide the timeline. */
+  scrubMax?: number
+  /** Seconds moved by `Prev` and `Next`. */
+  stepSeconds?: number
 }
 
 interface StepTransportProps {
@@ -55,19 +61,33 @@ function SpeedSelect({ speed, speeds, onChange }: { speed: number; speeds: reado
   )
 }
 
-function ClockTransport({ controller }: ClockTransportProps) {
+function ClockTransport({ controller, scrubMax, stepSeconds }: ClockTransportProps) {
   const { phase, t, speed } = useSyncExternalStore(controller.subscribe, controller.getSnapshot)
   const running = phase === 'running'
   useVisibilityPause(controller)
 
   return (
     <div className="transport three-d-transport" role="group" aria-label="Playback">
+      {scrubMax !== undefined && (
+        <label className="timeline">
+          Timeline
+          <input
+            type="range" min={0} max={timelineEnd(scrubMax)} step={0.01} value={timelinePosition(t, scrubMax)}
+            aria-label="Timeline" aria-valuetext={`t = ${t.toFixed(2)} s`}
+            onChange={event => {
+              controller.pause()
+              controller.seek(quantizeTime(timelineTime(controller.getSnapshot().t, scrubMax, event.currentTarget.valueAsNumber)))
+            }}
+          />
+          <span aria-hidden="true">{timelinePosition(t, scrubMax).toFixed(2)} / {scrubMax} s</span>
+        </label>
+      )}
       <div className="transport-actions">
         <div className="button-group">
           <button type="button" className="button" aria-label="Restart" onClick={() => controller.restart()}>
             <span>Restart</span><span aria-hidden="true">↺</span>
           </button>
-          <button type="button" className="button" aria-label="Previous Frame" disabled={t === 0} onClick={() => stepShareableFrame(controller, -1)}>
+          <button type="button" className="button" aria-label="Previous Frame" disabled={t === 0} onClick={() => stepShareableFrame(controller, -1, stepSeconds)}>
             <span>Prev</span><span aria-hidden="true">‹</span>
           </button>
           <button
@@ -77,7 +97,7 @@ function ClockTransport({ controller }: ClockTransportProps) {
           >
             {running ? 'Pause' : 'Play'}
           </button>
-          <button type="button" className="button" aria-label="Next Frame" onClick={() => stepShareableFrame(controller)}>
+          <button type="button" className="button" aria-label="Next Frame" onClick={() => stepShareableFrame(controller, 1, stepSeconds)}>
             <span>Next</span><span aria-hidden="true">›</span>
           </button>
         </div>

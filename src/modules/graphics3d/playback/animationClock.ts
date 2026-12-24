@@ -30,6 +30,23 @@ export const DEFAULT_ANIMATION_PERIOD = 3600
 export const MAX_FRAME_SECONDS = 0.25
 /** Default paused frame step: one 60 Hz frame. */
 export const FRAME_STEP_SECONDS = 1 / 60
+/** Transport `Prev`/`Next` step: large enough to walk through a whole cycle and exact in share links. */
+export const TRANSPORT_STEP_SECONDS = 0.1
+
+/** Position of `t` inside its `length`-second timeline window, at share-link precision and always below `length`. */
+export function timelinePosition(t: number, length: number): number {
+  return Math.min(Math.round((t % length) * 100) / 100, timelineEnd(length))
+}
+
+/** Last selectable position: the window end itself is the start of the next window. */
+export function timelineEnd(length: number): number {
+  return Math.round((length - 0.01) * 100) / 100
+}
+
+/** Scene time for a timeline position, staying in the window that currently contains `t`. */
+export function timelineTime(t: number, length: number, position: number): number {
+  return t - (t % length) + position
+}
 
 export interface InitialPlaybackInput {
   /** Paused time restored from a share URL, or `null`. */

@@ -21,7 +21,7 @@ import {
   type ThreeDPreset,
 } from '../modules/graphics3d/presets'
 import {
-  EXPLODED_SPIN, SCENE_LABELS, TRACKED_PIECE, TUNNEL_RATE, explodeAt, pieceCenter, resolveWaveGrid,
+  EXPLODED_SPIN, SCENE_LABELS, SCENE_TIMELINE_SECONDS, TRACKED_PIECE, TUNNEL_RATE, explodeAt, pieceCenter, resolveWaveGrid,
 } from '../modules/graphics3d/scenes/compositions'
 import { CUBE_PITCH_RATIO, WAVE_PALETTE_LABELS, WAVE_PATTERN_LABELS, waveFloor, wavePitch } from '../modules/graphics3d/scenes/cubeWave'
 import { formatCount } from '../modules/graphics3d/scenes/parallelSim'
@@ -265,7 +265,7 @@ export function ThreeDScenesPage() {
             </div>
           </ThreeDStage>
           <ScenesInspector state={state} grid={grid} clock={clock} />
-          <ThreeDTransport kind="clock" controller={clock} />
+          <ThreeDTransport kind="clock" controller={clock} scrubMax={SCENE_TIMELINE_SECONDS[state.scene]} />
           <div className="three-d-actions">
             <button type="button" className="button" onClick={() => applyState(defaultScenesState(state.scene))}>Reset</button>
             {state.scene === 'wave' && (

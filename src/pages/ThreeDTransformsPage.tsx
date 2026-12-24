@@ -343,7 +343,7 @@ export function ThreeDTransformsPage() {
             </ThreeDStage>
           )}
           {single ? <SingleInspector state={state} /> : <OrderInspector state={state} clock={clock} />}
-          {!single && <ThreeDTransport kind="clock" controller={clock} />}
+          {!single && <ThreeDTransport kind="clock" controller={clock} scrubMax={ORDER_PERIOD_SECONDS} />}
           <div className="three-d-actions">
             <button type="button" className="button" onClick={() => applyState(single ? DEFAULT_TRANSFORMS : ORDER_PRESET)}>Reset</button>
             {single ? (

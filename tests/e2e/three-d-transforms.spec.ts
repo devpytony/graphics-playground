@@ -257,6 +257,34 @@ test('runs Order Matters synchronously: R → T spins at d while T → R orbits,
   await expectSharedPath(page, `/3d/transforms?mode=order&order=tr&t=${time}`)
 })
 
+test('scrubs the Order Matters cycle on the Timeline and steps it by 0.1 s', async ({ page }) => {
+  await page.goto(`${route}?mode=order&t=1.6`)
+  const controls = playback(page)
+  const timeline = controls.getByRole('slider', { name: 'Timeline', exact: true })
+  const time = controls.locator('.three-d-time')
+  await expect(timeline).toHaveValue('1.6')
+  await expect(timeline).toHaveAttribute('aria-valuetext', 't = 1.60 s')
+
+  await controls.getByRole('button', { name: 'Next Frame' }).click()
+  await expect(time).toHaveText('t = 1.70 s')
+  await expect(timeline).toHaveValue('1.7')
+  await controls.getByRole('button', { name: 'Previous Frame' }).click()
+  await controls.getByRole('button', { name: 'Previous Frame' }).click()
+  await expect(time).toHaveText('t = 1.50 s')
+
+  await controls.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(controls.getByRole('status')).toHaveText('Playing')
+  await timeline.fill('2.5')
+  await expect(controls.getByRole('status')).toHaveText('Paused')
+  await expect(time).toHaveText('t = 2.50 s')
+  await expect(badge(page, 'θ = 120.0° of 120°')).toBeVisible()
+  await expectSharedPath(page, '/3d/transforms?mode=order&t=2.5')
+
+  await timeline.press('End')
+  await expect(time).toHaveText('t = 4.99 s')
+  await expect(timeline).toHaveValue('4.99')
+})
+
 test('hands the exact pose to Camera and Pipeline only through the explicit links', async ({ page }) => {
   await page.goto(route)
   await slider(page, 'Rotate X').fill('-40')

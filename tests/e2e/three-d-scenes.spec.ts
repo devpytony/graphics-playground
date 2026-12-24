@@ -275,6 +275,35 @@ test('auto-orbits Cube Wave by default and stops on pause, toggle, drag, and red
   await expect(yaw).toHaveValue('48')
 })
 
+test('scrubs compositions on the Timeline within the current window and steps by 0.1 s', async ({ page }) => {
+  await page.goto(`${route}?t=23.4`)
+  const timeline = slider(page, 'Timeline')
+  await expect(timeline).toHaveAttribute('max', '9.99')
+  await expect(timeline).toHaveValue('3.4')
+  await expect(timeline).toHaveAttribute('aria-valuetext', 't = 23.40 s')
+  const canvas = sceneCanvas(page)
+  await snapshotCanvas(canvas, 'before')
+  await button(page, 'Next Frame').click()
+  await expect(clockTime(page)).toHaveText('t = 23.50 s')
+  await button(page, 'Previous Frame').click()
+  await expect(clockTime(page)).toHaveText('t = 23.40 s')
+  await expect.poll(() => changedPixels(canvas, 'before')).toBeLessThan(200)
+
+  await timeline.fill('5')
+  await expect(clockTime(page)).toHaveText('t = 25.00 s')
+  await expect.poll(() => changedPixels(canvas, 'before')).toBeGreaterThan(5000)
+  await expectSharedPath(page, `${route}?t=25`)
+
+  await option(page, 'Composition', 'Exploded Cube').click()
+  await expect(badge(page, 'Playing · 1×')).toBeVisible()
+  await expect(timeline).toHaveAttribute('max', '5.99')
+  await timeline.fill('3')
+  await expect(badge(page, 'Paused at t = 3.00 s')).toBeVisible()
+  await expect(badge(page, 'e = 1.00 · oscillating')).toBeVisible()
+  await button(page, 'Next Frame').click()
+  await expect(clockTime(page)).toHaveText('t = 3.10 s')
+})
+
 test('defaults Cube Wave to 32 × 32 from 768 px and 16 × 16 below it, and honors an explicit grid=32 on mobile', async ({ page }) => {
   await page.goto(route)
   await expect(badge(page, '32 × 32 grid')).toBeVisible()

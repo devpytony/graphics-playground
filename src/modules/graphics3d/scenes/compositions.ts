@@ -273,6 +273,8 @@ export const EXPLODED_SPIN = 20
 export const EXPLODED_TILT = 18
 /** Seconds for one explode → reassemble cycle while playing. */
 export const EXPLODED_PERIOD = 6
+/** Timeline length per composition: one Exploded Cube cycle, and a fixed window for the open-ended scenes. */
+export const SCENE_TIMELINE_SECONDS: Record<SceneId, number> = { wave: 10, tunnel: 10, helix: 10, exploded: EXPLODED_PERIOD }
 /** Tracked piece: the `(+1, +1, +1)` corner. */
 export const TRACKED_PIECE = 26
 const TRACKED_RGB = hexToRgb('#ffc284')

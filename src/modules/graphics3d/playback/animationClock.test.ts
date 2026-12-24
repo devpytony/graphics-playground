@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
-  ANIMATION_SPEEDS, AnimationClockController, FRAME_STEP_SECONDS, MAX_FRAME_SECONDS, initialPlayback,
+  ANIMATION_SPEEDS, AnimationClockController, FRAME_STEP_SECONDS, MAX_FRAME_SECONDS, initialPlayback, timelineEnd, timelinePosition,
+  timelineTime,
 } from './animationClock'
 import type { AnimationClockOptions, AnimationFrameClock } from './animationClock'
 
@@ -201,6 +202,17 @@ describe('transport transitions', () => {
     playback.setHidden(false)
     expect(playback.getSnapshot().phase).toBe('running')
     expect(clock.pending).toBe(1)
+  })
+
+  it('maps scene time onto a repeating timeline window and scrubs without leaving it', () => {
+    expect(timelinePosition(2.5, 5)).toBe(2.5)
+    expect(timelinePosition(23.4, 10)).toBe(3.4)
+    expect(timelinePosition(12, 6)).toBe(0)
+    // Rounding up to the window end must not wrap the thumb back to the start.
+    expect(timelinePosition(9.999, 10)).toBe(timelineEnd(10))
+    expect(timelineEnd(10)).toBe(9.99)
+    expect(timelineTime(2.5, 5, 4)).toBe(4)
+    expect(timelineTime(23.4, 10, 5)).toBeCloseTo(25, 10)
   })
 
   it('notifies subscribers only on real changes and stops after dispose', () => {
