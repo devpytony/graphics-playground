@@ -94,8 +94,8 @@ export const DEFAULT_TRANSFORMS: TransformsState = {
   t: null,
 }
 
-/** Half period of the `Order Matters` sweep: `θ(t)` eases from `0` to `θmax` in this many seconds and back. */
-export const ORDER_SWEEP_SECONDS = 2.5
+/** Curated paused `Order Matters` frame for `prefers-reduced-motion` (`θ ≈ 0.71 · θmax`). */
+export const ORDER_STILL_TIME = 1.6
 
 export function transformsIssues(state: TransformsState): string[] {
   const { pose } = state

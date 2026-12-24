@@ -135,6 +135,10 @@ const VERTEX_FACE_MASK = Int32Array.from(CUBE_VERTICES.map((_, vertex) =>
 const EDGE_ENDPOINTS = Int32Array.from(CUBE_EDGES.flat())
 const DIAGONAL_ENDPOINTS = Int32Array.from(CUBE_FACES.flatMap(({ diagonal }) => diagonal))
 const FACE_QUADS = Int32Array.from(CUBE_FACES.flatMap(({ quad }) => quad))
+/** Window-depth tolerance so overlay lines lying on a rasterized face still count as visible. */
+const OCCLUSION_BIAS = 0.003
+/** Screen-space sampling step (CSS px) of the occlusion-aware overlay lines. */
+const OCCLUSION_SAMPLE_PX = 3
 
 /** `out = a · b[offset .. offset + 15]` with the same arithmetic order as `multiply`. */
 function multiplyAt(a: Mat4, b: Float32Array, offset: number, out: Mat4): void {
@@ -609,6 +613,87 @@ export class SoftwareRenderer {
     }
     context.stroke()
     context.restore()
+  }
+
+  /** `true` when a projected point lies behind the Layer 1 Z-buffer surface at its pixel. */
+  occluded(point: CssPoint, bias = OCCLUSION_BIAS): boolean {
+    const { px, py } = this.cssToPixel(point.x, point.y)
+    return point.z > this.framebuffer.depth[py * this.framebuffer.width + px] + bias
+  }
+
+  /**
+   * Strokes a world polyline split against the Layer 1 Z-buffer: visible runs use `style`, runs behind rasterized
+   * faces use `hiddenStyle` (skipped when `null`). Projected depth is affine along a screen segment, so sampling
+   * every few CSS pixels finds the occlusion boundaries.
+   */
+  strokeOccludedPolyline(
+    context: CanvasRenderingContext2D,
+    points: readonly Vec3[],
+    style: LineStyle,
+    hiddenStyle: LineStyle | null = null,
+    closed = false,
+    bias = OCCLUSION_BIAS,
+  ): void {
+    if (points.length < 2) return
+    const visible = new Path2D()
+    const hidden = new Path2D()
+    const total = closed ? points.length : points.length - 1
+    for (let index = 0; index < total; index++) {
+      const segment = this.projectSegment(points[index], points[(index + 1) % points.length])
+      if (!segment) continue
+      const [a, b] = segment
+      const pieces = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / OCCLUSION_SAMPLE_PX))
+      let runHidden: boolean | null = null
+      for (let piece = 0; piece < pieces; piece++) {
+        const s0 = piece / pieces
+        const s1 = (piece + 1) / pieces
+        const mid = (s0 + s1) / 2
+        const isHidden = this.occluded({ x: a.x + (b.x - a.x) * mid, y: a.y + (b.y - a.y) * mid, z: a.z + (b.z - a.z) * mid }, bias)
+        const path = isHidden ? hidden : visible
+        if (isHidden !== runHidden) path.moveTo(a.x + (b.x - a.x) * s0, a.y + (b.y - a.y) * s0)
+        path.lineTo(a.x + (b.x - a.x) * s1, a.y + (b.y - a.y) * s1)
+        runHidden = isHidden
+      }
+    }
+    if (hiddenStyle) {
+      applyLine(context, hiddenStyle)
+      context.stroke(hidden)
+      context.restore()
+    }
+    applyLine(context, style)
+    context.stroke(visible)
+    context.restore()
+  }
+
+  /** Cube edges of `model` depth-tested against the Layer 1 Z-buffer (e.g. a ghost silhouette inside a solid cube). */
+  strokeOccludedCube(context: CanvasRenderingContext2D, model: Mat4, style: LineStyle, hiddenStyle: LineStyle | null = null): void {
+    const corners = CUBE_VERTICES.map(([x, y, z]) => transformLocal(model, x, y, z))
+    for (const [a, b] of CUBE_EDGES) this.strokeOccludedPolyline(context, [corners[a], corners[b]], style, hiddenStyle)
+  }
+
+  /** World axes like `strokeAxes`, with the parts hidden inside rasterized faces drawn in a faint dashed style. */
+  strokeOccludedAxes(context: CanvasRenderingContext2D, length = 2.2, labels = true): void {
+    const axes: [Vec3, string, string][] = [[[length, 0, 0], AXIS_COLORS.x, 'X'], [[0, length, 0], AXIS_COLORS.y, 'Y'], [[0, 0, length], AXIS_COLORS.z, 'Z']]
+    for (const [tip, color, name] of axes) {
+      this.strokeOccludedPolyline(context, [[0, 0, 0], tip], { color, width: 2 }, { color, width: 1.2, dash: [3, 4], alpha: 0.55 })
+      const end = this.projectPoint(tip)
+      const base = this.projectSegment([tip[0] * 0.86, tip[1] * 0.86, tip[2] * 0.86], tip)
+      if (end && base && !this.occluded(end)) {
+        const [start] = base
+        const angle = Math.atan2(end.y - start.y, end.x - start.x)
+        context.save()
+        context.strokeStyle = color
+        context.lineWidth = 2
+        context.lineCap = 'round'
+        context.beginPath()
+        context.moveTo(end.x - 8 * Math.cos(angle - 0.45), end.y - 8 * Math.sin(angle - 0.45))
+        context.lineTo(end.x, end.y)
+        context.lineTo(end.x - 8 * Math.cos(angle + 0.45), end.y - 8 * Math.sin(angle + 0.45))
+        context.stroke()
+        context.restore()
+      }
+      if (labels) this.fillLabel(context, tip, name, { color, dx: 6, dy: -6 })
+    }
   }
 
   /** Crisp cube edges: edges of front-facing faces use `style`, the rest use `hiddenStyle` (skipped when `null`). */

@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { STEP_SPEED_MULTIPLIERS, type StepPlaybackController } from '../../rasterization/playback/stepController'
-import { ANIMATION_SPEEDS, type AnimationClockController } from '../playback/animationClock'
+import { ANIMATION_SPEEDS, FRAME_STEP_SECONDS, type AnimationClockController } from '../playback/animationClock'
 import { quantizeTime } from '../sharing'
 
 /** Pauses on the nearest share-link time (`0.01 s`) so a copied link reproduces the frozen frame exactly. */
@@ -9,9 +9,9 @@ export function pauseAtShareableTime(controller: AnimationClockController) {
   controller.seek(quantizeTime(controller.getSnapshot().t))
 }
 
-/** Advances one display frame and snaps to the nearest share-link time. */
-export function stepShareableFrame(controller: AnimationClockController) {
-  controller.stepBy()
+/** Steps one display frame forward (or backward with `direction = -1`) and snaps to the nearest share-link time. */
+export function stepShareableFrame(controller: AnimationClockController, direction: 1 | -1 = 1) {
+  controller.stepBy(direction * FRAME_STEP_SECONDS)
   controller.seek(quantizeTime(controller.getSnapshot().t))
 }
 
@@ -67,6 +67,9 @@ function ClockTransport({ controller }: ClockTransportProps) {
           <button type="button" className="button" aria-label="Restart" onClick={() => controller.restart()}>
             <span>Restart</span><span aria-hidden="true">↺</span>
           </button>
+          <button type="button" className="button" aria-label="Previous Frame" disabled={t === 0} onClick={() => stepShareableFrame(controller, -1)}>
+            <span>Prev</span><span aria-hidden="true">‹</span>
+          </button>
           <button
             type="button"
             className="button button-primary"
@@ -75,7 +78,7 @@ function ClockTransport({ controller }: ClockTransportProps) {
             {running ? 'Pause' : 'Play'}
           </button>
           <button type="button" className="button" aria-label="Next Frame" onClick={() => stepShareableFrame(controller)}>
-            <span>Frame</span><span aria-hidden="true">›</span>
+            <span>Next</span><span aria-hidden="true">›</span>
           </button>
         </div>
         <span className={`transport-phase phase-${phase}`} role="status">
