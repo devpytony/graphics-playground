@@ -83,6 +83,19 @@ export function paletteColor(palette: WavePalette, s: number): number {
   return (r << 16) | (g << 8) | bl
 }
 
+/** Cells with odd `ix + iz` darken their base color by this factor, so neighboring columns stay separable in `Solid`. */
+export const WAVE_PARITY_TONE = 0.88
+
+/** Base color of grid cell `(ix, iz)` with normalized height `h`: `palette((h + 1) / 2)`, checkerboard-toned by parity. */
+export function waveCellColor(palette: WavePalette, h: number, ix: number, iz: number): number {
+  const base = paletteColor(palette, (h + 1) / 2)
+  if ((ix + iz) % 2 === 0) return base
+  const r = Math.round(((base >> 16) & 255) * WAVE_PARITY_TONE)
+  const g = Math.round(((base >> 8) & 255) * WAVE_PARITY_TONE)
+  const b = Math.round((base & 255) * WAVE_PARITY_TONE)
+  return (r << 16) | (g << 8) | b
+}
+
 /** Writes the six toned face colors of `base` (in `CUBE_FACES` order) into `out[offset..offset + 5]`. */
 export function writeFaceTones(base: number, out: { [index: number]: number }, offset = 0): void {
   const r = (base >> 16) & 255
@@ -112,6 +125,7 @@ export function wavePitch(grid: number): number {
 export interface WaveFrame {
   cubes: number
   vertices: number
+  /** Lowest and highest column top `A · h` in this frame. */
   minHeight: number
   maxHeight: number
 }
@@ -119,17 +133,26 @@ export interface WaveFrame {
 const scratchModel = new Float32Array(16)
 const scratchFaces = new Uint32Array(6)
 
-/** Fills `batch` with the Cube Wave at time `t`; models are `T(x, y, z) · S(s)` with `s = 0.39 · pitch`. */
+/** Floor of every column: one cube edge below the lowest possible top face `-A`. */
+export function waveFloor(amplitude: number, grid: number): number {
+  return -amplitude - CUBE_PITCH_RATIO * wavePitch(grid)
+}
+
+/**
+ * Fills `batch` with the Cube Wave at time `t`. Each cell is the unit cube scaled into a column,
+ * `M = T(x, (y_top + y_floor) / 2, z) · S(e / 2, (y_top - y_floor) / 2, e / 2)` with edge `e = 0.78 · pitch`, top face
+ * `y_top = A · h` and the shared floor `y_floor = -A - e`, so a cell at the trough is exactly one cube.
+ */
 export function buildCubeWave(settings: WaveSettings, t: number, batch: CubeBatch): WaveFrame {
   const { grid, pattern, amplitude, frequency, palette } = settings
   const pitch = wavePitch(grid)
   const half = (CUBE_PITCH_RATIO * pitch) / 2
+  const floor = waveFloor(amplitude, grid)
   batch.clear()
   batch.reserve(grid * grid)
   const model: Mat4 = scratchModel
   model.fill(0)
   model[0] = half
-  model[5] = half
   model[10] = half
   model[15] = 1
   let minHeight = Infinity
@@ -139,13 +162,14 @@ export function buildCubeWave(settings: WaveSettings, t: number, batch: CubeBatc
     for (let ix = 0; ix < grid; ix++) {
       const u = (ix / (grid - 1)) * 2 - 1
       const h = waveHeight(pattern, u, v, t, frequency)
-      const y = amplitude * h
-      if (y < minHeight) minHeight = y
-      if (y > maxHeight) maxHeight = y
+      const top = amplitude * h
+      if (top < minHeight) minHeight = top
+      if (top > maxHeight) maxHeight = top
+      model[5] = (top - floor) / 2
       model[12] = (ix - (grid - 1) / 2) * pitch
-      model[13] = y
+      model[13] = (top + floor) / 2
       model[14] = (iz - (grid - 1) / 2) * pitch
-      const base = paletteColor(palette, (h + 1) / 2)
+      const base = waveCellColor(palette, h, ix, iz)
       writeFaceTones(base, scratchFaces)
       batch.add(model, scratchFaces, base)
     }

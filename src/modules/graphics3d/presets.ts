@@ -26,6 +26,8 @@ export const RENDER_MODE_LABELS: Record<RenderMode, string> = {
   solid: 'Solid',
   'solid-wireframe': 'Solid + Wireframe',
 }
+/** Compositions draw whole cube batches, so per-vertex markers are not offered there. */
+export const SCENE_RENDER_MODES: readonly RenderMode[] = ['solid', 'solid-wireframe', 'wireframe']
 export const PROJECTIONS: readonly Projection[] = ['perspective', 'orthographic']
 export const PROJECTION_LABELS: Record<Projection, string> = { perspective: 'Perspective', orthographic: 'Orthographic' }
 export const AXES: readonly Axis[] = ['x', 'y', 'z']
@@ -357,7 +359,7 @@ export function scenesIssues(state: ScenesState): string[] {
     frequency: withinLimit(state.frequency, SCENES_LIMITS.frequency),
     speed: isOneOf(state.speed, PLAYBACK_SPEEDS),
     palette: isOneOf<WavePalette>(state.palette, WAVE_PALETTES),
-    render: isOneOf(state.render, RENDER_MODES) && (state.scene !== 'tunnel' || state.render === 'wireframe'),
+    render: isOneOf(state.render, SCENE_RENDER_MODES) && (state.scene !== 'tunnel' || state.render === 'wireframe'),
     projection: isOneOf(state.projection, PROJECTIONS),
     camera: state.scene === 'tunnel'
       ? state.camera === null

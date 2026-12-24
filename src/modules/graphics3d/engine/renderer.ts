@@ -137,6 +137,8 @@ const DIAGONAL_ENDPOINTS = Int32Array.from(CUBE_FACES.flatMap(({ diagonal }) => 
 const FACE_QUADS = Int32Array.from(CUBE_FACES.flatMap(({ quad }) => quad))
 /** Window-depth tolerance so overlay lines lying on a rasterized face still count as visible. */
 const OCCLUSION_BIAS = 0.003
+/** Depth-test slack of batch edges, in internal-pixel footprints (see `footprintBias`). */
+const BATCH_EDGE_FOOTPRINT = 1.5
 /** Screen-space sampling step (CSS px) of the occlusion-aware overlay lines. */
 const OCCLUSION_SAMPLE_PX = 3
 /** Minimum gap (CSS px) between a label's text and the canvas side edges. */
@@ -382,7 +384,20 @@ export class SoftwareRenderer {
     if (this.prepare(model)) this.strokePreparedEdges(rgb, depthTest, visibleOnly, bias)
   }
 
-  private strokePreparedEdges(rgb: number, depthTest: boolean, visibleOnly: boolean, bias: number): void {
+  /**
+   * Window-depth bias worth `pixels` internal-pixel footprints of view distance at clip `w`: perspective
+   * `-P₁₄ · k / (w · P₅ · H)`, orthographic `-P₁₀ · k / (P₅ · H)`. Edges then survive their own faces at grazing angles
+   * without showing through surfaces a fraction of a cube in front, whatever the camera distance.
+   */
+  private footprintBias(w: number, pixels: number): number {
+    const projection = this.camera.projection
+    const height = this.layout.internal.height
+    if (projection[11] !== 0) return (-projection[14] * pixels) / (Math.max(w, 1e-6) * projection[5] * height)
+    return (-projection[10] * pixels) / (projection[5] * height)
+  }
+
+  /** `bias` is a constant window-depth offset; a positive `footprintPixels` replaces it with `footprintBias`. */
+  private strokePreparedEdges(rgb: number, depthTest: boolean, visibleOnly: boolean, bias: number, footprintPixels = 0): void {
     const { projector, framebuffer, segment, layout } = this
     const color = packColor(rgb)
     let frontMask = 0
@@ -394,7 +409,7 @@ export class SoftwareRenderer {
       rasterizeLine(framebuffer,
         (segment[0] / segment[3] + 1) * 0.5 * width, (1 - segment[1] / segment[3]) * 0.5 * height, (segment[2] / segment[3] + 1) * 0.5,
         (segment[4] / segment[7] + 1) * 0.5 * width, (1 - segment[5] / segment[7]) * 0.5 * height, (segment[6] / segment[7] + 1) * 0.5,
-        color, depthTest, bias)
+        color, depthTest, footprintPixels > 0 ? this.footprintBias(Math.min(segment[3], segment[7]), footprintPixels) : bias)
     }
   }
 
@@ -435,7 +450,7 @@ export class SoftwareRenderer {
         if (seeThrough) this.stats.rejected++
         continue
       }
-      this.strokePreparedEdges(style.edgeRgb ?? batch.edgeColors[index], depthTest, !seeThrough, 0.002)
+      this.strokePreparedEdges(style.edgeRgb ?? batch.edgeColors[index], depthTest, !seeThrough, 0, BATCH_EDGE_FOOTPRINT)
     }
   }
 

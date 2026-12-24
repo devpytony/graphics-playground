@@ -5,7 +5,7 @@ import type {
 import {
   AXES, CAMERA_MODES, DEFAULT_CAMERA, DEFAULT_PIPELINE, DEFAULT_SCENES, DEFAULT_TRANSFORMS, DEFAULT_VISIBILITY,
   OBSERVER_PRESETS, PARALLEL_EXECS, PIPELINE_MODES, PLAYBACK_SPEEDS, PROJECTIONS, RELATIVE_ACTIONS, RENDER_MODES,
-  TRANSFORM_ORDERS, TRANSFORMS_MODES, TRIANGLE_GRIDS, VERTEX_INDICES, VISIBILITY_MODES, cameraIssues,
+  SCENE_RENDER_MODES, TRANSFORM_ORDERS, TRANSFORMS_MODES, TRIANGLE_GRIDS, VERTEX_INDICES, VISIBILITY_MODES, cameraIssues,
   defaultCameraState, defaultPipelineState, defaultScenesState, defaultVisibilityState, isOneOf, pipelineIssues,
   scenesIssues, transformsIssues, visibilityIssues,
 } from './presets'
@@ -388,7 +388,7 @@ const scenesCodec: RouteCodec<ScenesState, SceneId> = {
     numberField('freq', 2, state => state.frequency, (state, frequency) => ({ ...state, frequency }), sceneIn('wave')),
     enumField('speed', PLAYBACK_SPEEDS, state => state.speed, (state, speed) => ({ ...state, speed })),
     enumField('palette', WAVE_PALETTES, state => state.palette, (state, palette) => ({ ...state, palette })),
-    enumField('render', RENDER_MODES, state => state.render, (state, render) => ({ ...state, render }), notTunnel),
+    enumField('render', SCENE_RENDER_MODES, state => state.render, (state, render) => ({ ...state, render }), notTunnel),
     enumField('proj', PROJECTIONS, state => state.projection, (state, projection) => ({ ...state, projection })),
     enumField('cam', SCENE_CAMERA_IDS, state => state.camera, (state, camera) => ({ ...state, camera }), notTunnel),
     numberField('yaw', 0, state => state.yaw, (state, yaw) => ({ ...state, yaw })),

@@ -99,6 +99,7 @@ describe('curated 3D presets', () => {
     expect(pipelineIssues({ ...DEFAULT_PIPELINE, scale: { sx: 1, sy: 2.5, sz: 1 } })).toEqual(['scale'])
     expect(pipelineIssues({ ...DEFAULT_PIPELINE, mode: 'parallel', exec: 'seq', cubes: 256, step: 2048 })).toEqual([])
     expect(scenesIssues({ ...defaultScenesState('tunnel'), render: 'solid' })).toEqual(['render'])
+    expect(scenesIssues({ ...defaultScenesState('wave'), render: 'vertices' })).toEqual(['render'])
     expect(scenesIssues({ ...defaultScenesState('tunnel'), camera: 'orbit' })).toEqual(['camera'])
     expect(scenesIssues({ ...defaultScenesState('helix'), camera: 'low', count: 30 })).toEqual(['camera', 'count'])
     expect(withinLimit(0.125, { min: 0, max: 1, decimals: 2 })).toBe(false)

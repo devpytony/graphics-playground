@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { AnimationClockController, type AnimationClockOptions } from '../playback/animationClock'
 
 /**
@@ -17,4 +17,14 @@ export function useAnimationClock(options: AnimationClockOptions): AnimationCloc
   }, [clock])
 
   return clock.controller
+}
+
+/** Clock time for React readouts: tenths of a second while running (to limit re-renders), exact while paused. */
+export function useClockReadout(clock: AnimationClockController) {
+  const running = useSyncExternalStore(clock.subscribe, () => clock.getSnapshot().phase === 'running')
+  const t = useSyncExternalStore(clock.subscribe, () => {
+    const snapshot = clock.getSnapshot()
+    return snapshot.phase === 'running' ? Math.round(snapshot.t * 10) / 10 : snapshot.t
+  })
+  return { running, t }
 }

@@ -90,6 +90,7 @@
 .three-d-preset-name { font-weight: 700; }
 .three-d-preset-focus { color: var(--muted); font-size: .74rem; font-weight: 400; }
 .three-d-disclosure-body { display: grid; gap: .55rem; padding-bottom: .75rem; }
+.three-d-inline-note { display: grid; gap: .35rem; }
 .three-d-controls select { min-height: 44px; }
 .visually-hidden {
   position: absolute;

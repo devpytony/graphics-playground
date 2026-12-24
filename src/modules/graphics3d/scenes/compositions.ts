@@ -31,10 +31,11 @@ export const SCENE_CAMERAS: Record<SceneId, readonly SceneCameraPreset[]> = {
 }
 export const DEFAULT_SCENE_CAMERA: Record<SceneId, SceneCameraPreset> = { wave: 'orbit', tunnel: 'side', helix: 'orbit', exploded: 'orbit' }
 
-const SCENE_FRAMING: Record<Exclude<SceneId, 'tunnel'>, { distance: number; fovY: number }> = {
-  wave: { distance: 16, fovY: 45 },
-  helix: { distance: 11, fovY: 45 },
-  exploded: { distance: 10, fovY: 45 },
+/** Orbit framing; the wave columns stand on a floor below the origin, so its target is lowered to their middle. */
+const SCENE_FRAMING: Record<Exclude<SceneId, 'tunnel'>, { distance: number; fovY: number; targetY: number }> = {
+  wave: { distance: 18.4, fovY: 36, targetY: -0.3 },
+  helix: { distance: 11, fovY: 45, targetY: 0 },
+  exploded: { distance: 10, fovY: 45, targetY: 0 },
 }
 
 /** Stages narrower than this aspect pull orbit cameras back so the composition still fits horizontally. */
@@ -57,9 +58,9 @@ export function sceneCamera(scene: SceneId, projection: Projection, yaw: number,
     ]
     return { eye, target, up: [0, 1, 0], projection, fovY: 60, orthoHalfHeight: 1.35, near: 0.1, far: 100 }
   }
-  const { fovY } = SCENE_FRAMING[scene]
+  const { fovY, targetY } = SCENE_FRAMING[scene]
   const distance = SCENE_FRAMING[scene].distance * Math.max(1, SCENE_REFERENCE_ASPECT / Math.max(0.1, aspect))
-  const target: Vec3 = [0, 0, 0]
+  const target: Vec3 = [0, targetY, 0]
   return {
     eye: orbitEye(target, distance, yaw, pitch),
     target,

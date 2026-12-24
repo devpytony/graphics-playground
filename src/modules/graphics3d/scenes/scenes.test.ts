@@ -18,6 +18,9 @@ import {
   faceTones,
   luminance,
   paletteColor,
+  WAVE_PARITY_TONE,
+  waveCellColor,
+  waveFloor,
   waveHeight,
   wavePitch,
 } from './cubeWave'
@@ -89,6 +92,26 @@ describe('Cube Wave', () => {
     }
   })
 
+  it('stands every column on the shared floor with its top face at A · h', () => {
+    const batch = new CubeBatch()
+    const settings = { ...DEFAULT_WAVE, pattern: 'radial' as const, grid: 16 as const }
+    buildCubeWave(settings, 1.6, batch)
+    const edge = CUBE_PITCH_RATIO * wavePitch(16)
+    const floor = waveFloor(settings.amplitude, 16)
+    expect(floor).toBeCloseTo(-settings.amplitude - edge, 12)
+    for (const index of [0, 37, 136, 255]) {
+      const m = batch.models.subarray(index * 16, index * 16 + 16)
+      const u = ((index % 16) / 15) * 2 - 1
+      const v = (Math.floor(index / 16) / 15) * 2 - 1
+      const h = waveHeight('radial', u, v, 1.6, settings.frequency)
+      expect(m[13] - m[5]).toBeCloseTo(floor, 5)
+      expect(m[13] + m[5]).toBeCloseTo(settings.amplitude * h, 5)
+      expect(m[0]).toBeCloseTo(edge / 2, 6)
+      expect(m[10]).toBeCloseTo(edge / 2, 6)
+      expect(2 * m[5]).toBeGreaterThanOrEqual(edge - 1e-5)
+    }
+  })
+
   it('matches the documented height formulas and their symmetries', () => {
     expect(waveHeight('linear', 0.25, 0.9, 0.3, 2)).toBeCloseTo(Math.sin(2 * 0.25 * Math.PI - 0.3), 12)
     expect(waveHeight('linear', 0.25, 0.9, 0.3, 2)).toBeCloseTo(waveHeight('linear', 0.25, -0.4, 0.3, 2), 12)
@@ -128,6 +151,10 @@ describe('Cube Wave', () => {
     const batch = new CubeBatch()
     buildCubeWave({ ...DEFAULT_WAVE, grid: 12 }, 0, batch)
     expect(Array.from(batch.faceColors.subarray(0, 6))).toEqual(faceTones(batch.edgeColors[0]))
+    const h = waveHeight('linear', 1, -1, 0, DEFAULT_WAVE.frequency)
+    expect(batch.edgeColors[11]).toBe(waveCellColor('oceanic', h, 11, 0))
+    expect(luminance(waveCellColor('oceanic', h, 11, 0)) / luminance(waveCellColor('oceanic', h, 10, 0))).toBeCloseTo(WAVE_PARITY_TONE, 2)
+    expect(waveCellColor('oceanic', h, 11, 1)).toBe(paletteColor('oceanic', (h + 1) / 2))
   })
 
   it('defaults to 32 × 32 on desktop and 16 × 16 on mobile', () => {
@@ -139,8 +166,9 @@ describe('Cube Wave', () => {
 
   it('frames the whole grid at maximum amplitude in the Top-Down Ortho and 3/4 Orbit cameras', () => {
     const half = WAVE_SPAN / 2
-    // Tallest cube tops and bottoms at the maximum amplitude `2` plus half a cube.
-    const corners: Vec3[] = [[-half, 2.2, -half], [half, 2.2, -half], [half, -2.2, half], [-half, -2.2, half]]
+    // Column tops reach the maximum amplitude `2`; the floor sits one (coarsest, 12 × 12) cube edge below `-2`.
+    const floor = waveFloor(2, 12)
+    const corners: Vec3[] = [-half, half].flatMap(x => [-half, half].flatMap(z => [[x, 2, z], [x, floor, z]] as Vec3[]))
     for (const [projection, yaw, pitch, aspect] of [['orthographic', 0, 90, 1.6], ['perspective', 35, 28, 1.6], ['perspective', 35, 28, 0.9]] as const) {
       const camera = cameraMatrices(sceneCamera('wave', projection, yaw, pitch, aspect), aspect)
       for (const corner of corners) {

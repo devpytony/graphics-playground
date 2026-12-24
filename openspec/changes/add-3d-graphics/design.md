@@ -205,6 +205,14 @@ Pipeline workbench details (`engine/pipeline.ts`, `scenes/parallelSim.ts`):
 - Step `4` lists all six clip inequalities as `Plane | Inequality | Margin | Result` with the failing plane highlighted in both the table and the frustum view; Step `5` reports `Skipped — clipped by {plane}` for a failing vertex.
 - `Parallel Vertices` autoplays at `4 · max(1, N / 16)` ticks per second; with `prefers-reduced-motion` it opens paused at tick `max(1, ⌊ticks / 2⌋)`. Changing execution, `N`, or batch width keeps the progress fraction and the play state. `step` is shared only while paused (the tick) or completed (`ticks`). The conceptual disclaimer is always rendered inline as a note.
 
+Scenes workbench details (`scenes/compositions.ts`, `scenes/cubeWave.ts`):
+
+- Each `Cube Wave` cell scales the unit cube into a column: top face `y_top = A · h`, a shared floor `y_floor = -A - e` (edge `e = 0.78 · pitch`), so a cell at the trough is exactly one cube and the vertex count stays `8N`. Cells with odd `i_x + i_z` darken their palette color by `0.88` (deterministic index tone), keeping neighboring walls separable in `Solid`; the orbit camera frames the whole grid at the maximum amplitude (`fovY = 36°`, distance `18.4`, target `y = -0.3`).
+- Composition render modes are `Solid`, `Solid + Wireframe` (background-colored seams), and `Wireframe` (hidden-line); `?render=vertices` is rejected. `Infinite Tunnel` is always a see-through wireframe. Batch edges use a depth-test slack of `1.5` internal-pixel footprints at the edge's view distance instead of a constant window-depth offset, so hidden-line removal holds at every camera distance.
+- "Smooth orbit" means drag or slider orbiting without automatic camera motion: dragging maps `yaw -= dx`, `pitch += dy` at `0.5°/px` (whole degrees) on top of the active camera preset, which stays in `cam`; the tunnel's look direction is clamped to `±20°`.
+- The animation clock owns `speed` and `t`; the share link carries the clock speed and `t` only while paused. Switching compositions opens that composition's defaults, keeps the speed, and restarts at `t = 0` (or the curated still under reduced motion); presets and `Reset` also apply their speed and restart. Preset identity ignores speed and `t`.
+- `Top-Down Ortho` is a toggle action for `Cube Wave`: it sets `cam=top` with the orthographic projection and, when pressed again, returns to `3/4 Orbit` with perspective; neither direction changes `t` or the play state.
+
 ### 8. Visual Language, Responsive Layout, and Proposed SVG References
 
 - **Token Continuity (`src/styles/tokens.css`):**

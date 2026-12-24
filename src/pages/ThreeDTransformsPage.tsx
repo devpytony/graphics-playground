@@ -11,7 +11,7 @@ import { ThreeDStage, usePointerGestures } from '../modules/graphics3d/component
 import { ThreeDTransport } from '../modules/graphics3d/components/ThreeDTransport'
 import { TransformsControls } from '../modules/graphics3d/components/TransformsControls'
 import { OrderInsight, SingleCubeInsight, TRANSFORMS_INSIGHT_HINTS } from '../modules/graphics3d/components/TransformsInsight'
-import { useAnimationClock } from '../modules/graphics3d/components/useAnimationClock'
+import { useAnimationClock, useClockReadout } from '../modules/graphics3d/components/useAnimationClock'
 import '../modules/graphics3d/components/threeD.css'
 import { CUBE_VERTICES, vertexLabel } from '../modules/graphics3d/engine/geometry'
 import { THREE_D_COLORS, THREE_D_RGB, drawCssMarker } from '../modules/graphics3d/engine/renderer'
@@ -56,16 +56,6 @@ function startOrderClock(clock: AnimationClockController, reducedMotion: boolean
   clock.pause()
   clock.seek(start.time)
   if (start.playing) clock.play()
-}
-
-/** Clock time for React readouts: tenths of a second while running (to limit re-renders), exact while paused. */
-function useClockReadout(clock: AnimationClockController) {
-  const running = useSyncExternalStore(clock.subscribe, () => clock.getSnapshot().phase === 'running')
-  const t = useSyncExternalStore(clock.subscribe, () => {
-    const snapshot = clock.getSnapshot()
-    return snapshot.phase === 'running' ? Math.round(snapshot.t * 10) / 10 : snapshot.t
-  })
-  return { running, t }
 }
 
 function poseBadges(state: TransformsState): InspectorBadge[] {

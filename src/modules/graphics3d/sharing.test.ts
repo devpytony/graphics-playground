@@ -242,6 +242,7 @@ describe('rejecting unsafe 3D share links', () => {
     rejects(parseScenesShare, '?speed=3')
     rejects(parseScenesShare, '?grid=20')
     rejects(parseScenesShare, '?cam=bird')
+    rejects(parseScenesShare, '?render=vertices')
   })
 
   it('rejects out-of-range values and settings that do not apply to the mode', () => {
