@@ -1,9 +1,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { CUBE_FACES, CUBE_TRIANGLES } from '../../src/modules/graphics3d/engine/geometry'
 import {
-  PIPELINE_STAGES, REFERENCE_VIEWPORT, inspectOwnership, pipelineCamera, traceVertex, type OwnershipReport,
+  PIPELINE_STAGES, inspectOwnership, pipelineCamera, traceVertex, type OwnershipReport,
 } from '../../src/modules/graphics3d/engine/pipeline'
-import { THREE_D_COLORS } from '../../src/modules/graphics3d/engine/renderer'
+import { REFERENCE_VIEWPORT } from '../../src/modules/graphics3d/engine/frame'
+import { THREE_D_COLORS } from '../../src/modules/graphics3d/engine/colors'
 import { sampleTriangle } from '../../src/modules/graphics3d/engine/rasterizer'
 import {
   VISIBILITY_FRAME, analyzeDepth, cullingReport, nextTie, probeDepth, scanIndex, scanPixel, triangleSplit, type TriangleSplit,

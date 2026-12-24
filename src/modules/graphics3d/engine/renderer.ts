@@ -1,6 +1,7 @@
 import { lookAt, mat4, multiply, projectionMatrix, transformPoint, transformPointInto } from '../math/mat4'
 import type { CameraMatrices, CameraSpec, Mat4, Size, Vec3, VertexIndex } from '../types'
 import { clipPolygon, planeDistance } from './clipper'
+import { AXIS_COLORS, THREE_D_COLORS, THREE_D_RGB } from './colors'
 import { CUBE_EDGES, CUBE_FACES, CUBE_VERTICES, vertexLabel } from './geometry'
 import { CubeProjector, PIPELINE_CAMERA, type CullMode } from './pipeline'
 import { Framebuffer, blendTriangle, packColor, rasterizeLine, rasterizeTriangle, writeDepthMap, type DepthRange } from './rasterizer'
@@ -9,31 +10,6 @@ export const DESKTOP_RASTER_CAP = 720
 export const MOBILE_RASTER_CAP = 420
 /** Viewports narrower than this use the mobile raster cap (and the mobile Cube Wave density). */
 export const MOBILE_BREAKPOINT = 768
-
-/** Canvas colors mirroring `src/styles/tokens.css`. */
-export const THREE_D_COLORS = {
-  background: '#0c121a',
-  canvas: '#152635',
-  border: '#405267',
-  borderContainer: '#304355',
-  text: '#e9edf2',
-  muted: '#a4b5c8',
-  accent: '#85cefa',
-  brandBlue: '#58a8ef',
-  orange: '#ffc284',
-  danger: '#ffa4a4',
-  violet: '#d7bcff',
-  success: '#6ee7b7',
-} as const
-
-export const THREE_D_RGB = {
-  background: 0x0c121a,
-  canvas: 0x152635,
-  border: 0x405267,
-  edge: 0x0c121a,
-} as const
-
-export const AXIS_COLORS = { x: THREE_D_COLORS.danger, y: THREE_D_COLORS.success, z: THREE_D_COLORS.accent } as const
 
 export function rasterCap(viewportWidth: number): number {
   return viewportWidth >= MOBILE_BREAKPOINT ? DESKTOP_RASTER_CAP : MOBILE_RASTER_CAP

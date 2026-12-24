@@ -4,7 +4,7 @@ import type {
   ScenesState, TransformOrder, TransformsMode, TransformsState, TriangleGrid, VertexIndex, VisibilityMode,
   VisibilityState, WaveGrid, WavePalette, WavePattern,
 } from './types'
-import { DEFAULT_POSE, REFERENCE_VIEWPORT } from './engine/pipeline'
+import { DEFAULT_POSE, REFERENCE_VIEWPORT } from './engine/frame'
 import { DEFAULT_WAVE, WAVE_GRIDS, WAVE_PALETTES, WAVE_PATTERNS } from './scenes/cubeWave'
 import {
   DEFAULT_SCENE_CAMERA, HELIX_PAIRS_RANGE, HELIX_RADIUS_RANGE, HELIX_TURNS_RANGE, SCENE_CAMERAS, SCENE_IDS,

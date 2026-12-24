@@ -1,14 +1,10 @@
 import { lookAt, mat4, multiply, transformPointInto, translation } from '../math/mat4'
 import { add, cross, dot, normalize, scale, sub } from '../math/vec'
-import type { CameraMatrices, CameraSpec, ClipPlane, Mat4, Pose, Projection, Size, Vec3, Vec4, VertexIndex } from '../types'
+import type { CameraMatrices, CameraSpec, ClipPlane, Mat4, Projection, Size, Vec3, Vec4, VertexIndex } from '../types'
 import { ALL_PLANES_MASK, HomogeneousClipper, type PlaneTest, clipTests, outcode } from './clipper'
+import { REFERENCE_VIEWPORT } from './frame'
 import { CUBE_FACES, CUBE_TRIANGLES, CUBE_VERTICES, type CubeFace, type CubeTriangle, facesOfVertex } from './geometry'
 import { type PixelProbe, type ProbeFragment, type ScreenTriangle, type TriangleSample, probePixel, sampleTriangle } from './rasterizer'
-
-/** Logical viewport used for reproducible pipeline pixel coordinates (`px`, `py`) in URLs and readouts. */
-export const REFERENCE_VIEWPORT: Size = { width: 400, height: 300 }
-
-export const DEFAULT_POSE: Pose = { rx: 22, ry: -32, rz: 8, sx: 1, sy: 1, sz: 1, tx: 0, ty: 0, tz: 0 }
 
 export const PIPELINE_CAMERA: CameraSpec = {
   eye: [0, 0, 6],

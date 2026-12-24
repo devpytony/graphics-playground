@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { composeSRT, identity, multiply, translation } from '../math/mat4'
 import type { CameraSpec, Vec3 } from '../types'
 import { CUBE_EDGES, CUBE_FACES, DEFAULT_FACE_RGB, solidColorFaces } from './geometry'
-import { CubeProjector, DEFAULT_POSE, PIPELINE_CAMERA, REFERENCE_VIEWPORT, traceVertex } from './pipeline'
+import { CubeProjector, PIPELINE_CAMERA, traceVertex } from './pipeline'
+import { DEFAULT_POSE, REFERENCE_VIEWPORT } from './frame'
 import { Framebuffer, packColor, rasterizeTriangle } from './rasterizer'
-import { CubeBatch, SoftwareRenderer, THREE_D_RGB, internalResolution } from './renderer'
+import { CubeBatch, SoftwareRenderer, internalResolution } from './renderer'
+import { THREE_D_RGB } from './colors'
 
 class RecordingContext {
   readonly canvas = { width: 800, height: 600 }

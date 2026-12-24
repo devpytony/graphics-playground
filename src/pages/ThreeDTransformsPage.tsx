@@ -14,7 +14,8 @@ import { OrderInsight, SingleCubeInsight, TRANSFORMS_INSIGHT_HINTS } from '../mo
 import { useAnimationClock, useClockReadout } from '../modules/graphics3d/components/useAnimationClock'
 import '../modules/graphics3d/components/threeD.css'
 import { CUBE_VERTICES, vertexLabel } from '../modules/graphics3d/engine/geometry'
-import { THREE_D_COLORS, THREE_D_RGB, drawCssMarker } from '../modules/graphics3d/engine/renderer'
+import { drawCssMarker } from '../modules/graphics3d/engine/renderer'
+import { THREE_D_COLORS, THREE_D_RGB } from '../modules/graphics3d/engine/colors'
 import {
   IDENTITY_POSE, ORDER_LABELS, ORDER_PERIOD_SECONDS, orderCamera, orderCenterPath, orderCube, orderSweepAngle, otherOrder,
   transformsCamera, vertexTrail, worldPoint, type OrderCube,

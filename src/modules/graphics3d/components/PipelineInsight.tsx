@@ -1,5 +1,5 @@
 import { vertexLabel } from '../engine/geometry'
-import { REFERENCE_VIEWPORT } from '../engine/pipeline'
+import { REFERENCE_VIEWPORT } from '../engine/frame'
 import { formatTuple } from '../format'
 import { PARALLEL_DISCLAIMER, formatCount, parallelTicks, vertexTransforms } from '../scenes/parallelSim'
 import type { PipelineMode, PipelineState } from '../types'

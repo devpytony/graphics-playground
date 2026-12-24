@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom'
 const available = [
   { title: 'Mathematical Curves', to: '/experiments#curves', icon: '∿', description: 'Draw intricate paths with circles in motion.', action: 'Explore curves' },
   { title: 'Rasterization', to: '/experiments#rasterization', icon: '▦', description: 'See how lines and shapes become pixels.', action: 'Explore rasterization' },
+  { title: '3D Graphics', to: '/experiments#3d', icon: '◇', description: 'Follow a cube from vertices to pixels.', action: 'Explore 3D graphics' },
 ]
 
 const upcoming = [
-  { title: '3D Playground', status: 'Coming next', icon: '◇', description: 'Build a scene from points, edges, and faces.' },
-  { title: 'Fractal Explorer', status: 'Planned', icon: '❋', description: 'Discover patterns that repeat across scales.' },
+  { title: 'Fractal Explorer', status: 'Coming next', icon: '❋', description: 'Discover patterns that repeat across scales.' },
 ]
 
 export function UpcomingExperimentCards() {

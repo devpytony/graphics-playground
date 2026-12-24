@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { SoftwareRenderer } from '../engine/renderer'
 import type { Size } from '../types'
+import './threeDPreview.css'
 
 export interface ThreeDPaintFrame {
   renderer: SoftwareRenderer

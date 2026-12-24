@@ -2,7 +2,7 @@ import type { Mat4, ParallelBatchSize, ParallelCubeCount, ParallelExec } from '.
 import { composeSRT } from '../math/mat4'
 import { DEFAULT_FACE_RGB } from '../engine/geometry'
 import type { CubeBatch } from '../engine/renderer'
-import { THREE_D_RGB } from '../engine/renderer'
+import { THREE_D_RGB } from '../engine/colors'
 
 export type { ParallelBatchSize, ParallelCubeCount, ParallelExec } from '../types'
 

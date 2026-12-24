@@ -3,7 +3,7 @@ import { degToRad } from '../math/vec'
 import { mat4, multiply, orbitEye, rotationXYZ, rotationY, rotationZ, transformPoint, toVec3 } from '../math/mat4'
 import { hexToRgb } from '../engine/geometry'
 import type { CubeBatch } from '../engine/renderer'
-import { THREE_D_RGB } from '../engine/renderer'
+import { THREE_D_RGB } from '../engine/colors'
 import type { WavePalette } from './cubeWave'
 import { buildCubeWave, defaultWaveGrid, paletteColor, writeFaceTones } from './cubeWave'
 

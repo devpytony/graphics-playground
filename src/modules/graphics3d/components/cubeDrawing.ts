@@ -1,5 +1,6 @@
 import { DEFAULT_FACE_RGB, CUBE_VERTICES, vertexLabel } from '../engine/geometry'
-import { THREE_D_COLORS, drawCssMarker, type LineStyle, type SoftwareRenderer } from '../engine/renderer'
+import { drawCssMarker, type LineStyle, type SoftwareRenderer } from '../engine/renderer'
+import { THREE_D_COLORS } from '../engine/colors'
 import { worldPoint } from '../engine/transforms'
 import type { Mat4, RenderMode, VertexIndex } from '../types'
 

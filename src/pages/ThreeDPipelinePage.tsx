@@ -13,9 +13,10 @@ import { ThreeDTransport } from '../modules/graphics3d/components/ThreeDTranspor
 import '../modules/graphics3d/components/threeD.css'
 import { CUBE_FACES, CUBE_TRIANGLES, facesOfVertex, vertexLabel } from '../modules/graphics3d/engine/geometry'
 import {
-  LAST_PIPELINE_STEP, PIPELINE_STAGES, REFERENCE_VIEWPORT, classifyFaces, inspectOwnership, pipelineCamera, traceVertex,
+  LAST_PIPELINE_STEP, PIPELINE_STAGES, classifyFaces, inspectOwnership, pipelineCamera, traceVertex,
   type FaceVisibility, type OwnershipReport, type VertexTrace,
 } from '../modules/graphics3d/engine/pipeline'
+import { REFERENCE_VIEWPORT } from '../modules/graphics3d/engine/frame'
 import { formatAngles, formatNumber, formatTuple, wrapDegrees } from '../modules/graphics3d/format'
 import { cameraMatrices, composeSRT } from '../modules/graphics3d/math/mat4'
 import { VERTEX_INDICES, defaultPipelineState, pipelinePose, pipelinePresets, type ThreeDPreset } from '../modules/graphics3d/presets'

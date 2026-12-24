@@ -4,7 +4,7 @@ import {
   inspectorMatrices, observerCamera, projectionCamera, projectVertex, testCubeCenter,
 } from '../../src/modules/graphics3d/engine/camera'
 import { CUBE_FACES } from '../../src/modules/graphics3d/engine/geometry'
-import { THREE_D_RGB } from '../../src/modules/graphics3d/engine/renderer'
+import { THREE_D_RGB } from '../../src/modules/graphics3d/engine/colors'
 import { formatNumber, formatTuple } from '../../src/modules/graphics3d/format'
 import { cameraMatrices, transformPoint } from '../../src/modules/graphics3d/math/mat4'
 import { DEFAULT_CAMERA, defaultCameraState } from '../../src/modules/graphics3d/presets'

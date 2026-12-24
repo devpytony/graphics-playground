@@ -1,4 +1,5 @@
-import { CubeBatch, THREE_D_COLORS, THREE_D_RGB, drawCssMarker } from '../engine/renderer'
+import { CubeBatch, drawCssMarker } from '../engine/renderer'
+import { THREE_D_COLORS, THREE_D_RGB } from '../engine/colors'
 import { buildComposition, compositionCamera, explodedTrajectory, explodeAt, type CompositionFrame } from '../scenes/compositions'
 import type { BatchStyle } from '../engine/renderer'
 import type { ScenesState } from '../types'

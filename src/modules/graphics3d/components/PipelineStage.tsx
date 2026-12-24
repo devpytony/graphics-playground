@@ -2,11 +2,13 @@ import { useCallback } from 'react'
 import { OBSERVER_ORBITS, observerCamera, type ObserverFocus } from '../engine/camera'
 import { CUBE_EDGES, CUBE_FACES, CUBE_VERTICES, DEFAULT_FACE_RGB, hexToRgb, mixRgb, vertexLabel } from '../engine/geometry'
 import {
-  LOUPE_RADIUS, LOUPE_SIZE, PIPELINE_CAMERA, PIPELINE_STAGES, REFERENCE_VIEWPORT, cameraBasis, copyLoupe, viewToWorld,
+  LOUPE_RADIUS, LOUPE_SIZE, PIPELINE_CAMERA, PIPELINE_STAGES, cameraBasis, copyLoupe, viewToWorld,
   type OwnershipReport, type VertexTrace,
 } from '../engine/pipeline'
+import { REFERENCE_VIEWPORT } from '../engine/frame'
 import { packColor } from '../engine/rasterizer'
-import { AXIS_COLORS, SoftwareRenderer, THREE_D_COLORS, THREE_D_RGB, drawCssMarker, type LineStyle } from '../engine/renderer'
+import { SoftwareRenderer, drawCssMarker, type LineStyle } from '../engine/renderer'
+import { AXIS_COLORS, THREE_D_COLORS, THREE_D_RGB } from '../engine/colors'
 import { worldPoint } from '../engine/transforms'
 import { formatNumber, formatTuple } from '../format'
 import { identity, mat4 } from '../math/mat4'

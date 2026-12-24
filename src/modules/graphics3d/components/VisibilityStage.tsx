@@ -2,7 +2,8 @@ import { useCallback } from 'react'
 import { cubeRotation } from '../engine/camera'
 import { CUBE_FACES, CUBE_VERTICES, DEFAULT_FACE_RGB, hexToRgb, mixRgb, vertexLabel } from '../engine/geometry'
 import { packColor } from '../engine/rasterizer'
-import { THREE_D_COLORS, THREE_D_RGB, drawCssMarker, type CssPoint, type LineStyle, type SoftwareRenderer } from '../engine/renderer'
+import { drawCssMarker, type CssPoint, type LineStyle, type SoftwareRenderer } from '../engine/renderer'
+import { THREE_D_COLORS, THREE_D_RGB } from '../engine/colors'
 import { worldPoint } from '../engine/transforms'
 import {
   DEPTH_CUBES, DEPTH_OWNER_BASE, VISIBILITY_CAMERA, VISIBILITY_FRAME, depthCubeModels, type CullingReport, type TriangleSplit,

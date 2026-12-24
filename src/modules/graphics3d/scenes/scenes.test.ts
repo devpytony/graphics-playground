@@ -4,7 +4,8 @@ import { distance, length } from '../math/vec'
 import type { Vec3 } from '../types'
 import { CUBE_FACES } from '../engine/geometry'
 import { PIPELINE_CAMERA } from '../engine/pipeline'
-import { CubeBatch, SoftwareRenderer, THREE_D_RGB } from '../engine/renderer'
+import { CubeBatch, SoftwareRenderer } from '../engine/renderer'
+import { THREE_D_RGB } from '../engine/colors'
 import {
   CUBE_PITCH_RATIO,
   DEFAULT_WAVE,

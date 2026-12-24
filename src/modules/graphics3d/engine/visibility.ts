@@ -2,7 +2,8 @@ import { cameraMatrices, composeSRT, multiply, transformPoint } from '../math/ma
 import type { CameraMatrices, Mat4, Rotation, Size, TriangleGrid, Vec3, VertexIndex } from '../types'
 import { cubeRotation } from './camera'
 import { CUBE_FACES, CUBE_VERTICES, hexToRgb, mixRgb, scaleRgb } from './geometry'
-import { PIPELINE_CAMERA, REFERENCE_VIEWPORT, classifyFaces, projectCube, type FaceVisibility } from './pipeline'
+import { PIPELINE_CAMERA, classifyFaces, projectCube, type FaceVisibility } from './pipeline'
+import { REFERENCE_VIEWPORT } from './frame'
 import {
   Framebuffer, type PixelProbe, type ScreenTriangle, isTopLeft, packColor, probePixel, rasterizeTriangle, sampleTriangle, snapSubpixel,
 } from './rasterizer'

@@ -12,6 +12,7 @@ import { ThreeDShareTools } from '../modules/graphics3d/components/ThreeDShareTo
 import { ThreeDStage, usePointerGestures, useRotationDrag } from '../modules/graphics3d/components/ThreeDStage'
 import { ThreeDTransport } from '../modules/graphics3d/components/ThreeDTransport'
 import { useAnimationClock, useClockReadout } from '../modules/graphics3d/components/useAnimationClock'
+import { useViewportWidth } from '../modules/graphics3d/components/useViewportWidth'
 import '../modules/graphics3d/components/threeD.css'
 import { formatNumber, wrapDegrees } from '../modules/graphics3d/format'
 import { initialPlayback, type AnimationClockController } from '../modules/graphics3d/playback/animationClock'
@@ -49,15 +50,6 @@ function startSceneClock(clock: AnimationClockController, reducedMotion: boolean
   clock.pause()
   clock.seek(start.time)
   if (start.playing) clock.play()
-}
-
-function subscribeResize(listener: () => void) {
-  window.addEventListener('resize', listener)
-  return () => window.removeEventListener('resize', listener)
-}
-
-function useViewportWidth(): number {
-  return useSyncExternalStore(subscribeResize, () => window.innerWidth)
 }
 
 function clampTo(value: number, limit: NumericLimit): number {

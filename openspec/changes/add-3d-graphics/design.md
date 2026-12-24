@@ -213,6 +213,13 @@ Scenes workbench details (`scenes/compositions.ts`, `scenes/cubeWave.ts`):
 - The animation clock owns `speed` and `t`; the share link carries the clock speed and `t` only while paused. Switching compositions opens that composition's defaults, keeps the speed, and restarts at `t = 0` (or the curated still under reduced motion); presets and `Reset` also apply their speed and restart. Preset identity ignores speed and `t`.
 - `Top-Down Ortho` is a toggle action for `Cube Wave`: it sets `cam=top` with the orthographic projection and, when pressed again, returns to `3/4 Orbit` with perspective; neither direction changes `t` or the play state.
 
+Discovery details (`showcase.ts`, `playback/showcaseCycle.ts`):
+
+- The Home rotation is `Aurora → Cube Wave → String Art → Golden Orbit → Infinite Tunnel → Trapezoid Clip → Sakura → Prism`. A 3D item runs one timed `5 s` cycle of its composition clock from `t = 0`, reports `Animating` while running, and then shares the existing `Finished` dwell before advancing. Under reduced motion it shows the curated still frame (`CURATED_SCENE_TIME`); `Play preview` runs one cycle from `t = 0` and does not advance the rotation.
+- The 3D parameter summaries are four rows per composition (`Cube Wave`: Pattern, Grid, Cubes, Palette; `Infinite Tunnel`: Cubes, Twist, Projection, Palette). `Grid` follows the viewport default (`32 × 32` / `16 × 16`) unless the preset fixes `grid`.
+- Catalog cards and Gallery thumbnails are static software-renderer frames: the four workbench cards show each canonical preset (`Rendering Pipeline` at Step `6`, the NDC → Screen mapping), the featured `3D Compositions` card and the Gallery cards show the curated still frame. Gallery thumbnails render only near the viewport, like the existing curve thumbnails.
+- Discovery previews load the software renderer lazily (`LazyShowcasePreviews.tsx`). Palette constants (`engine/colors.ts`) and the reference frame (`engine/frame.ts`) live outside `renderer.ts` and `pipeline.ts`, so the eagerly imported showcase and preset metadata keep the rendering engine out of the main bundle.
+
 ### 8. Visual Language, Responsive Layout, and Proposed SVG References
 
 - **Token Continuity (`src/styles/tokens.css`):**

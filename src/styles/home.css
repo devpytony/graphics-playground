@@ -61,6 +61,8 @@
 .curve-catalog-card h3 { font-size: 1.08rem; line-height: 1.3; letter-spacing: -.025em; }
 .curve-catalog-card h3, .curve-catalog-card p, .curve-catalog-card .catalog-action { margin-inline: .2rem; }
 .curve-catalog-artwork { width: 100%; min-height: clamp(8rem, 23vw, 13.5rem); }
+.featured-catalog-card { grid-column: 1 / -1; }
+.three-d-featured-artwork { min-height: clamp(10rem, 30vw, 18rem); background: var(--background); }
 
 @media (max-width: 48rem) {
   .live-workbench { grid-template-columns: minmax(0, 1fr); }

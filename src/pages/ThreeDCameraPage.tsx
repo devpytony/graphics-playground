@@ -16,7 +16,7 @@ import {
   inspectorMatrices, projectVertex, testCubeModel, type ObserverOrbit,
 } from '../modules/graphics3d/engine/camera'
 import { vertexLabel } from '../modules/graphics3d/engine/geometry'
-import { THREE_D_RGB } from '../modules/graphics3d/engine/renderer'
+import { THREE_D_RGB } from '../modules/graphics3d/engine/colors'
 import { formatAngles, formatNumber, formatTuple, wrapDegrees } from '../modules/graphics3d/format'
 import { OBSERVER_PRESETS, PROJECTION_LABELS, cameraPresets, defaultCameraState, type ThreeDPreset } from '../modules/graphics3d/presets'
 import { THREE_D_ROUTES, cameraPipelineHandoffHref, encodeCameraShare, parseCameraShare } from '../modules/graphics3d/sharing'

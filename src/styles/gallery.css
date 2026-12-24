@@ -104,6 +104,10 @@
   color: var(--danger);
 }
 
+.three-d-thumbnail {
+  background: var(--background);
+}
+
 .raster-thumbnail > canvas {
   position: absolute;
   inset: 0;

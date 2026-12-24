@@ -3,9 +3,10 @@ import { cameraMatrices, composeSRT, multiply, rotationXYZ } from '../math/mat4'
 import type { CameraSpec, Mat4, Pose, Vec3 } from '../types'
 import { DEFAULT_FACE_RGB } from './geometry'
 import {
-  CubeProjector, DEFAULT_POSE, LOUPE_RADIUS, LOUPE_SIZE, PIPELINE_CAMERA, PIPELINE_STAGES, REFERENCE_VIEWPORT, classifyFaces, copyLoupe,
+  CubeProjector, LOUPE_RADIUS, LOUPE_SIZE, PIPELINE_CAMERA, PIPELINE_STAGES, classifyFaces, copyLoupe,
   frameDifference, inspectOwnership, projectOntoPlane, relativeMotion, traceVertex,
 } from './pipeline'
+import { DEFAULT_POSE, REFERENCE_VIEWPORT } from './frame'
 import { Framebuffer, packColor, rasterizeTriangle } from './rasterizer'
 
 const camera = cameraMatrices(PIPELINE_CAMERA, REFERENCE_VIEWPORT.width / REFERENCE_VIEWPORT.height)

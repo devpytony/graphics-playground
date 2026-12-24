@@ -6,9 +6,10 @@ import type {
 } from '../types'
 import { CUBE_VERTICES, DEFAULT_FACE_RGB } from './geometry'
 import {
-  CubeProjector, REFERENCE_VIEWPORT, RELATIVE_EYE_Z, type FrameDifference, type VertexTrace, cameraBasis, frameDifference,
+  CubeProjector, RELATIVE_EYE_Z, type FrameDifference, type VertexTrace, cameraBasis, frameDifference,
   projectOntoPlane, relativeMotion, traceVertex, viewToWorld,
 } from './pipeline'
+import { REFERENCE_VIEWPORT } from './frame'
 import { Framebuffer, packColor, rasterizeTriangle } from './rasterizer'
 
 /** Square Camera View frame of `Camera Inspector`, so screen readouts in `px` never depend on the page layout. */
