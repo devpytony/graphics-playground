@@ -110,7 +110,7 @@ function SceneLines({ state, grid, t }: { state: ScenesState; grid: WaveGrid; t:
             Column tops y = A · h ∈ [−{formatNumber(state.amplitude)}, {formatNumber(state.amplitude)}] on the floor y ={' '}
             {formatNumber(waveFloor(state.amplitude, grid), 3)} · pitch {formatNumber(pitch, 3)} · width {formatNumber(CUBE_PITCH_RATIO * pitch, 3)} (22% gap)
           </p>
-          <p className="muted">Pause → switch Wireframe &amp; Top-Down Ortho to inspect the grid at the frozen instant.</p>
+          <p className="muted three-d-inspector-note">Pause → switch Wireframe &amp; Top-Down Ortho to inspect the grid at the frozen instant.</p>
         </>
       )
     }

@@ -60,7 +60,7 @@ function InspectorReadout({ state }: { state: CameraState }) {
         <strong>Triple sync:</strong> {name} (3D) ↔ P′ (plane) ↔ screen · p_view = {formatTuple(trace.view)} · depth −z_view ={' '}
         {formatNumber(trace.depth)}
       </p>
-      <p className="muted">
+      <p className="muted three-d-inspector-note">
         {perspective
           ? 'Perspective rays converge at Camera E: moving the cube farther shrinks P′ toward the optical axis.'
           : 'Orthographic rays are parallel and perpendicular to the plane: P′ = (x_view, y_view) for any distance.'}

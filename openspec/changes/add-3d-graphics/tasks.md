@@ -48,7 +48,7 @@
 
 ## 9. Cross-Cutting Accessibility, Responsive, and Release Verification
 
-- [ ] 9.1 Add `tests/e2e/three-d-a11y.spec.ts` verifying zero horizontal overflow at `320 × 720` and `390 × 844`, simultaneous initial-viewport visibility of the 3D stage and compact live inspector on mobile, `>= 44px` interactive touch targets, keyboard navigation and `<dialog>` fullscreen focus return, `200%` text scaling, `prefers-reduced-motion: reduce` (zero running animations across all `/3d/*` routes), and automatic pause when `document.hidden` transitions to `true`; verify with `npm run test:e2e -- three-d-a11y`.
+- [x] 9.1 Add `tests/e2e/three-d-a11y.spec.ts` verifying zero horizontal overflow at `320 × 720` and `390 × 844`, simultaneous initial-viewport visibility of the 3D stage and compact live inspector on mobile, `>= 44px` interactive touch targets, keyboard navigation and `<dialog>` fullscreen focus return, `200%` text scaling, `prefers-reduced-motion: reduce` (zero running animations across all `/3d/*` routes), and automatic pause when `document.hidden` transitions to `true`; verify with `npm run test:e2e -- three-d-a11y`.
 - [ ] 9.2 Run the full validation gate (`npm run check`, `npm run build`, full `npm run test:e2e`, and Docker Compose Nginx verification confirming HTTP 200 on `/3d`, `/3d/transforms`, `/3d/camera`, `/3d/visibility`, `/3d/pipeline`, `/3d/scenes`, and all preserved routes) with zero regressions.
 
 ## Workflow follow-up

@@ -216,7 +216,7 @@ function SingleInspector({ state }: { state: TransformsState }) {
           = {formatTuple(worldPoint(composeSRT(state.pose), CUBE_VERTICES[vertex]))}
         </p>
       )}
-      <p className="muted">
+      <p className="muted three-d-inspector-note">
         {preset?.focus ?? 'Custom state: every render mode, the inspector, and the share link keep exactly this pose.'}
       </p>
     </ThreeDInspector>
