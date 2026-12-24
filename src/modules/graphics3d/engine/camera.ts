@@ -137,15 +137,22 @@ export const RELATIVE_FOCUS: ObserverFocus = (() => {
   return { center: [0, 0, (near + far) / 2], radius: (far - near) / 2 + 0.45 }
 })()
 
-/** Perspective observer orbiting the focus sphere, pulled back until the sphere fits both the width and the height. */
-export function observerCamera(orbit: ObserverOrbit, focus: ObserverFocus, aspect: number): CameraSpec {
-  const half = degToRad(OBSERVER_FOV / 2)
-  const horizontal = Math.atan(Math.tan(half) * Math.max(0.1, aspect))
-  const distance = focus.radius / Math.sin(Math.min(half, horizontal))
+/**
+ * Perspective observer orbiting the focus sphere, pulled back until the sphere fits both the width and the height.
+ * `topInset` reserves that fraction of the height for an overlaid title: the sphere is fitted and centered below it by
+ * sliding the camera up its own image plane, which keeps the view direction unchanged.
+ */
+export function observerCamera(orbit: ObserverOrbit, focus: ObserverFocus, aspect: number, topInset = 0): CameraSpec {
+  const slope = Math.tan(degToRad(OBSERVER_FOV / 2))
+  const vertical = Math.atan(slope * (1 - topInset))
+  const horizontal = Math.atan(slope * Math.max(0.1, aspect))
+  const distance = focus.radius / Math.sin(Math.min(vertical, horizontal))
   const pitch = Math.max(-OBSERVER_PITCH_LIMIT, Math.min(OBSERVER_PITCH_LIMIT, orbit.pitch))
+  const centered = orbitEye(focus.center, distance, orbit.yaw, pitch)
+  const lift = scale(orbitEye([0, 0, 0], 1, orbit.yaw, pitch + 90), distance * slope * topInset)
   return {
-    eye: orbitEye(focus.center, distance, orbit.yaw, pitch),
-    target: focus.center,
+    eye: add(centered, lift),
+    target: add(focus.center, lift),
     up: [0, 1, 0],
     projection: 'perspective',
     fovY: OBSERVER_FOV,

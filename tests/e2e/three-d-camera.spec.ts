@@ -213,6 +213,41 @@ test('orbits the Observer View by drag and snaps back to the observer presets', 
   await expectSharedPath(page, route)
 })
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 720 }]) {
+  test(`keeps the Observer View scene below its title and pickable at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto(route)
+    const canvas = observerCanvas(page)
+    // Canvas pixels in the title band that differ from the plain background.
+    const drawnBehindTitle = () => canvas.evaluate((element: HTMLCanvasElement) => {
+      const rect = element.getBoundingClientRect()
+      const scale = element.width / rect.width
+      const title = element.closest('.three-d-viewport')!.querySelector('.three-d-viewport-label')!.getBoundingClientRect()
+      const context = element.getContext('2d')!
+      const background = context.getImageData(1, 1, 1, 1).data
+      const { data } = context.getImageData(0, 0, element.width, Math.ceil((title.bottom - rect.top) * scale))
+      let drawn = 0
+      for (let index = 0; index < data.length; index += 4) {
+        if ([0, 1, 2].some(channel => Math.abs(data[index + channel] - background[channel]) > 6)) drawn++
+      }
+      return drawn
+    })
+    for (const preset of ['Side YZ', 'Top XZ', '3/4 View']) {
+      await button(page, preset).click()
+      await expect(button(page, preset)).toHaveAttribute('aria-pressed', 'true')
+      await expect.poll(drawnBehindTitle, preset).toBe(0)
+    }
+
+    const box = (await canvas.boundingBox())!
+    const aspect = box.width / box.height
+    const inset = (viewport.width === 390 ? 60 : 42) / box.height
+    const { viewProjection } = cameraMatrices(observerCamera(OBSERVER_ORBITS.iso, inspectorFocus(DEFAULT_CAMERA), aspect, inset), aspect)
+    const [x, y, , w] = transformPoint(viewProjection, inspectorTrace(DEFAULT_CAMERA, 5).trace.world)
+    await canvas.click({ position: { x: (x / w + 1) / 2 * box.width, y: (1 - y / w) / 2 * box.height } })
+    await expect(badge(page, screenBadge({ ...DEFAULT_CAMERA, vertex: 5 }))).toBeVisible()
+  })
+}
+
 test('Perspective vs Ortho: the test cube shrinks only in Perspective as it moves along the view axis', async ({ page }) => {
   await page.goto('/3d/camera?mode=projections&dist=7.5&v=6')
   await expect(badge(page, 'Perspective vs Orthographic')).toBeVisible()

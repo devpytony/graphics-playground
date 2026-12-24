@@ -15,6 +15,7 @@ class RecordingContext {
   readonly arcs: [number, number][] = []
   readonly texts: string[] = []
   readonly textPositions: [number, number][] = []
+  readonly boxes: { color: string; x: number; y: number; width: number; height: number }[] = []
   strokeStyle = ''
   fillStyle = ''
   lineWidth = 1
@@ -43,7 +44,7 @@ class RecordingContext {
     this.texts.push(text)
     this.textPositions.push([x, y])
   }
-  fillRect() {}
+  fillRect(x: number, y: number, width: number, height: number) { this.boxes.push({ color: this.fillStyle, x, y, width, height }) }
   measureText(text: string) { return { width: text.length * 7 } }
   setTransform(...values: number[]) { this.calls.push(`setTransform(${values.join(',')})`) }
 }
@@ -225,6 +226,29 @@ describe('SoftwareRenderer layer 2 overlay', () => {
     const all = new RecordingContext()
     renderer.drawCubeVertices(asContext(all), model, { hiddenFill: '#405267', highlight: 0 })
     expect(all.texts).toHaveLength(8)
+  })
+
+  it('draws the highlighted vertex label last on a dark backdrop clear of its marker', () => {
+    const renderer = referenceRenderer()
+    const context = new RecordingContext()
+    renderer.drawCubeVertices(asContext(context), model, { hiddenFill: null, highlight: 6, labels: 'highlight' })
+    expect(context.texts).toEqual(['V6'])
+    expect(context.boxes).toHaveLength(1)
+    const [box] = context.boxes
+    expect(box.color).toBe('rgba(12, 18, 26, 0.8)')
+    const [labelX, labelY] = context.textPositions[0]
+    expect(labelX).toBeGreaterThan(box.x)
+    expect(labelX + 14).toBeLessThan(box.x + box.width)
+    expect(labelY).toBeCloseTo(box.y + box.height / 2, 6)
+    const v6 = renderer.cubeScreenVertices(model)[6]!
+    const gapX = Math.max(box.x - v6.x, v6.x - (box.x + box.width), 0)
+    const gapY = Math.max(box.y - v6.y, v6.y - (box.y + box.height), 0)
+    expect(Math.hypot(gapX, gapY)).toBeGreaterThan(8)
+
+    const all = new RecordingContext()
+    renderer.drawCubeVertices(asContext(all), model, { hiddenFill: null, highlight: 1, labels: 'all' })
+    expect(all.texts.at(-1)).toBe('V1')
+    expect(all.boxes).toHaveLength(1)
   })
 
   it('projects overlays in CSS pixels consistently with the traced screen point', () => {

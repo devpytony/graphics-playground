@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cameraMatrices, transformPoint } from '../math/mat4'
 import { cross, dot, length, normalize, sub } from '../math/vec'
 import { DEFAULT_CAMERA, PROJECTION_REFERENCE_DEPTH, defaultCameraState } from '../presets'
-import type { CameraState, Vec3, VertexIndex } from '../types'
+import type { CameraSpec, CameraState, Vec3, VertexIndex } from '../types'
 import {
   CAMERA_VIEW_FRAME, COMPARISON_FRAME, OBSERVER_ORBITS, PROJECTION_EYE, PROJECTION_FORWARD, PROJECTION_PLANE_DISTANCE,
   REFERENCE_CUBES, RELATIVE_FOCUS, compareProjection, compareRelative, cubeRotation, edgePartner, inspectorCamera,
@@ -77,6 +77,34 @@ describe('Observer View framing', () => {
               expect(Math.max(Math.abs(x / w), Math.abs(y / w), Math.abs(z / w))).toBeLessThan(1)
             }
           }
+        }
+      }
+    }
+  })
+
+  it('fits the scene below a reserved title without turning the observer', () => {
+    const inset = 0.27
+    const focus = inspectorFocus(DEFAULT_CAMERA)
+    const volume = inspectorVolume(DEFAULT_CAMERA)
+    const points: Vec3[] = [[0, 0, DEFAULT_CAMERA.dist], [2.2, 0, 0], [0, 2.2, 0], [0, 0, 2.2], ...volume.near, ...volume.far]
+    const direction = ({ eye, target }: CameraSpec) => {
+      const offset = eye.map((value, axis) => value - target[axis])
+      return offset.map(value => value / Math.hypot(...offset))
+    }
+    for (const orbit of Object.values(OBSERVER_ORBITS)) {
+      for (const aspect of [0.7, 1.7]) {
+        const plain = observerCamera(orbit, focus, aspect)
+        const titled = observerCamera(orbit, focus, aspect, inset)
+        direction(titled).forEach((value, axis) => expect(value).toBeCloseTo(direction(plain)[axis], 9))
+        const { viewProjection } = cameraMatrices(titled, aspect)
+        const center = transformPoint(viewProjection, focus.center)
+        expect(center[0] / center[3]).toBeCloseTo(0, 5)
+        expect(center[1] / center[3]).toBeCloseTo(-inset, 5)
+        for (const point of points) {
+          const [x, y, , w] = transformPoint(viewProjection, point)
+          expect(Math.abs(x / w)).toBeLessThan(1)
+          expect(y / w).toBeGreaterThan(-1)
+          expect(y / w).toBeLessThan(1 - 2 * inset)
         }
       }
     }

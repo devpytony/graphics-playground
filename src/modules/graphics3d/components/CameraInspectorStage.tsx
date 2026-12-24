@@ -70,10 +70,23 @@ function compactViewport(renderer: SoftwareRenderer): boolean {
   return Math.min(width, height) < COMPACT_VIEWPORT_PX
 }
 
+/** Title block over a compact observer viewport: `Observer View` plus a detail line that wraps in side-by-side columns. */
+const TITLE_HEIGHT_PX = { column: 60, row: 42 }
+
+/** Fraction of a compact titled viewport kept free above the scene, so axes and rays never run through the title. */
+function titleInset(renderer: SoftwareRenderer, titled: boolean): number {
+  if (!titled || !compactViewport(renderer)) return 0
+  const { width, height } = renderer.layout.css
+  return Math.min(0.4, (width < COMPACT_VIEWPORT_PX ? TITLE_HEIGHT_PX.column : TITLE_HEIGHT_PX.row) / height)
+}
+
 /* ---------------------------------------------------------------- Camera Inspector */
 
-/** External view of the inspected camera: view volume, translucent projection plane with the projected cube, and rays. */
-export function paintInspectorObserver(frame: ThreeDPaintFrame, state: CameraState, orbit: ObserverOrbit): void {
+/**
+ * External view of the inspected camera: view volume, translucent projection plane with the projected cube, and rays.
+ * `titled` marks canvases with an overlaid viewport title.
+ */
+export function paintInspectorObserver(frame: ThreeDPaintFrame, state: CameraState, orbit: ObserverOrbit, titled = false): void {
   const { renderer, context } = frame
   const camera = inspectorMatrices(state)
   const model = cubeRotation(state.rotation)
@@ -81,7 +94,7 @@ export function paintInspectorObserver(frame: ThreeDPaintFrame, state: CameraSta
   const faces = classifyFaces(model, camera, CAMERA_VIEW_FRAME)
   const plane = sliceCorners(camera.spec, CAMERA_VIEW_FRAME.width / CAMERA_VIEW_FRAME.height, PROJECTION_PLANE_DISTANCE)
 
-  renderer.setCamera(observerCamera(orbit, inspectorFocus(state), renderer.aspect))
+  renderer.setCamera(observerCamera(orbit, inspectorFocus(state), renderer.aspect, titleInset(renderer, titled)))
   renderer.beginFrame(THREE_D_RGB.canvas)
   renderer.fillCube(model, DEFAULT_FACE_RGB, 'back')
   renderer.blendPolygon(plane, PLANE_RGB, 0.14)
@@ -162,7 +175,7 @@ export function raysName(projection: Projection): string {
 }
 
 export function InspectorViews({ state, orbit, observerGestures, cameraGestures }: ObserverViewsProps) {
-  const observer = useCallback((frame: ThreeDPaintFrame) => paintInspectorObserver(frame, state, orbit), [state, orbit])
+  const observer = useCallback((frame: ThreeDPaintFrame) => paintInspectorObserver(frame, state, orbit, true), [state, orbit])
   const camera = useCallback((frame: ThreeDPaintFrame) => paintInspectorCamera(frame, state), [state])
   const vertex = vertexLabel(state.vertex)
   const rays = raysName(state.projection)
@@ -280,7 +293,7 @@ export function paintRelativeObserver(frame: ThreeDPaintFrame, state: CameraStat
   const ghostColor = cameraAction ? MOVE_CUBE_COLOR : MOVE_CAMERA_COLOR
   const aspect = COMPARISON_FRAME.width / COMPARISON_FRAME.height
 
-  renderer.setCamera(observerCamera(orbit, RELATIVE_FOCUS, renderer.aspect))
+  renderer.setCamera(observerCamera(orbit, RELATIVE_FOCUS, renderer.aspect, titleInset(renderer, true)))
   renderer.beginFrame(THREE_D_RGB.canvas)
   renderer.fillCube(solid.model, DEFAULT_FACE_RGB, 'back')
   renderer.present(context)

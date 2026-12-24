@@ -118,6 +118,7 @@ const BATCH_EDGE_FOOTPRINT = 1.5
 /** Screen-space sampling step (CSS px) of the occlusion-aware overlay lines. */
 const OCCLUSION_SAMPLE_PX = 3
 /** Minimum gap (CSS px) between a label's text and the canvas side edges. */
+const HIGHLIGHT_LABEL_BACKGROUND = 'rgba(12, 18, 26, 0.8)'
 const LABEL_INSET = 6
 /** Half of the 18 px label box: the minimum distance of the text baseline from the top and bottom edges. */
 const LABEL_HALF_HEIGHT = 9
@@ -779,6 +780,7 @@ export class SoftwareRenderer {
     const radius = style.radius ?? 4.5
     const front = this.frontMask()
     const labels = style.labels ?? 'all'
+    let highlightLabel: { x: number; y: number; right: boolean; text: string } | null = null
     context.save()
     context.font = '600 12px ui-monospace, SFMono-Regular, Consolas, monospace'
     context.textBaseline = 'middle'
@@ -802,14 +804,27 @@ export class SoftwareRenderer {
         if (labels === 'all' || (labels === 'highlight' && highlighted)) {
           const dx = x - this.centerX()
           const dy = y - this.centerY()
+          if (highlighted) {
+            const right = dx >= 0
+            highlightLabel = { x: x + (right ? 12 : -12), y: y + (dy > 0 ? 14 : -14), right, text: vertexLabel(vertex) }
+            continue
+          }
           const length = Math.hypot(dx, dy) || 1
           context.textAlign = dx >= 0 ? 'left' : 'right'
-          context.fillStyle = highlighted ? style.highlightFill ?? THREE_D_COLORS.orange : style.labelColor ?? (visible ? THREE_D_COLORS.text : THREE_D_COLORS.muted)
+          context.fillStyle = style.labelColor ?? (visible ? THREE_D_COLORS.text : THREE_D_COLORS.muted)
           context.fillText(vertexLabel(vertex), x + (dx / length) * (radius + 6) + (dx >= 0 ? 2 : -2), y + (dy / length) * (radius + 8))
         }
       }
     }
     context.restore()
+    // Drawn last on its own backdrop, so the label stays readable over bright faces and neighboring markers.
+    if (highlightLabel) {
+      this.fillCssLabel(context, highlightLabel.x, highlightLabel.y, highlightLabel.text, {
+        color: style.highlightFill ?? THREE_D_COLORS.orange,
+        align: highlightLabel.right ? 'left' : 'right',
+        background: HIGHLIGHT_LABEL_BACKGROUND,
+      })
+    }
   }
 
   private centerX(): number {

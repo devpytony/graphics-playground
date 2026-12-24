@@ -212,6 +212,10 @@
 }
 
 @container (max-width: 20rem) {
+  .pipeline-split .three-d-viewport:first-child .three-d-viewport-label span { display: none; }
+}
+
+@container (max-width: 20rem) {
   .three-d-stage:has(.visibility-split) { height: min(125cqi, 46svh); }
   .visibility-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .visibility-split .three-d-viewport + .three-d-viewport { border-left: 0; border-top: 1px solid var(--border-container); }
