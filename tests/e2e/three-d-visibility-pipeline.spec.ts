@@ -1,12 +1,18 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { CUBE_FACES, CUBE_TRIANGLES } from '../../src/modules/graphics3d/engine/geometry'
+import {
+  PIPELINE_STAGES, REFERENCE_VIEWPORT, inspectOwnership, pipelineCamera, traceVertex, type OwnershipReport,
+} from '../../src/modules/graphics3d/engine/pipeline'
 import { THREE_D_COLORS } from '../../src/modules/graphics3d/engine/renderer'
 import { sampleTriangle } from '../../src/modules/graphics3d/engine/rasterizer'
 import {
   VISIBILITY_FRAME, analyzeDepth, cullingReport, nextTie, probeDepth, scanIndex, scanPixel, triangleSplit, type TriangleSplit,
 } from '../../src/modules/graphics3d/engine/visibility'
-import { formatNumber } from '../../src/modules/graphics3d/format'
-import { DEFAULT_VISIBILITY, VISIBILITY_ROTATIONS } from '../../src/modules/graphics3d/presets'
-import type { Rotation } from '../../src/modules/graphics3d/types'
+import { formatNumber, formatTuple } from '../../src/modules/graphics3d/format'
+import { cameraMatrices, composeSRT } from '../../src/modules/graphics3d/math/mat4'
+import { DEFAULT_PIPELINE, DEFAULT_VISIBILITY, VISIBILITY_ROTATIONS, pipelinePose } from '../../src/modules/graphics3d/presets'
+import { ANALYTICAL_SCALE, PARALLEL_DISCLAIMER, formatCount } from '../../src/modules/graphics3d/scenes/parallelSim'
+import type { PipelineState, Rotation, VertexIndex } from '../../src/modules/graphics3d/types'
 
 const visibilityRoute = '/3d/visibility'
 const TRIANGLE_RGB = [THREE_D_COLORS.brandBlue, THREE_D_COLORS.success].map(color => parseInt(color.slice(1), 16))
@@ -18,7 +24,7 @@ const slider = (page: Page, name: string) => page.getByRole('slider', { name, ex
 const readout = (page: Page, name: string) => page.getByRole('region', { name })
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const badge = (region: Locator, text: string) => region.locator('.three-d-badge', { hasText: new RegExp(`^${escapeRegExp(text)}$`) })
-const canvas = (page: Page, name: string) => page.getByRole('img', { name: new RegExp(`^${name}`) })
+const canvas = (page: Page, name: string) => page.getByRole('img', { name: new RegExp(`^${escapeRegExp(name)}`) })
 const shareUrl = (page: Page) => page.getByRole('textbox', { name: 'Share URL' })
 
 test.use({ deviceScaleFactor: 2 })
@@ -39,6 +45,33 @@ async function canvasDigest(target: Locator) {
     for (let index = 0; index < data.length; index += 4) hash = (Math.imul(hash, 31) + data[index] + data[index + 1] * 7 + data[index + 2] * 13) | 0
     return hash
   })
+}
+
+type CanvasSnapshots = { __canvasSnapshots?: Record<string, Uint8ClampedArray> }
+
+/** Keeps a copy of the canvas pixels under `key` for `changedPixels`. */
+async function snapshotCanvas(target: Locator, key: string) {
+  await target.evaluate((element: HTMLCanvasElement, key) => {
+    const store = ((window as unknown as CanvasSnapshots).__canvasSnapshots ??= {})
+    store[key] = element.getContext('2d')!.getImageData(0, 0, element.width, element.height).data
+  }, key)
+}
+
+/**
+ * Device pixels that differ from a snapshot by more than two levels in any channel. Chrome may move a canvas between GPU
+ * and CPU rasterization after a readback, which alone shifts a handful of pixels by one level.
+ */
+async function changedPixels(target: Locator, key: string) {
+  return target.evaluate((element: HTMLCanvasElement, key) => {
+    const reference = (window as unknown as CanvasSnapshots).__canvasSnapshots![key]
+    const { data } = element.getContext('2d')!.getImageData(0, 0, element.width, element.height)
+    if (data.length !== reference.length) return data.length / 4
+    let changed = 0
+    for (let index = 0; index < data.length; index += 4) {
+      if ([0, 1, 2].some(channel => Math.abs(data[index + channel] - reference[index + channel]) > 2)) changed++
+    }
+    return changed
+  }, key)
 }
 
 /** RGB of the device pixels under CSS points of the canvas. */
@@ -441,4 +474,356 @@ test('explains each visibility experiment with live formulas in Mathematical Ins
   await expect(insight.getByRole('heading', { name: 'Per-pixel depth test' })).toBeVisible()
   await expect(insight.getByRole('heading', { name: 'Depth Map shading' })).toBeVisible()
   await expect(insight.locator('.katex-error')).toHaveCount(0)
+})
+
+/* ---------------------------------------------------------------- Rendering Pipeline */
+
+const pipelineRoute = '/3d/pipeline'
+const LOUPE_FRAME = { width: 11, height: 11 }
+
+type ScreenPixel = { px: number; py: number }
+
+function pipelineScene(overrides: Partial<PipelineState> = {}) {
+  const state = { ...DEFAULT_PIPELINE, ...overrides }
+  const model = composeSRT(pipelinePose(state))
+  const camera = cameraMatrices(pipelineCamera(state.projection), REFERENCE_VIEWPORT.width / REFERENCE_VIEWPORT.height)
+  return {
+    trace: (vertex: VertexIndex = state.vertex) => traceVertex(vertex, model, camera),
+    ownership: (pixel: ScreenPixel | null = null, vertex: VertexIndex = state.vertex) =>
+      inspectOwnership(vertex, model, camera, REFERENCE_VIEWPORT, pixel),
+  }
+}
+
+const triangleTitle = (index: number) => `T${index} (${CUBE_TRIANGLES[index].vertices.map(vertex => `V${vertex}`).join(', ')})`
+const triangleFace = (index: number) => CUBE_FACES[CUBE_TRIANGLES[index].face].label
+const vertexButton = (page: Page, name: string) => page.getByRole('group', { name: 'Tracked vertex' }).getByRole('button', { name, exact: true })
+
+async function expectStage(page: Page, step: number) {
+  const stage = PIPELINE_STAGES[step]
+  await expect(badge(readout(page, 'Pipeline readout'), `Step ${step} · ${stage.title}`)).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Pipeline stages' }).getByRole('button', { pressed: true })).toHaveText(`${step} ${stage.short}`)
+  await expect(page.getByRole('slider', { name: 'Timeline' })).toHaveValue(String(step))
+}
+
+/** Badges, edge table, draw-order fragments and verdict of a Step 7 ownership report. */
+async function expectOwnership(page: Page, report: OwnershipReport) {
+  const panel = readout(page, 'Pipeline readout')
+  const { pixel, triangle, sample, probe, face } = report
+  expect(pixel && triangle && sample && probe && face).toBeTruthy()
+  const { px, py } = pixel!
+  const index = triangle!.index
+  await expect(badge(panel, `Pixel (${px}, ${py})`)).toBeVisible()
+  await expect(badge(panel, `T${index} · ${triangleFace(index)}`)).toBeVisible()
+  await expect(badge(panel, sample!.covered ? 'E0, E1, E2 ≥ 0' : 'Outside T')).toBeVisible()
+  await expect(badge(panel, report.ownsPixel ? 'z wins' : 'z loses')).toBeVisible()
+  await expect(panel).toContainText(`1 · Back-face check: ${face!.face.label} n · v = ${formatNumber(face!.dot, 3)} > 0 → Front`)
+  await expect(panel).toContainText(`2 · Edge tests at the pixel center (${px + 0.5}, ${py + 0.5}):`)
+  const rows = panel.locator('table.pipeline-edge-table tbody tr')
+  await expect(rows).toHaveCount(3)
+  for (let edge = 0; edge < 3; edge++) {
+    const cells = rows.nth(edge).locator('td')
+    await expect(cells.nth(0)).toContainText(`${formatNumber(sample!.edges[edge], 2)} ${sample!.edgePass[edge] ? '✓' : '✗'}`)
+    await expect(cells.nth(1)).toHaveText(formatNumber(sample!.barycentric[edge], 3))
+  }
+  const fragments = panel.locator('ul.three-d-list li')
+  await expect(fragments).toHaveCount(Math.max(1, probe!.fragments.length))
+  for (const [order, fragment] of probe!.fragments.entries()) {
+    await expect(fragments.nth(order)).toContainText(`${triangleTitle(fragment.owner)} on ${triangleFace(fragment.owner)}: z = ${formatNumber(fragment.z, 4)}`)
+    if (fragment.index === probe!.winner) await expect(fragments.nth(order)).toContainText('wins (nearest)')
+  }
+  if (!sample!.covered) {
+    await expect(panel).toContainText(`Pixel (${px}, ${py}) lies outside ${triangleTitle(index)}: at least one edge function is negative.`)
+  } else {
+    expect(report.ownsPixel).toBe(true)
+    const beating = report.competitors.map(fragment => `T${fragment.owner} (z = ${formatNumber(fragment.z, 4)})`).join(', ')
+    await expect(panel).toContainText(
+      `${triangleTitle(index)} owns pixel (${px}, ${py}): its center passes all three edge tests and z_T = ${formatNumber(sample!.z, 4)} `
+      + `is the smallest depth stored there${beating ? `, beating ${beating}` : ''}.`,
+    )
+  }
+  await expect(canvas(page, `Pixel Loupe 11 × 11 around pixel (${px}, ${py})`)).toBeVisible()
+}
+
+test('steps the default visible V6 from Local Space to pixel ownership with exact coordinates', async ({ page }) => {
+  await page.goto(pipelineRoute)
+  const panel = readout(page, 'Pipeline readout')
+  const scene = pipelineScene()
+  const trace = scene.trace()
+  expect(trace.inside).toBe(true)
+  await expect(badge(panel, 'Visible V6')).toBeVisible()
+  await expect(badge(panel, 'V6')).toBeVisible()
+  await expect(vertexButton(page, 'V6')).toHaveAttribute('aria-pressed', 'true')
+  await expect(button(page, 'Vertex to Pixel')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('status').filter({ hasText: /^(Paused|Playing|Complete)$/ })).toHaveText('Paused')
+
+  const screen = trace.screen!
+  const stages: string[][] = [
+    [`p_local = V6 = ${formatTuple([...trace.local, 1], 0)}`],
+    [`p_world = M · p_local = ${formatTuple([...trace.world, 1])}`, 'M = T · R · S: scale first, then rotate, then translate.'],
+    [`p_view = V · p_world = ${formatTuple([...trace.view, 1])}`, `Depth −z_v = ${formatNumber(trace.depth)} in front of the camera`],
+    [`p_clip = P · p_view = ${formatTuple(trace.clip)}`, `w_c = ${formatNumber(trace.clip[3])} = −z_v, the depth that /w divides by next`],
+    ['All six inequalities −w ≤ x, y, z ≤ w hold, so V6 survives clipping.'],
+    [`p_ndc = (x_c, y_c, z_c) / w_c = ${formatTuple(trace.ndc!, 3)} ∈ [−1, 1]³`],
+    [
+      `x_s = (x_n + 1) / 2 · ${REFERENCE_VIEWPORT.width} = ${formatNumber(screen.x, 3)}`,
+      `y_s = (1 − y_n) / 2 · ${REFERENCE_VIEWPORT.height} = ${formatNumber(screen.y, 3)} (y down)`,
+      `z_buf = (z_n + 1) / 2 = ${formatNumber(screen.z, 4)} · pixel (${trace.pixel!.px}, ${trace.pixel!.py})`,
+    ],
+  ]
+  for (const [step, lines] of stages.entries()) {
+    await expectStage(page, step)
+    for (const line of lines) await expect(panel).toContainText(line)
+    await expect(canvas(page, `Step ${step} ${PIPELINE_STAGES[step].title}:`)).toBeVisible()
+    if (step >= 4) await expect(badge(panel, 'Inside frustum')).toBeVisible()
+    if (step === 4) await expect(panel.locator('table.clip-table .three-d-status')).toHaveText(Array(6).fill('Pass'))
+    await button(page, 'Next Step').click()
+  }
+
+  await expectStage(page, 7)
+  await expect(button(page, 'Next Step')).toBeDisabled()
+  const report = scene.ownership()
+  expect(report.status).toBe('owned')
+  expect(report.ownsPixel).toBe(true)
+  expect(report.competitors.length).toBeGreaterThan(0)
+  await expectOwnership(page, report)
+
+  await button(page, 'Previous Step').click()
+  await expectStage(page, 6)
+  await page.getByRole('group', { name: 'Pipeline stages' }).getByRole('button', { name: '3 Clip', exact: true }).click()
+  await expectStage(page, 3)
+  await expect(panel).toContainText(`p_clip = P · p_view = ${formatTuple(trace.clip)}`)
+  await expectSharedPath(page, `${pipelineRoute}?step=3`)
+
+  const insight = page.locator('details', { has: page.locator('summary', { hasText: 'Mathematical Insight' }) })
+  await insight.locator('summary').click()
+  await expect(insight.getByRole('heading', { name: 'One vertex, one chain of matrices' })).toBeVisible()
+  await expect(insight.getByRole('heading', { name: 'Step 3' })).toBeVisible()
+  await expect(insight.locator('.katex').first()).toBeVisible()
+  await expect(insight.locator('.katex-error')).toHaveCount(0)
+})
+
+test('flags the failing Right clip plane at Step 4 and explains why the clipped vertex never reaches a pixel', async ({ page }) => {
+  await page.goto(`${pipelineRoute}?step=4`)
+  const panel = readout(page, 'Pipeline readout')
+  await expectStage(page, 4)
+  await expect(badge(panel, 'Inside frustum')).toBeVisible()
+
+  await page.locator('summary', { hasText: 'Translate & Scale' }).click()
+  await slider(page, 'Translate X').fill('4.2')
+  await expectStage(page, 4)
+  const trace = pipelineScene({ translation: { tx: 4.2, ty: 0, tz: 0 } }).trace()
+  expect(trace.failing).toEqual(['Right'])
+  await expect(badge(panel, 'Clipped: Right')).toBeVisible()
+  await expect(badge(panel, 'Clipped Right')).toBeVisible()
+  for (const plane of trace.tests) {
+    const row = panel.getByRole('row', { name: new RegExp(`^${plane.plane} `) })
+    await expect(row).toContainText(plane.inequality)
+    await expect(row).toContainText(formatNumber(plane.margin, 3))
+    await expect(row.locator('.three-d-status')).toHaveText(plane.pass ? 'Pass' : 'Fail')
+  }
+  const right = trace.tests.find(plane => plane.plane === 'Right')!
+  expect(right.margin).toBeLessThan(0)
+  await expect(panel).toContainText(`V6 violates Right: x ≤ w misses by ${formatNumber(-right.margin, 3)}.`)
+
+  await button(page, 'Next Step').click()
+  await expectStage(page, 5)
+  await expect(badge(panel, 'Clipped: Right')).toBeVisible()
+  await expect(panel).toContainText(`Skipped — clipped by Right: dividing would give ${formatTuple(trace.ndc!, 3)}, outside [−1, 1]³.`)
+  await button(page, 'Next Step').click()
+  await expectStage(page, 6)
+  await expect(panel).toContainText('No screen position: V6 is clipped by Right, so the viewport map is never applied to it.')
+  await expectSharedPath(page, `${pipelineRoute}?tx=4.2&step=6`)
+
+  await button(page, 'Next Step').click()
+  await expectStage(page, 7)
+  await expect(badge(panel, 'Clipped')).toBeVisible()
+  await expect(panel).toContainText('V6 is clipped, so Step 7 has no on-screen corner to inspect.')
+})
+
+test('picks Step 7 pixels on the Screen Frame and the loupe and explains edge and z-buffer ownership', async ({ page }) => {
+  await page.goto(`${pipelineRoute}?step=7`)
+  const panel = readout(page, 'Pipeline readout')
+  const scene = pipelineScene()
+  await expectStage(page, 7)
+  await expectOwnership(page, scene.ownership())
+
+  const frame = canvas(page, 'Screen Frame')
+  const inside = scene.ownership({ px: 180, py: 160 })
+  expect(inside.ownsPixel).toBe(true)
+  await frame.click({ position: await pixelCss(frame, { x: 180, y: 160 }, REFERENCE_VIEWPORT) })
+  await expectOwnership(page, inside)
+
+  const outsidePixel = { px: 227, py: 150 }
+  const outside = scene.ownership(outsidePixel)
+  expect(outside.sample!.covered).toBe(false)
+  expect(outside.probe!.winnerOwner).not.toBe(outside.triangle!.index)
+  await frame.click({ position: await pixelCss(frame, { x: outsidePixel.px, y: outsidePixel.py }, REFERENCE_VIEWPORT) })
+  await expectOwnership(page, outside)
+  await expect(panel).toContainText('Pick a loupe cell with an orange dot.')
+
+  const cell = Array.from({ length: 121 }, (_, index) => ({ x: index % 11, y: Math.floor(index / 11) }))
+    .find(({ x, y }) => scene.ownership({ px: outsidePixel.px - 5 + x, py: outsidePixel.py - 5 + y }).ownsPixel)
+  expect(cell).toBeDefined()
+  const loupe = canvas(page, 'Pixel Loupe')
+  await loupe.click({ position: await pixelCss(loupe, cell!, LOUPE_FRAME) })
+  const picked = { px: outsidePixel.px - 5 + cell!.x, py: outsidePixel.py - 5 + cell!.y }
+  await expectOwnership(page, scene.ownership(picked))
+  await expect(page.getByRole('group', { name: `Inspected pixel: (${picked.px}, ${picked.py})` })).toBeVisible()
+
+  await button(page, 'Move pixel down').click()
+  const nudged = { px: picked.px, py: picked.py + 1 }
+  await expectOwnership(page, scene.ownership(nudged))
+  await expectSharedPath(page, `${pipelineRoute}?px=${nudged.px}&py=${nudged.py}&step=7`)
+
+  await page.goto(`${pipelineRoute}?px=${nudged.px}&py=${nudged.py}&step=7`)
+  await expect(badge(panel, 'Visible V6')).toBeVisible()
+  await expectOwnership(page, scene.ownership(nudged))
+
+  const hidden = scene.ownership(null, 0)
+  expect(hidden.status).toBe('hidden-corner')
+  expect(hidden.suggestedVertex).toBe(6)
+  await page.goto(`${pipelineRoute}?v=0&step=7`)
+  await expect(badge(panel, 'Hidden Corner V0')).toBeVisible()
+  await expect(badge(panel, 'Hidden corner')).toBeVisible()
+  await expect(panel).toContainText('V0 is the hidden back corner')
+  await expect(panel).toContainText('Jump to V6 to inspect a front-facing corner.')
+  await button(page, 'Jump to V6').click()
+  await expect(vertexButton(page, 'V6')).toHaveAttribute('aria-pressed', 'true')
+  await expect(badge(panel, 'Visible V6')).toBeVisible()
+  await expectStage(page, 7)
+  await expectOwnership(page, scene.ownership())
+})
+
+test('keeps the active pipeline stage while the pose, vertex and projection change', async ({ page }) => {
+  await page.goto(`${pipelineRoute}?step=3`)
+  const panel = readout(page, 'Pipeline readout')
+  await expectStage(page, 3)
+  await expect(badge(panel, 'Visible V6')).toBeVisible()
+
+  const rotation = { ...DEFAULT_PIPELINE.rotation, rx: -40 }
+  await slider(page, 'Rotate X').fill('-40')
+  await expectStage(page, 3)
+  await expect(badge(panel, 'Custom')).toBeVisible()
+  await expect(panel).toContainText(`p_clip = P · p_view = ${formatTuple(pipelineScene({ rotation }).trace().clip)}`)
+
+  await slider(page, 'Rotate Y').focus()
+  await page.keyboard.press('ArrowRight')
+  rotation.ry += 1
+  await expect(slider(page, 'Rotate Y')).toHaveValue(String(rotation.ry))
+  await expectStage(page, 3)
+  await expect(panel).toContainText(`p_clip = P · p_view = ${formatTuple(pipelineScene({ rotation }).trace().clip)}`)
+
+  await vertexButton(page, 'V2').click()
+  await expectStage(page, 3)
+  await expect(badge(panel, 'V2')).toBeVisible()
+  await expect(panel).toContainText(`p_clip = P · p_view = ${formatTuple(pipelineScene({ rotation }).trace(2).clip)}`)
+
+  await page.getByRole('group', { name: 'Projection' }).getByRole('button', { name: 'Orthographic', exact: true }).click()
+  await expectStage(page, 3)
+  const ortho = pipelineScene({ rotation, projection: 'orthographic' }).trace(2)
+  await expect(panel).toContainText(`p_clip = P · p_view = ${formatTuple(ortho.clip)}`)
+  await expect(panel).toContainText(`w_c = ${formatNumber(ortho.clip[3])} = 1 for orthographic: no foreshortening`)
+
+  await page.getByRole('group', { name: 'Pipeline stages' }).getByRole('button', { name: '4 Clip Test', exact: true }).click()
+  await expectStage(page, 4)
+  await page.locator('summary', { hasText: 'Translate & Scale' }).click()
+  await slider(page, 'Translate X').fill('4.5')
+  await expectStage(page, 4)
+  const shifted = pipelineScene({ rotation, projection: 'orthographic', translation: { tx: 4.5, ty: 0, tz: 0 } }).trace(2)
+  expect(shifted.failing.length).toBeGreaterThan(0)
+  await expect(badge(panel, `Clipped: ${shifted.failing.join(' + ')}`)).toBeVisible()
+  await expectSharedPath(page, `${pipelineRoute}?rx=-40&ry=${rotation.ry}&tx=4.5&proj=orthographic&v=2&step=4`)
+
+  await page.getByRole('group', { name: 'Pipeline stages' }).getByRole('button', { name: '7 Pixel', exact: true }).click()
+  await expectStage(page, 7)
+  await expect(badge(panel, 'Clipped')).toBeVisible()
+  await slider(page, 'Translate X').fill('0')
+  await expectStage(page, 7)
+  const owned = pipelineScene({ rotation, projection: 'orthographic' }).ownership(null, 2)
+  expect(owned.ownsPixel).toBe(true)
+  await expectOwnership(page, owned)
+})
+
+test('compares Sequential and Parallel Batch vertex work with 8N counts and identical final frames', async ({ page }) => {
+  await page.goto(`${pipelineRoute}?mode=parallel`)
+  const panel = readout(page, 'Parallel vertices readout')
+  await expect(button(page, 'Parallel Vertices')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('group', { name: 'Pipeline stages' })).toHaveCount(0)
+  await expect(badge(panel, 'Parallel Vertices')).toBeVisible()
+  await expect(badge(panel, 'N = 16 cubes')).toBeVisible()
+  await expect(badge(panel, '8N = 128 transforms / frame')).toBeVisible()
+  await expect(panel.getByRole('note')).toHaveText(PARALLEL_DISCLAIMER)
+  await expect(panel).toContainText('Identical final frame')
+  for (const row of ANALYTICAL_SCALE) {
+    await expect(panel.getByRole('row', { name: `${formatCount(row.cubes)} ${formatCount(row.vertices)}`, exact: true })).toBeVisible()
+  }
+  await expect(panel.getByRole('row', { name: '10,000 80,000', exact: true })).toBeVisible()
+
+  await button(page, 'Finish').click()
+  await expect(badge(panel, 'Parallel Batch · tick 8 / 8')).toBeVisible()
+  await expect(badge(panel, '128 / 128 done')).toBeVisible()
+  const frame = canvas(page, 'Parallel Vertices:')
+  const frameLabel = (cubes: number, exec: string, done: number) =>
+    `Parallel Vertices: ${cubes} cubes in ${exec} mode, ${done} of ${8 * cubes} vertex transforms done.`
+  await expect(frame).toHaveAttribute('aria-label', frameLabel(16, 'Parallel Batch', 128))
+  await snapshotCanvas(frame, 'batch16')
+  await expectSharedPath(page, `${pipelineRoute}?mode=parallel&step=8`)
+
+  // The canvas repaints in the same commit as its label, so each label assertion is followed by a settled frame.
+  await button(page, 'Sequential').click()
+  await expect(badge(panel, 'Sequential · tick 128 / 128')).toBeVisible()
+  await expect(badge(panel, '128 / 128 done')).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Batch width (vertices per tick)' })).toHaveCount(0)
+  await expect(frame).toHaveAttribute('aria-label', frameLabel(16, 'Sequential', 128))
+  expect(await changedPixels(frame, 'batch16')).toBe(0)
+
+  await button(page, '64 cubes').click()
+  await expect(badge(panel, 'N = 64 cubes')).toBeVisible()
+  await expect(badge(panel, '8N = 512 transforms / frame')).toBeVisible()
+  await expect(badge(panel, 'Sequential · tick 512 / 512')).toBeVisible()
+  await expect(frame).toHaveAttribute('aria-label', frameLabel(64, 'Sequential', 512))
+  expect(await changedPixels(frame, 'batch16')).toBeGreaterThan(1000)
+  await snapshotCanvas(frame, 'sequential64')
+  await button(page, 'Parallel Batch').click()
+  await expect(badge(panel, 'Parallel Batch · tick 32 / 32')).toBeVisible()
+  await expect(badge(panel, '512 / 512 done')).toBeVisible()
+  await expect(frame).toHaveAttribute('aria-label', frameLabel(64, 'Parallel Batch', 512))
+  expect(await changedPixels(frame, 'sequential64')).toBe(0)
+  await expectSharedPath(page, `${pipelineRoute}?mode=parallel&step=32&cubes=64`)
+
+  await page.getByRole('slider', { name: 'Timeline' }).fill('16')
+  await expect(badge(panel, 'Parallel Batch · tick 16 / 32')).toBeVisible()
+  await expect(badge(panel, '256 / 512 done')).toBeVisible()
+  await expect(frame).toHaveAttribute('aria-label', frameLabel(64, 'Parallel Batch', 256))
+  expect(await changedPixels(frame, 'sequential64')).toBeGreaterThan(1000)
+  await button(page, 'Sequential').click()
+  await expect(badge(panel, 'Sequential · tick 256 / 512')).toBeVisible()
+  await expect(badge(panel, '256 / 512 done')).toBeVisible()
+})
+
+test('round-trips pipeline share links and falls back to Visible V6 on invalid parameters', async ({ page }) => {
+  await page.goto(pipelineRoute)
+  const panel = readout(page, 'Pipeline readout')
+  await page.locator('summary', { hasText: 'Presets' }).click()
+  await page.getByRole('button', { name: /^Clipped Right/ }).click()
+  await expectStage(page, 4)
+  await expect(badge(panel, 'Clipped Right')).toBeVisible()
+  await expect(badge(panel, 'Clipped: Right')).toBeVisible()
+  await expectSharedPath(page, `${pipelineRoute}?tx=4.2&step=4`)
+
+  await page.goto(`${pipelineRoute}?rx=-40&ry=-31&tx=4.5&proj=orthographic&v=2&step=4`)
+  await expectStage(page, 4)
+  await expect(badge(panel, 'Custom')).toBeVisible()
+  await expect(badge(panel, 'V2')).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Projection' }).getByRole('button', { name: 'Orthographic', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(slider(page, 'Rotate X')).toHaveValue('-40')
+  await expectSharedPath(page, `${pipelineRoute}?rx=-40&ry=-31&tx=4.5&proj=orthographic&v=2&step=4`)
+
+  for (const query of ['step=8', 'v=9', 'proj=ortho', 'px=400&py=10&step=7', 'mode=parallel&cubes=5', 'mode=parallel&step=9', 'zoom=2']) {
+    await page.goto(`${pipelineRoute}?${query}`)
+    await expect(page.getByRole('alert')).toContainText('The default preset will be used.')
+    await expectStage(page, 0)
+    await expect(badge(panel, 'Visible V6')).toBeVisible()
+    await expect(vertexButton(page, 'V6')).toHaveAttribute('aria-pressed', 'true')
+  }
 })
