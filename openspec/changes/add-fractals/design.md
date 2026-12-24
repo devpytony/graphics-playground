@@ -35,7 +35,7 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
   - Clicking `Mandelbrot & Julia`, `Orbits`, or `Geometry` in the header switcher always opens each workbench in its clean curated default preset.
   - Explicit action links transfer exact coordinates via canonical URL parameters:
     - On `/fractals/mandelbrot-julia`, `Inspect Orbit →` opens `/fractals/orbits?mode=orbit&cr=<jr>&ci=<ji>` for the active parameter `c` (or hovered/pinned Mandelbrot point).
-    - On `/fractals/orbits`, `Open in Mandelbrot & Julia →` opens `/fractals/mandelbrot-julia?view=linked&jr=<cr>&ji=<ci>` centered on that same `c`.
+    - On `/fractals/orbits`, `Open in Mandelbrot & Julia →` opens `/fractals/mandelbrot-julia?view=linked&cx=<cr>&cy=<ci>&jr=<cr>&ji=<ci>`, with the Mandelbrot camera centered on that same `c`.
 - **Home `Live experiment` and `/gallery` Integration:**
   - Pin `Aurora` at index `0` of Home `Live experiment` and interleave all four modules in a 10-item rotation:
     `[Aurora, Seahorse Valley, Cube Wave, String Art, Golden Orbit, Julia Spiral, Infinite Tunnel, Trapezoid Clip, Sakura, Prism]`.
@@ -264,6 +264,7 @@ src/
         ├── EscapeCanvas.tsx                         # Progressive escape-time canvas with recolor-only repaints
         ├── canvasText.ts, valueStore.ts, fields.tsx # Clamped canvas labels, animation values, form fields
         ├── OrbitsStage.tsx                          # Complex Plane / Orbit Explorer / Patience Test canvas
+        ├── PaintCanvas.tsx                          # DPR-aware 2D canvas that repaints on render and resize
         ├── OrbitsControls.tsx
         ├── GeometryStage.tsx                        # Coastlines / Koch & Box Counting / Chaos Game & Fern canvases
         ├── GeometryControls.tsx

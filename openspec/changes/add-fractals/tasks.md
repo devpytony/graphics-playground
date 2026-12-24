@@ -28,8 +28,8 @@
 
 ## 6. Complex Plane & Orbits Workbench (`/fractals/orbits`)
 
-- [ ] 6.1 Implement `OrbitsStage.tsx`, `OrbitsControls.tsx`, and `src/pages/FractalOrbitsPage.tsx` delivering `Complex Plane` (draggable + numeric `z` and `c`, visualizing `z + i`, `iz`, `z²`, `z² + c`), `Orbit Explorer` (`z_{n+1} = z_n^2 + c` from `z_0 = 0`, `|z| = 2` escape horizon, step/auto transport, 4 presets including period-3 `Julia Rabbit`, `Open in Mandelbrot & Julia ->` handoff), and `Patience Test` (`c = 0.2501` 100-step `"Escape not detected"` vs raised limit `312`, control table chips `30 / 312 / 3,140 / 31,414 / 0.25`, `N * sqrt(c - 0.25)` vs `pi`), plus share URL and KaTeX `Mathematical Insight`; verify with `npm run check`.
-- [ ] 6.2 Create `tests/e2e/fractals-orbits-geometry.spec.ts` covering `Complex Plane` transforms, `Orbit Explorer` all four presets + `Open in Mandelbrot & Julia` round-trip, `Patience Test` 100-step vs 500-step `312` verification and control presets, and share URL round-trip/fallback; verify with `npm run test:e2e -- fractals-orbits-geometry`.
+- [x] 6.1 Implement `OrbitsStage.tsx`, `OrbitsControls.tsx`, and `src/pages/FractalOrbitsPage.tsx` delivering `Complex Plane` (draggable + numeric `z` and `c`, visualizing `z + i`, `iz`, `z²`, `z² + c`), `Orbit Explorer` (`z_{n+1} = z_n^2 + c` from `z_0 = 0`, `|z| = 2` escape horizon, step/auto transport, 4 presets including period-3 `Julia Rabbit`, `Open in Mandelbrot & Julia ->` handoff), and `Patience Test` (`c = 0.2501` 100-step `"Escape not detected"` vs raised limit `312`, control table chips `30 / 312 / 3,140 / 31,414 / 0.25`, `N * sqrt(c - 0.25)` vs `pi`), plus share URL and KaTeX `Mathematical Insight`; verify with `npm run check`.
+- [x] 6.2 Create `tests/e2e/fractals-orbits-geometry.spec.ts` covering `Complex Plane` transforms, `Orbit Explorer` all four presets + `Open in Mandelbrot & Julia` round-trip, `Patience Test` 100-step vs 500-step `312` verification and control presets, and share URL round-trip/fallback; verify with `npm run test:e2e -- fractals-orbits-geometry`.
 
 ## 7. Nature & Geometry Workbench (`/fractals/geometry`) and Multi-Module Discovery Integration
 

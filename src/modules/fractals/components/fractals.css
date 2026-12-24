@@ -141,6 +141,18 @@
 .fractal-plane { aspect-ratio: 1; max-height: min(70svh, 40rem); margin-inline: auto; max-width: min(70svh, 40rem); }
 .fractal-fullscreen .fractal-plane, .fractal-stage:fullscreen .fractal-plane { max-width: calc(100vh - 60px); max-height: calc(100vh - 60px); }
 
+.fractal-patience { display: grid; gap: 2px; padding-top: 52px; }
+.fractal-patience-curve { height: clamp(14rem, 40svh, 22rem); }
+.fractal-patience-line { height: 6rem; border-top: 1px solid var(--border-container); }
+.fractal-verdict { font-weight: 700; font-size: .9rem; }
+.fractal-table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.fractal-table caption { padding-bottom: .3rem; color: var(--muted); text-align: left; }
+.fractal-table th, .fractal-table td { padding: .15rem .35rem; border-bottom: 1px solid var(--border-container); text-align: left; overflow-wrap: anywhere; }
+.fractal-table thead th { color: var(--muted); font-weight: 400; }
+.fractal-table tbody th .button { justify-content: flex-start; width: 100%; overflow-wrap: anywhere; white-space: normal; }
+.fractal-table .button[aria-pressed='true'] { background: var(--active-surface); color: var(--accent); border-color: var(--accent); }
+.transport.raster-transport { min-width: 0; }
+
 @media (max-width: 34rem) {
   .fractal-nav { gap: .28rem; }
   .fractal-nav a { padding-inline: .45rem; font-size: .76rem; }
@@ -152,6 +164,7 @@
   .fractal-views-solo .fractal-view { aspect-ratio: 1; max-height: min(calc(100vw - 2.5rem), 46svh); }
   .fractal-views-linked .fractal-view { max-height: min(calc(100vw - 2.5rem), 46svh); }
   .fractal-plane { max-width: min(calc(100vw - 2.5rem), 46svh); max-height: min(calc(100vw - 2.5rem), 46svh); }
+  .fractal-patience-curve { height: min(14rem, 36svh); }
   .fractal-insight { margin: 0 .65rem .65rem; }
 }
 

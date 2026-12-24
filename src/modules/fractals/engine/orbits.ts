@@ -92,6 +92,8 @@ export const PATIENCE_CONTROLS: readonly { c: number; label: string; escapeStep:
 
 export interface PatienceSample {
   n: number
+  re: number
+  im: number
   magnitude: number
 }
 
@@ -100,14 +102,14 @@ export interface PatienceResult {
   /** Iterations executed: the escape step, or the full limit. */
   steps: number
   last: Complex
-  /** At most about `maxSamples` evenly spaced `|z_n|` values, always including the last one. */
+  /** At most about `maxSamples` evenly spaced iterates, always including the last one. */
   samples: PatienceSample[]
 }
 
 /** Single-point Float64 orbit from `z0 = 0` with the strict `|z| > 2` test. */
 export function patienceTest(c: Complex, limit: number, maxSamples = 480): PatienceResult {
   const stride = Math.max(1, Math.ceil(limit / maxSamples))
-  const samples: PatienceSample[] = [{ n: 0, magnitude: 0 }]
+  const samples: PatienceSample[] = [{ n: 0, re: 0, im: 0, magnitude: 0 }]
   let zr = 0
   let zi = 0
   for (let n = 1; n <= limit; n++) {
@@ -115,7 +117,7 @@ export function patienceTest(c: Complex, limit: number, maxSamples = 480): Patie
     zi = 2 * zr * zi + c.im
     zr = next
     const escaped = zr * zr + zi * zi > 4
-    if (escaped || n === limit || n % stride === 0) samples.push({ n, magnitude: Math.hypot(zr, zi) })
+    if (escaped || n === limit || n % stride === 0) samples.push({ n, re: zr, im: zi, magnitude: Math.hypot(zr, zi) })
     if (escaped) return { escapeStep: n, steps: n, last: { re: zr, im: zi }, samples }
   }
   return { escapeStep: null, steps: limit, last: { re: zr, im: zi }, samples }
