@@ -13,8 +13,8 @@
 
 ## 3. Presets, Guided Journeys, Share URL Codec, and PNG Wallpaper Export
 
-- [ ] 3.1 Create `src/modules/fractals/presets.ts`, `src/modules/fractals/showcase.ts`, and `src/modules/fractals/sharing.ts` defining all curated presets, six `Guided Journeys`, two Misiurewicz similarity presets, Home showcases (`Seahorse Valley`, `Julia Spiral`), Gallery showcases (6 curated presets), and canonical human-readable URL encoding/validation (`<= 1,800` chars, lossless deep-zoom digits, dual-camera linked links, PRNG seeds, strict rejection of unknown/duplicate/out-of-range parameters), with `presets.test.ts` and `sharing.test.ts`; verify with `npm run check`.
-- [ ] 3.2 Create `src/modules/fractals/export/fractalWallpaper.ts` reusing `wallpaperSizes`, `wallpaperLimits`, and `downloadBlob` from `src/core/export/wallpaper.ts` to validate bounds (`<= 4,096px`, `<= 16,000,000 px`), paint scaled previews (`maxSide = 720`), and render watermark-free cancellable PNGs for Mandelbrot or Julia frames via the worker/chunked renderer, with `fractalWallpaper.test.ts`; verify with `npm run check`.
+- [x] 3.1 Create `src/modules/fractals/presets.ts`, `src/modules/fractals/showcase.ts`, and `src/modules/fractals/sharing.ts` defining all curated presets, six `Guided Journeys`, two Misiurewicz similarity presets, Home showcases (`Seahorse Valley`, `Julia Spiral`), Gallery showcases (6 curated presets), and canonical human-readable URL encoding/validation (`<= 1,800` chars, lossless deep-zoom digits, dual-camera linked links, PRNG seeds, strict rejection of unknown/duplicate/out-of-range parameters), with `presets.test.ts` and `sharing.test.ts`; verify with `npm run check`.
+- [x] 3.2 Create `src/modules/fractals/export/fractalWallpaper.ts` reusing `wallpaperSizes`, `wallpaperLimits`, and `downloadBlob` from `src/core/export/wallpaper.ts` to validate bounds (`<= 4,096px`, `<= 16,000,000 px`), paint scaled previews (`maxSide = 720`), and render watermark-free cancellable PNGs for Mandelbrot or Julia frames via the worker/chunked renderer, with `fractalWallpaper.test.ts`; verify with `npm run check`.
 
 ## 4. Shared Fractal Workbench Primitives and App Routing Shell
 

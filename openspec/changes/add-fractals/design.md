@@ -40,13 +40,13 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
   - Pin `Aurora` at index `0` of Home `Live experiment` and interleave all four modules in a 10-item rotation:
     `[Aurora, Seahorse Valley, Cube Wave, String Art, Golden Orbit, Julia Spiral, Infinite Tunnel, Trapezoid Clip, Sakura, Prism]`.
   - Both fractal Home items (`Seahorse Valley` and `Julia Spiral`) render through the pure escape-time engine into a lightweight `LazyFractalShowcasePreview` canvas, running one timed `5,000 ms` cycle (smoothly shifting palette phase `0 → 1` on `Seahorse Valley`, and gently orbiting `c` or shifting palette phase on `Julia Spiral`) with 4 parameter rows (`Set`, `Center / c`, `Zoom / Iter`, `Palette`), pausing on `Pause preview` / `document.hidden`, and showing a static curated frame under `prefers-reduced-motion: reduce` with `Play preview` opt-in.
-  - Append 6 curated Fractal Explorer presets to `/gallery` `Curated presets` (24 cards total, caption `Fractal Explorer`), each rendered lazily via `IntersectionObserver`:
+  - Append 6 curated Fractal Explorer presets to `/gallery` `Curated presets` (24 cards total, caption `Fractal Explorer`), each rendered lazily via `IntersectionObserver`. Hrefs use the canonical serializer (defaults omitted), so they match the destination's `Share` field; links that spell out defaults still parse to the same state:
     1. `Koch Snowflake` → `/fractals/geometry?tab=koch&iter=4`
-    2. `Barnsley Fern` → `/fractals/geometry?tab=chaos&mode=fern&points=40000&seed=42`
-    3. `Sierpiński Chaos` → `/fractals/geometry?tab=chaos&mode=sierpinski&sview=chaos&points=20000&seed=7`
-    4. `Seahorse Valley` → `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037&cy=0.131825904205&zoom=800&iter=500&color=smooth&palette=oceanic`
-    5. `Douady's Rabbit` → `/fractals/mandelbrot-julia?view=julia&jr=-0.122561&ji=0.744862&iter=300&color=smooth&palette=aurora`
-    6. `Mandelbrot × Julia` → `/fractals/mandelbrot-julia?view=linked&jr=-0.745428&ji=0.113009&iter=300&color=smooth&palette=blue-amber`
+    2. `Barnsley Fern` → `/fractals/geometry?tab=chaos&mode=fern` (40,000 points, seed `42`)
+    3. `Sierpiński Chaos` → `/fractals/geometry?tab=chaos&sview=chaos` (20,000 points, seed `7`)
+    4. `Seahorse Valley` → `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037&cy=0.131825904205&zoom=800&iter=500&palette=oceanic`
+    5. `Douady's Rabbit` → `/fractals/mandelbrot-julia?view=julia`
+    6. `Mandelbrot × Julia` → `/fractals/mandelbrot-julia?jr=-0.745428&ji=0.113009&palette=blue-amber`
 - **Alternative considered:** Adding Fractal Tree and splitting Coastlines, Koch, Box Counting, Sierpiński, and Barnsley Fern into 5 separate top-level routes. Rejected because 8 fractal routes would fragment `/experiments` and bloat OpenSpec; 3 cohesive workbenches keep navigation clean on `320px` viewports and match the scope discipline of Rasterization and 3D Graphics.
 
 ### 2. Escape-Time Kernels, `Float64` / `Float32` Precision, and Smooth Coloring (`engine/escapeTime.ts`, `engine/palettes.ts`)
@@ -92,7 +92,7 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
 - **PNG Wallpaper Studio (`export/fractalWallpaper.ts`, `components/FractalWallpaperStudio.tsx`):**
   - Reuses `wallpaperSizes` (`Phone 1290×2796`, `Tablet 2360×1640`, `Desktop 3840×2160`, `Square 2160×2160`), `wallpaperLimits` (`maxDimension = 4096`, `maxPixels = 16_000_000`), `downloadBlob`, and `exportTools.css` `<dialog>` modal layout from `src/core/export/wallpaper.ts`.
   - In `Linked` mode, lets the visitor choose export target `Julia` *(default)* or `Mandelbrot`; in solo modes exports the active view.
-  - Renders a live scaled preview (`maxSide = 720`) matching exact aspect ratio and active coloring/palette/iterations, then runs cancellable band-by-band off-thread PNG rendering (`AbortController` + progress `%` + `Cancel` button) and downloads a watermark-free `image/png` file (`fractal-mandelbrot.png` or `fractal-julia.png`). Intentionally omits SVG export since escape-time fractals are pixel-sampled raster fields.
+  - Renders a live scaled preview (`maxSide = 720`) matching exact aspect ratio and active coloring/palette/iterations. The export keeps the on-screen centre and widens the framing just enough to contain the whole visible view at the output aspect ratio. It then runs cancellable band-by-band off-thread PNG rendering (`AbortController` + progress `%` + `Cancel` button) and downloads a watermark-free `image/png` file (`fractal-mandelbrot.png` or `fractal-julia.png`). Intentionally omits SVG export since escape-time fractals are pixel-sampled raster fields.
 
 ### 4. Guided Journeys & Playback (`presets.ts`, `playback/`)
 
@@ -102,8 +102,9 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
     2. `Elephant Valley`: Mandelbrot `(cx = 0.275, cy = 0.006, zoom: 1 → 80, iter: 400, smooth, ember)`
     3. `Double Spiral`: Mandelbrot `(cx = -0.745428, cy = 0.113009, zoom: 1 → 1200, iter: 500, smooth, aurora)`
     4. `Mini Mandelbrot`: Mandelbrot `(cx = -1.7685, cy = 0.0, zoom: 1 → 35, iter: 400, smooth, blue-amber)`
-    5. `Julia Rabbit`: Linked/Julia `(jr = -0.122561, ji = 0.744862, zoom: 1 → 4.5, iter: 300, smooth, aurora)`
-    6. `Julia Dragon`: Linked/Julia `(jr = -0.8, ji = 0.156, zoom: 1 → 5, iter: 350, smooth, ember)`
+    5. `Julia Rabbit`: Julia view `(jr = -0.122561, ji = 0.744862, zoom: 1 → 4.5, iter: 300, smooth, aurora)`
+    6. `Julia Dragon`: Julia view `(jr = -0.8, ji = 0.156, zoom: 1 → 5, iter: 350, smooth, ember)`
+  - Julia journeys zoom into the boundary rather than the solid interior: their destination centre is the repelling fixed point `z = (1 − √(1 − 4c)) / 2`. A Mandelbrot journey switches to the `Mandelbrot` view and a Julia journey to the `Julia` view.
   - Plus two linked boundary-mirror presets:
     - `Misiurewicz Spiral`: `Linked`, `jr = -0.77568377, ji = 0.13646737`, left Mandelbrot zoomed to `zoom = 250` centered on `c`, right Julia at `zoom = 1` — visually displaying local similarity.
     - `Misiurewicz Antenna`: `Linked`, `jr = -0.10109636, ji = 0.95628651`, left Mandelbrot zoomed to `zoom = 150` centered on `c`.
@@ -151,10 +152,11 @@ Canonical relative URLs strictly validated and capped at `MAX_SHARED_URL_LENGTH 
 |---|---|---|
 | `/fractals/mandelbrot-julia` | `view`: `linked` *(default)*, `mandelbrot`, `julia` | `view`, `cx`, `cy`, `zoom` (Mandelbrot camera), `jx`, `jy`, `jzoom` (Julia camera), `jr`, `ji` (Julia parameter `c`), `iter` (`10..5000`), `color` (`bw\|discrete\|smooth`), `palette` (`oceanic\|blue-amber\|aurora\|ember\|monochrome`), `shift` (`0..1`), `interior` (`#0c121a` hex 6-digit), `prec` (`f64\|f32`), `inspector=1` (Precision Inspector open), `journey` (`seahorse\|elephant\|spiral\|mini\|rabbit\|dragon`), `ju` (`0..1`, paused journey progress), `lock=1` |
 | `/fractals/orbits` | `mode`: `orbit` *(default)*, `complex`, `patience` | `mode`, `zr`, `zi` (for `complex`), `cr`, `ci` (complex parameter `c`), `limit` (`1..100000`), `step` (paused orbit step `0..limit`) |
-| `/fractals/geometry` | `tab`: `coastlines` *(default)*, `koch`, `chaos` | `tab`, `coast` (`both\|georgia\|norway`), `ruler` (`2..100` km), `iter` (`0..5`, Koch), `box=1`, `shape` (`line\|koch\|sierpinski\|square`), `grid` (`4\|8\|16\|32\|64`), `mode` (`sierpinski\|fern`), `sview` (`compare\|geometric\|pascal\|chaos`), `depth` (`0..6`), `rows` (`8\|16\|32\|64`), `verts` (`3..6`), `ratio` (`0.25..0.75`), `rule` (`any\|no-repeat\|no-adjacent`), `points` (`500..60000`), `seed` (`1..999999`), `fcolor` (`vertex\|mono`) |
+| `/fractals/geometry` | `tab`: `coastlines` *(default)*, `koch`, `chaos` | `tab`, `coast` (`both\|georgia\|norway`), `ruler` (`2..100` km), `iter` (`0..5`, Koch), `box=1`, `shape` (`line\|koch\|sierpinski\|square`), `grid` (`4\|8\|16\|32\|64`), `mode` (`sierpinski\|fern`), `sview` (`compare\|geometric\|pascal\|chaos`), `depth` (`0..6`), `rows` (`8\|16\|32\|64`), `verts` (`3..6`), `ratio` (`0.25..0.75`), `rule` (`any\|no-repeat\|no-adjacent`), `points` (`500..60000`), `seed` (`1..999999`), `fcolor` (`vertex\|mono`), `f1`–`f4` (edited fern transforms as `a,b,c,d,e,f,p`, omitted when canonical) |
 
 Codec rules:
-- Coordinate keys (`cx, cy, jx, jy, jr, ji`) preserve up to `15` significant digits so deep `Float64` zoom URLs (`zoom` up to `5e14`) round-trip losslessly; `zoom` / `jzoom` accept finite positive numbers `[0.5, 5e14]` formatted cleanly.
+- Coordinate keys (`cx, cy, jx, jy, jr, ji`, `zr, zi, cr, ci`) are serialized with JavaScript's shortest round-trip representation (at most `17` significant digits), so deep `Float64` zoom URLs (`zoom` up to `5e14`) round-trip losslessly; `zoom` / `jzoom` accept finite positive numbers `[0.5, 5e14]` formatted cleanly.
+- A `journey` link derives that set's camera from `ju` (default `1`, the destination), so combining it with that camera's keys is rejected.
 - `cx`/`cy`, `jx`/`jy`, `jr`/`ji`, `zr`/`zi`, `cr`/`ci` pairs must appear together when present.
 - Canonical serializer omits defaults and keys unused by the active mode/tab and emits keys in deterministic table order.
 
@@ -163,7 +165,7 @@ Codec rules:
 | Experiment | Curated Preset & Canonical URL | Expected Observable Result |
 |---|---|---|
 | **First Screen** | `University Coursework` — `/fractals/mandelbrot-julia` | Linked dual view: Mandelbrot left (`cx=-0.5, cy=0, zoom=1`), Julia right for default `c = -0.122561 + 0.744862i` (*Douady's Rabbit*), crosshair synced, `Lock c` off on desktop, `Inspect Orbit →` and `Wallpaper Studio` available. |
-| **Boundary Transition** | `Fatou Dust` — `/fractals/mandelbrot-julia?jr=0.35&ji=0.35` | `c` sits outside the Mandelbrot boundary; inspector reports escaped `c` and right Julia canvas renders disconnected dust. |
+| **Boundary Transition** | `Fatou Dust` — `/fractals/mandelbrot-julia?jr=0.36&ji=0.36` | `c` sits outside the Mandelbrot boundary (escapes on step `26`); inspector reports escaped `c` and right Julia canvas renders disconnected dust. |
 | **Boundary Mirror** | `Misiurewicz Spiral` — `/fractals/mandelbrot-julia?cx=-0.77568377&cy=0.13646737&zoom=250&jr=-0.77568377&ji=0.13646737&iter=400&color=smooth&palette=aurora` | Left Mandelbrot zoomed `250×` around `c` visually mirrors the spiral geometry of the right Julia set. |
 | **Guided Journeys** | `Seahorse Valley` — `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037&cy=0.131825904205&zoom=800&iter=500&color=smooth&palette=oceanic` | Smooth spirals with `0%` interior; journey pauses immediately on `Pause` or manual zoom; `Elephant Valley`, `Double Spiral`, `Mini Mandelbrot`, `Julia Rabbit`, and `Julia Dragon` reproduce identically. |
 | **Precision Inspector (Float32)** | `Float32 Wall` — `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037159&cy=0.131825904205312&zoom=1000000&iter=600&prec=f32&inspector=1` | `Float32` collapses 21 adjacent horizontal pixels into `<= 5/21` distinct coordinates with obvious blocky artifacts; toggling `Float64` restores `21/21` crisp spirals immediately. |
