@@ -15,7 +15,7 @@ The application SHALL expose `/3d/transforms`, `/3d/camera`, `/3d/visibility`, `
 
 #### Scenario: Explicit pose handoff from Cube & Transforms to Pipeline or Camera
 - **WHEN** a visitor rotates the cube in `/3d/transforms`, selects vertex `V5`, and activates `Trace V5 in Pipeline` (or `Inspect in Camera`)
-- **THEN** the target workbench opens with the exact transferred rotation, SRT transform, projection, and selected vertex encoded in its URL
+- **THEN** the target workbench opens with the exact transferred pose, projection, and selected vertex encoded in its URL: `Pipeline` receives the full SRT transform, and `Camera`, whose cube stays at the origin with unit scale, receives the rotation
 - **AND** clicking `Reset` restores the target workbench's default curated preset
 
 ### Requirement: University Assignment first screen and render mode comparison

@@ -80,6 +80,12 @@ export interface Rotation {
   rz: number
 }
 
+export interface Scale {
+  sx: number
+  sy: number
+  sz: number
+}
+
 export interface Translation {
   tx: number
   ty: number
@@ -142,6 +148,7 @@ export interface VisibilityState {
 export interface PipelineState {
   mode: PipelineMode
   rotation: Rotation
+  scale: Scale
   translation: Translation
   projection: Projection
   vertex: VertexIndex

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Pose, Rotation, Translation } from './types'
+import type { Pose, Rotation } from './types'
 import { cameraMatrices, composeSRT, rotationY, transformPoint } from './math/mat4'
 import { CUBE_VERTICES } from './engine/geometry'
 import { CubeBatch } from './engine/renderer'
@@ -8,7 +8,7 @@ import { buildComposition, compositionCamera } from './scenes/compositions'
 import { vertexTransforms } from './scenes/parallelSim'
 import {
   CURATED_SCENE_TIME, DEFAULT_CAMERA, DEFAULT_PIPELINE, DEFAULT_SCENES, DEFAULT_TRANSFORMS, DEFAULT_VISIBILITY,
-  MATRIX_ALIASES, PROJECTION_REFERENCE_DEPTH, cameraIssues, cameraPresets, defaultScenesState, pipelineIssues,
+  MATRIX_ALIASES, PROJECTION_REFERENCE_DEPTH, cameraIssues, cameraPresets, defaultScenesState, pipelineIssues, pipelinePose,
   pipelinePresets, scenesIssues, scenesPresets, transformsIssues, transformsPresets, visibilityIssues,
   visibilityPresets, withinLimit,
 } from './presets'
@@ -30,8 +30,8 @@ const groups = [
   { route: routes.scenes, presets: scenesPresets, issues: scenesIssues },
 ] as const
 
-function pose(rotation: Rotation, translation: Translation = { tx: 0, ty: 0, tz: 0 }): Pose {
-  return { ...rotation, sx: 1, sy: 1, sz: 1, ...translation }
+function pose(rotation: Rotation): Pose {
+  return { ...rotation, sx: 1, sy: 1, sz: 1, tx: 0, ty: 0, tz: 0 }
 }
 
 const pipelineCamera = cameraMatrices(PIPELINE_CAMERA, REFERENCE_VIEWPORT.width / REFERENCE_VIEWPORT.height)
@@ -89,9 +89,11 @@ describe('curated 3D presets', () => {
     expect(cameraIssues({ ...DEFAULT_CAMERA, mode: 'projections', dist: 4 })).toEqual(['dist'])
     expect(cameraIssues({ ...DEFAULT_CAMERA, dist: 4 })).toEqual([])
     expect(visibilityIssues({ ...DEFAULT_VISIBILITY, pixel: { x: 1, y: 1 } })).toEqual(['pixel'])
-    expect(visibilityIssues({ ...DEFAULT_VISIBILITY, mode: 'triangle', grid: 20, step: 401 })).toEqual(['step'])
+    expect(visibilityIssues({ ...DEFAULT_VISIBILITY, mode: 'triangle', grid: 20, step: 399 })).toEqual([])
+    expect(visibilityIssues({ ...DEFAULT_VISIBILITY, mode: 'triangle', grid: 20, step: 400 })).toEqual(['step'])
     expect(pipelineIssues({ ...DEFAULT_PIPELINE, step: 8 })).toEqual(['step'])
     expect(pipelineIssues({ ...DEFAULT_PIPELINE, step: null })).toEqual(['step'])
+    expect(pipelineIssues({ ...DEFAULT_PIPELINE, scale: { sx: 1, sy: 2.5, sz: 1 } })).toEqual(['scale'])
     expect(pipelineIssues({ ...DEFAULT_PIPELINE, mode: 'parallel', exec: 'seq', cubes: 256, step: 2048 })).toEqual([])
     expect(scenesIssues({ ...defaultScenesState('tunnel'), render: 'solid' })).toEqual(['render'])
     expect(scenesIssues({ ...defaultScenesState('tunnel'), camera: 'orbit' })).toEqual(['camera'])
@@ -119,14 +121,14 @@ describe('curated 3D presets', () => {
     expect(faces.filter(({ front }) => front)).toHaveLength(3)
 
     const [visible, clipped, hidden, parallel] = pipelinePresets
-    const visibleModel = composeSRT(pose(visible.state.rotation, visible.state.translation))
+    const visibleModel = composeSRT(pipelinePose(visible.state))
     expect(traceVertex(6, visibleModel, pipelineCamera).inside).toBe(true)
     expect(inspectOwnership(6, visibleModel, pipelineCamera).status).toBe('owned')
 
-    const clippedModel = composeSRT(pose(clipped.state.rotation, clipped.state.translation))
+    const clippedModel = composeSRT(pipelinePose(clipped.state))
     expect(traceVertex(6, clippedModel, pipelineCamera).failing).toEqual(['Right'])
 
-    expect(inspectOwnership(hidden.state.vertex, composeSRT(pose(hidden.state.rotation)), pipelineCamera).status).toBe('hidden-corner')
+    expect(inspectOwnership(hidden.state.vertex, composeSRT(pipelinePose(hidden.state)), pipelineCamera).status).toBe('hidden-corner')
     expect(vertexTransforms(parallel.state.cubes)).toBe(128)
   })
 

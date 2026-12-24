@@ -1,6 +1,6 @@
 import type {
   Axis, CameraMode, CameraState, ObserverPreset, ParallelBatchSize, ParallelCubeCount, ParallelExec, PipelineMode,
-  PipelineState, PlaybackSpeed, Projection, RelativeAction, RenderMode, Rotation, SceneCameraPreset, SceneId,
+  PipelineState, PlaybackSpeed, Pose, Projection, RelativeAction, RenderMode, Rotation, SceneCameraPreset, SceneId,
   ScenesState, TransformOrder, TransformsMode, TransformsState, TriangleGrid, VertexIndex, VisibilityMode,
   VisibilityState, WaveGrid, WavePalette, WavePattern,
 } from './types'
@@ -194,7 +194,7 @@ export function defaultVisibilityState(mode: VisibilityMode = 'culling'): Visibi
   return { ...DEFAULT_VISIBILITY, mode, rotation: VISIBILITY_ROTATIONS[mode] }
 }
 
-/** Upper bound of a triangle-rasterization step: one sample per zoomed grid cell. */
+/** Number of triangle-rasterization steps: one sample per zoomed grid cell; a paused step is `0..limit - 1`. */
 export function triangleStepLimit(grid: TriangleGrid): number {
   return grid * grid
 }
@@ -215,7 +215,7 @@ export function visibilityIssues(state: VisibilityState): string[] {
     rotation: validRotation(state.rotation),
     grid: isOneOf(state.grid, TRIANGLE_GRIDS),
     pixel: validVisibilityPixel(state),
-    step: step === null || (state.mode === 'triangle' && Number.isInteger(step) && step >= 0 && step <= triangleStepLimit(state.grid)),
+    step: step === null || (state.mode === 'triangle' && Number.isInteger(step) && step >= 0 && step < triangleStepLimit(state.grid)),
   })
 }
 
@@ -223,6 +223,7 @@ export function visibilityIssues(state: VisibilityState): string[] {
 
 export const PIPELINE_LIMITS = {
   rotation: ROTATION_LIMIT,
+  scale: TRANSFORMS_LIMITS.scale,
   tx: { min: -5, max: 5, decimals: 2 },
   ty: { min: -4, max: 4, decimals: 2 },
   tz: { min: -15, max: 4.5, decimals: 2 },
@@ -231,6 +232,7 @@ export const PIPELINE_LIMITS = {
 export const DEFAULT_PIPELINE: PipelineState = {
   mode: 'pipeline',
   rotation: { rx: DEFAULT_POSE.rx, ry: DEFAULT_POSE.ry, rz: DEFAULT_POSE.rz },
+  scale: { sx: 1, sy: 1, sz: 1 },
   translation: { tx: 0, ty: 0, tz: 0 },
   projection: 'perspective',
   vertex: 6,
@@ -249,11 +251,18 @@ export function pipelineStepLimit(state: Pick<PipelineState, 'mode' | 'cubes' | 
   return state.mode === 'pipeline' ? 7 : parallelTicks(state.cubes, state.exec, state.batch)
 }
 
+/** Full SRT pose of the traced cube. */
+export function pipelinePose({ rotation, scale, translation }: Pick<PipelineState, 'rotation' | 'scale' | 'translation'>): Pose {
+  return { ...rotation, ...scale, ...translation }
+}
+
 export function pipelineIssues(state: PipelineState): string[] {
-  const { pixel, step, translation } = state
+  const { pixel, scale, step, translation } = state
   return issues({
     mode: isOneOf(state.mode, PIPELINE_MODES),
     rotation: validRotation(state.rotation),
+    scale: withinLimit(scale.sx, PIPELINE_LIMITS.scale)
+      && withinLimit(scale.sy, PIPELINE_LIMITS.scale) && withinLimit(scale.sz, PIPELINE_LIMITS.scale),
     translation: withinLimit(translation.tx, PIPELINE_LIMITS.tx)
       && withinLimit(translation.ty, PIPELINE_LIMITS.ty) && withinLimit(translation.tz, PIPELINE_LIMITS.tz),
     projection: isOneOf(state.projection, PROJECTIONS),
