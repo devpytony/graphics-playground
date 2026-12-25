@@ -167,8 +167,10 @@ export function probePrecision(set: FractalSet, camera: Camera, width: number, p
   return { pixelStep: pixelStep(set, camera.zoom, width), coordinates, distinct: new Set(coordinates).size, total: PROBE_PIXELS }
 }
 
-/** Spacing between consecutive representable numbers around `value`. */
+/** Spacing between consecutive representable numbers around `value`; zero and subnormals share the smallest one. */
 export function ulp(value: number, precision: Precision): number {
-  const exponent = Math.floor(Math.log2(Math.abs(value) || Number.MIN_VALUE))
-  return 2 ** (exponent - (precision === 'f32' ? 23 : 52))
+  const [mantissaBits, minExponent] = precision === 'f32' ? [23, -126] : [52, -1022]
+  // log2(0) is -Infinity, which the minimum normal exponent also absorbs.
+  const exponent = Math.max(minExponent, Math.floor(Math.log2(Math.abs(value))))
+  return 2 ** (exponent - mantissaBits)
 }

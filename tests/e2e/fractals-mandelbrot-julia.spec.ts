@@ -237,6 +237,116 @@ test('recolors one locked frame across B&W, discrete, smooth, and palette shift'
   expect(await cameraOf(julia(page))).toEqual(camera)
 })
 
+test('stops the palette cycle and disables its controls in B&W without resuming it later', async ({ page }) => {
+  await page.goto(`${route}?view=julia`)
+  await rendered(julia(page))
+  const cycle = page.getByRole('button', { name: 'Cycle palette' })
+  const shift = page.getByRole('slider', { name: 'Palette shift' })
+  const coloring = group(page, 'Coloring')
+  const still = await pixelHash(julia(page))
+  await cycle.click()
+  await expect.poll(() => pixelHash(julia(page))).not.toBe(still)
+
+  await coloring.getByRole('button', { name: 'B&W' }).click()
+  await expect(cycle).toHaveAttribute('aria-pressed', 'false')
+  await expect(cycle).toBeDisabled()
+  await expect(shift).toBeDisabled()
+  // The phase reached while cycling is committed, as with every other way of stopping.
+  await expect.poll(() => shift.inputValue().then(Number)).toBeGreaterThan(0)
+
+  await coloring.getByRole('button', { name: 'Smooth' }).click()
+  await expect(cycle).toHaveAttribute('aria-pressed', 'false')
+  await expect(shift).toBeEnabled()
+  await rendered(julia(page))
+  await page.waitForTimeout(300)
+  const settled = await pixelHash(julia(page))
+  await page.waitForTimeout(300)
+  expect(await pixelHash(julia(page))).toBe(settled)
+})
+
+test('reports representable spacing instead of 0 at the centre of the default Julia view', async ({ page }) => {
+  await page.goto(`${route}?view=julia`)
+  await disclosure(page, 'Precision Inspector')
+  const ulpAt = async (precision: string) => Number(await readout(page).locator('dt', { hasText: `ULP at Re · ${precision}` }).locator('+ dd').textContent())
+  expect(await ulpAt('Float64')).toBeGreaterThan(1e-20)
+  expect(await ulpAt('Float32')).toBeGreaterThan(1e-12)
+  await expect(readout(page)).not.toContainText('0.00e+0')
+})
+
+test('renders only the canvas being animated at half resolution', async ({ page }) => {
+  await page.goto(route)
+  await rendered(mandelbrot(page))
+  await rendered(julia(page))
+  const full = { mandelbrot: (await mandelbrot(page).getAttribute('data-frame'))!, julia: (await julia(page).getAttribute('data-frame'))! }
+
+  const animate = page.getByRole('button', { name: 'Animate c' })
+  await animate.click()
+  await expect(julia(page)).not.toHaveAttribute('data-frame', full.julia)
+  await page.waitForTimeout(300)
+  await expect(mandelbrot(page)).toHaveAttribute('data-frame', full.mandelbrot)
+  await animate.click()
+
+  // A journey opens its own solo view; playing it from Linked must still leave the other canvas at full resolution.
+  const transport = page.getByRole('group', { name: 'Journey playback' })
+  for (const [name, moving, resting] of [['Julia Rabbit', 'julia', 'mandelbrot'], ['Seahorse Valley', 'mandelbrot', 'julia']] as const) {
+    await (await disclosure(page, 'Guided Journeys')).getByRole('button', { name }).click()
+    await group(page, 'View mode').getByRole('button', { name: 'Linked' }).click()
+    for (const set of [moving, resting]) {
+      await expect(page.locator(`canvas[data-set="${set}"]`)).toHaveAttribute('data-frame', full[set])
+      await rendered(page.locator(`canvas[data-set="${set}"]`))
+    }
+    await transport.getByRole('button', { name: 'Play' }).click()
+    await expect(page.locator(`canvas[data-set="${moving}"]`)).not.toHaveAttribute('data-frame', full[moving])
+    await page.waitForTimeout(300)
+    await expect(page.locator(`canvas[data-set="${resting}"]`)).toHaveAttribute('data-frame', full[resting])
+    await transport.getByRole('button', { name: 'Pause' }).click()
+  }
+})
+
+test('keeps the c callout clear of the fullscreen button on a 320px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.addInitScript(() => {
+    const fillText = CanvasRenderingContext2D.prototype.fillText
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
+      if (text.startsWith('c = ')) this.canvas.dataset.callout = `${x},${y},${maxWidth}`
+      fillText.call(this, text, x, y, maxWidth)
+    }
+  })
+  // The default parameter and one next to the button.
+  for (const href of [route, `${route}?jr=0.8&ji=0.9`]) {
+    await page.goto(href)
+    await rendered(mandelbrot(page))
+    const [x, y, width] = (await mandelbrot(page).getAttribute('data-callout'))!.split(',').map(Number)
+    const canvas = (await mandelbrot(page).boundingBox())!
+    const button = (await page.getByRole('button', { name: 'Fullscreen artwork' }).boundingBox())!
+    // The callout box pads the text by 4px on each side and is 17px tall.
+    const callout = { left: canvas.x + x - 4, right: canvas.x + x + width + 4, top: canvas.y + y - 9 }
+    expect(callout.right <= button.x || callout.top >= button.y + button.height, href).toBe(true)
+    expect(callout.left, href).toBeGreaterThanOrEqual(canvas.x)
+  }
+})
+
+test('attaches the canvas wheel listener once rather than on every render', async ({ page }) => {
+  await page.addInitScript(() => {
+    const add = EventTarget.prototype.addEventListener
+    EventTarget.prototype.addEventListener = function (this: EventTarget, ...args: Parameters<typeof add>) {
+      if (args[0] === 'wheel' && this instanceof HTMLCanvasElement) {
+        this.dataset.wheelListeners = String(Number(this.dataset.wheelListeners ?? 0) + 1)
+      }
+      add.apply(this, args)
+    }
+  })
+  await page.goto(route)
+  await rendered(mandelbrot(page))
+  await page.getByRole('spinbutton', { name: 'Max iterations' }).fill('120')
+  await rendered(mandelbrot(page))
+  const center = await at(mandelbrot(page), 0.5, 0.5)
+  await page.mouse.move(center.x, center.y)
+  await page.mouse.wheel(0, -200)
+  await expect.poll(async () => (await cameraOf(mandelbrot(page))).zoom).toBeGreaterThan(1)
+  await expect(mandelbrot(page)).toHaveAttribute('data-wheel-listeners', '1')
+})
+
 test('previews, validates, exports, and cancels wallpapers', async ({ page }) => {
   await page.goto(route)
   await rendered(julia(page))

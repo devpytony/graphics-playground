@@ -135,6 +135,22 @@ test.describe('Complex Plane & Orbits', () => {
     await painted(page.getByRole('img', { name: /^\|z\| against step number/ }))
   })
 
+  test('keeps every control value on one line on phones', async ({ page }) => {
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto(`${orbits}?mode=patience`)
+      const buttons = page.getByRole('table', { name: 'Control values with strict |z| > 2' }).getByRole('button')
+      await expect(buttons).toHaveCount(5)
+      const lines = await buttons.evaluateAll(elements => elements.map(element => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        return range.getClientRects().length
+      }))
+      expect(lines, `${width}px`).toEqual([1, 1, 1, 1, 1])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px`).toBeLessThanOrEqual(width)
+    }
+  })
+
   test('restores shared orbit links and rejects invalid ones', async ({ page }) => {
     await page.goto(`${orbits}?mode=patience&cr=0.26&ci=0&limit=40`)
     await expect(verdict(page)).toHaveText('First strict escape |z| > 2 on step 30')
@@ -222,6 +238,8 @@ test.describe('Nature & Geometry', () => {
     await expect(inspector(page)).toContainText('Perimeter 9.481')
 
     await page.getByRole('checkbox', { name: 'Box Counting grid' }).check()
+    // Box counting always measures the level-5 curve, so the iteration slider would have no effect.
+    await expect(slider(page, 'Koch iteration n')).toBeDisabled()
     for (const [shape, estimate] of [['Line', '0.99'], ['Koch Curve', '1.26'], ['Sierpiński Triangle', '1.58'], ['Filled Square', '2.00']]) {
       await page.getByRole('group', { name: 'Reference shape' }).getByRole('button', { name: shape }).click()
       await expect(inspector(page)).toContainText(`D ≈ ${estimate} from grids 4–64`)
@@ -232,6 +250,44 @@ test.describe('Nature & Geometry', () => {
     await page.getByRole('group', { name: 'Grid boxes per side' }).getByRole('button', { name: '32', exact: true }).click()
     await expect(inspector(page)).toContainText('1,024 occupied boxes')
     expect(await shareUrl(page)).toBe(`${geometry}?tab=koch&iter=4&box=1&shape=square&grid=32`)
+    await page.getByRole('checkbox', { name: 'Box Counting grid' }).uncheck()
+    await expect(slider(page, 'Koch iteration n')).toBeEnabled()
+  })
+
+  test('keeps the Norway fit label clear of the plot edge, axis title, and data points on phones', async ({ page }) => {
+    await page.addInitScript(() => {
+      const { arc, fillText } = CanvasRenderingContext2D.prototype
+      let points: number[][] = []
+      let norway: number[] = []
+      CanvasRenderingContext2D.prototype.arc = function (...args) {
+        if (args[2] === 3.5) points.push([args[0], args[1]])
+        arc.apply(this, args)
+      }
+      CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
+        if (text.startsWith('Norway D = ')) norway = [x, y, maxWidth!]
+        // The axis title is drawn last, so it closes one paint of the plot.
+        if (text === 'log L(s), km') {
+          this.canvas.dataset.layout = JSON.stringify({ norway, title: [x, y, maxWidth], points })
+          points = []
+        }
+        fillText.call(this, text, x, y, maxWidth)
+      }
+    })
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto(geometry)
+      const plot = page.getByRole('img', { name: /^Richardson log-log plot/ })
+      await expect(plot).toHaveAttribute('data-layout', /./)
+      const { norway: [x, y, textWidth], title, points } = JSON.parse((await plot.getAttribute('data-layout'))!)
+      // Label boxes pad the text by 4px on each side and are 17px tall around it.
+      const box = { left: x - 4, right: x + textWidth + 4, top: y - 9, bottom: y + 8 }
+      expect(box.top, `${width}px: below the plot's top edge`).toBeGreaterThan(12)
+      expect(x, `${width}px: right of the axis title`).toBeGreaterThanOrEqual(title[0] + title[2])
+      expect(points.length).toBeGreaterThan(8)
+      const covered = points.filter(([px, py]: number[]) =>
+        px + 3.5 > box.left && px - 3.5 < box.right && py + 3.5 > box.top && py - 3.5 < box.bottom)
+      expect(covered, `${width}px: data points under the label`).toEqual([])
+    }
   })
 
   test('compares three Sierpiński constructions and reproduces a seeded Chaos Game', async ({ page }) => {

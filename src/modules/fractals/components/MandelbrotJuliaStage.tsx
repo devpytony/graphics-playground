@@ -105,7 +105,8 @@ function useCanvasGestures(options: GestureOptions) {
     }
     canvas.addEventListener('wheel', wheel, { passive: false })
     return () => canvas.removeEventListener('wheel', wheel)
-  })
+    // The handler reads only refs, so attaching it once per canvas is enough.
+  }, [])
 
   return {
     ref: element,
@@ -221,7 +222,7 @@ function complexText({ re, im }: Complex, digits = 3): string {
 interface MandelbrotJuliaStageProps {
   state: MandelbrotJuliaState
   shift: ValueStore
-  animating: boolean
+  animating: { mandelbrot: boolean; julia: boolean }
   /** Shows the point `z = c` on the Julia canvas, for Misiurewicz similarity. */
   markJuliaC: boolean
   onPickC: (c: Complex) => void
@@ -289,7 +290,7 @@ export function MandelbrotJuliaStage({ state, shift, animating, markJuliaC, onPi
           set="mandelbrot"
           state={state}
           shift={shift}
-          animating={animating}
+          animating={animating.mandelbrot}
           onFrame={onFrame}
           caption="Mandelbrot"
           detail={mandelbrotPicks ? 'pick c' : undefined}
@@ -312,7 +313,7 @@ export function MandelbrotJuliaStage({ state, shift, animating, markJuliaC, onPi
           set="julia"
           state={state}
           shift={shift}
-          animating={animating}
+          animating={animating.julia}
           onFrame={onFrame}
           caption="Filled Julia"
           detail="z₀ varies"

@@ -73,6 +73,14 @@ describe('adjacent-pixel precision probe', () => {
   it('reports the spacing of representable numbers', () => {
     expect(ulp(seahorse.cx, 'f64')).toBe(2 ** -53)
     expect(ulp(seahorse.cx, 'f32')).toBe(2 ** -24)
+    expect(ulp(1, 'f64')).toBe(2 ** -52)
+    expect(ulp(-1, 'f32')).toBe(2 ** -23)
+  })
+
+  it('never underflows to 0 at zero or in the subnormal range', () => {
+    for (const value of [0, -0, 2 ** -140]) expect(ulp(value, 'f32')).toBe(2 ** -149)
+    for (const value of [0, -0, Number.MIN_VALUE, 2 ** -1040]) expect(ulp(value, 'f64')).toBe(Number.MIN_VALUE)
+    expect(Math.fround(ulp(0, 'f32'))).toBeGreaterThan(0)
   })
 })
 

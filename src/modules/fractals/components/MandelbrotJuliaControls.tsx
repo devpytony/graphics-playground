@@ -53,7 +53,7 @@ export function MandelbrotJuliaControls({
         </select>
       </label>
       <Slider
-        label="Palette shift" value={state.shift} min={0} max={0.999} step={0.001}
+        label="Palette shift" value={state.shift} min={0} max={0.999} step={0.001} disabled={state.color === 'bw'}
         onChange={shift => onChange({ shift })} format={value => value.toFixed(3)}
       />
       <label className="fractal-field">

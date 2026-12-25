@@ -88,7 +88,7 @@ export function GeometryControls({ state, onTab, onChange, onMode }: GeometryCon
       {state.tab === 'koch' && (
         <>
           <Slider
-            label="Koch iteration n" value={state.iterations} min={0} max={KOCH_MAX_ITERATION} step={1}
+            label="Koch iteration n" value={state.iterations} min={0} max={KOCH_MAX_ITERATION} step={1} disabled={state.boxCounting}
             onChange={iterations => onChange({ iterations })}
           />
           <label className="fractal-toggle">

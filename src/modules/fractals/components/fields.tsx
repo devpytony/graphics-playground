@@ -56,18 +56,19 @@ interface SliderProps {
   min: number
   max: number
   step: number
+  disabled?: boolean
   onChange: (value: number) => void
   format?: (value: number) => string
 }
 
-export function Slider({ label, value, min, max, step, onChange, format = String }: SliderProps) {
+export function Slider({ label, value, min, max, step, disabled, onChange, format = String }: SliderProps) {
   const id = useId()
   return (
     <div className="fractal-slider">
       <label htmlFor={id}>{label}</label>
       <output htmlFor={id}>{format(value)}</output>
       <input
-        id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={format(value)}
+        id={id} type="range" min={min} max={max} step={step} value={value} disabled={disabled} aria-valuetext={format(value)}
         onChange={event => onChange(event.currentTarget.valueAsNumber)}
       />
     </div>

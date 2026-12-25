@@ -67,6 +67,8 @@ function PrecisionPanel({ state, set, frame }: { state: MandelbrotJuliaState; se
   const probe = probes[state.precision]
   const label = state.precision === 'f64' ? 'Float64' : 'Float32'
   const stats = frame?.stats
+  // At Re = 0 the spacing is subnormal, so report it at the outermost probed column instead.
+  const refRe = camera.cx === 0 ? probe.coordinates[probe.coordinates.length - 1] : camera.cx
   return (
     <section className="fractal-inspector" aria-label="Precision Inspector readout">
       <div className="fractal-badges">
@@ -77,8 +79,8 @@ function PrecisionPanel({ state, set, frame }: { state: MandelbrotJuliaState; se
       </div>
       <dl className="fractal-metrics">
         <div><dt>Pixel step Δx</dt><dd>{exponent(probe.pixelStep)}</dd></div>
-        <div><dt>ULP at Re · Float64</dt><dd>{exponent(ulp(camera.cx, 'f64'))}</dd></div>
-        <div><dt>ULP at Re · Float32</dt><dd>{exponent(ulp(camera.cx, 'f32'))}</dd></div>
+        <div><dt>ULP at Re · Float64</dt><dd>{exponent(ulp(refRe, 'f64'))}</dd></div>
+        <div><dt>ULP at Re · Float32</dt><dd>{exponent(ulp(refRe, 'f32'))}</dd></div>
         <div><dt>Distinct neighbours</dt><dd>Float64 {probes.f64.distinct}/21 · Float32 {probes.f32.distinct}/21</dd></div>
         <div><dt>Render time</dt><dd>{stats ? `${Math.round(stats.elapsedMs)} ms` : '…'}</dd></div>
         <div><dt>Frame</dt><dd>{frame ? `${frame.size.width} × ${frame.size.height} · ${state.iter} iter` : '…'}</dd></div>
@@ -176,9 +178,16 @@ export function FractalMandelbrotJuliaPage() {
 
   const change = useCallback((patch: Partial<MandelbrotJuliaState>) => {
     setError('')
+    let next = patch
     if ('shift' in patch) setCycling(false)
-    setState(current => ({ ...current, ...patch }))
-  }, [])
+    // B&W has no palette to cycle, so an active cycle stops and keeps the phase it reached.
+    if (patch.color === 'bw' && active.current.cycling) {
+      active.current.cycling = false
+      setCycling(false)
+      next = { ...patch, shift: round(shift.get(), 3) % 1 }
+    }
+    setState(current => ({ ...current, ...next }))
+  }, [shift])
 
   const setC = useCallback((c: Complex) => {
     setError('')
@@ -292,7 +301,10 @@ export function FractalMandelbrotJuliaPage() {
             <MandelbrotJuliaStage
               state={state}
               shift={shift}
-              animating={journeyPlaying || animatingC}
+              animating={{
+                mandelbrot: journeyPlaying && journey?.set === 'mandelbrot',
+                julia: animatingC || (journeyPlaying && journey?.set === 'julia'),
+              }}
               markJuliaC={misiurewicz}
               onPickC={setC}
               onCamera={setCamera}

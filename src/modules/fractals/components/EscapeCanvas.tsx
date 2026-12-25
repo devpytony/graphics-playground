@@ -63,9 +63,11 @@ function drawMarker(context: CanvasRenderingContext2D, scene: EscapeScene, size:
   context.arc(x, y, 6, 0, 2 * Math.PI)
   context.stroke()
   if (marker.label) {
-    // Near the top the callout goes below the point, clear of the fullscreen button; the bottom strip holds the caption.
+    // Near the top the callout goes below the point; the bottom strip holds the caption.
     const labelY = y < 64 ? y + 27 : y - 10
-    drawLabel(context, marker.label, x + 10, labelY, { width: size.width, height: size.height - 28 }, '#ffc284')
+    // In the top band it also stays left of the fullscreen button.
+    const width = labelY - 17 < 56 ? Math.max(80, size.width - 56) : size.width
+    drawLabel(context, marker.label, x + 10, labelY, { width, height: size.height - 28 }, '#ffc284')
   }
   context.restore()
 }

@@ -128,7 +128,8 @@ export function RichardsonPlot({ series, ruler }: {
     const xMax = Math.log(1 / 2)
     const values = series.flatMap(({ fit: richardson, walk }) => [walk.totalKm, ...richardson.samples.map(sample => sample.totalKm)])
     const yMin = Math.log(Math.min(...values) * 0.85)
-    const yMax = Math.log(Math.max(...values) * 1.15)
+    // The extra headroom keeps the fit labels off the finest-ruler data points.
+    const yMax = Math.log(Math.max(...values) * 1.4)
     const x = (s: number) => left + (Math.log(1 / s) - xMin) / (xMax - xMin) * (right - left)
     const y = (length: number) => bottom - (Math.log(length) - yMin) / (yMax - yMin) * (bottom - top)
     context.strokeStyle = AXIS
@@ -180,7 +181,9 @@ export function RichardsonPlot({ series, ruler }: {
       }
       context.fillStyle = color
       context.fillRect(x(ruler) - 4, y(walk.totalKm) - 4, 8, 8)
-      drawLabel(context, `${contour.name} D = ${richardson.dimension.toFixed(3)}`, right - 150, y(line(4)) - 8, size, color)
+      // Below the top edge and, on narrow plots, right of the axis title.
+      const labelX = Math.max(left + 100, right - 150)
+      drawLabel(context, `${contour.name} D = ${richardson.dimension.toFixed(3)}`, labelX, Math.max(top + 18, y(line(4)) - 8), size, color)
     }
     drawLabel(context, 'log L(s), km', left + 4, top + 14, size, MUTED)
   }

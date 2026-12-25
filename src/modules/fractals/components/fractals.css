@@ -154,7 +154,7 @@
 .fractal-table caption { padding-bottom: .3rem; color: var(--muted); text-align: left; }
 .fractal-table th, .fractal-table td { padding: .15rem .35rem; border-bottom: 1px solid var(--border-container); text-align: left; overflow-wrap: anywhere; }
 .fractal-table thead th { color: var(--muted); font-weight: 400; }
-.fractal-table tbody th .button { justify-content: flex-start; width: 100%; overflow-wrap: anywhere; white-space: normal; }
+.fractal-table tbody th .button { justify-content: flex-start; width: 100%; overflow-wrap: normal; white-space: nowrap; }
 .fractal-table .button[aria-pressed='true'] { background: var(--active-surface); color: var(--accent); border-color: var(--accent); }
 .transport.raster-transport { min-width: 0; }
 .workbench:has(.fractal-stage) .timeline { flex-wrap: wrap; }
