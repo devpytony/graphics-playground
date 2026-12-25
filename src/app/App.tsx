@@ -14,6 +14,9 @@ const ThreeDCameraPage = lazy(() => import('../pages/ThreeDCameraPage').then(mod
 const ThreeDVisibilityPage = lazy(() => import('../pages/ThreeDVisibilityPage').then(module => ({ default: module.ThreeDVisibilityPage })))
 const ThreeDPipelinePage = lazy(() => import('../pages/ThreeDPipelinePage').then(module => ({ default: module.ThreeDPipelinePage })))
 const ThreeDScenesPage = lazy(() => import('../pages/ThreeDScenesPage').then(module => ({ default: module.ThreeDScenesPage })))
+const FractalMandelbrotJuliaPage = lazy(() => import('../pages/FractalMandelbrotJuliaPage').then(module => ({ default: module.FractalMandelbrotJuliaPage })))
+const FractalOrbitsPage = lazy(() => import('../pages/FractalOrbitsPage').then(module => ({ default: module.FractalOrbitsPage })))
+const FractalGeometryPage = lazy(() => import('../pages/FractalGeometryPage').then(module => ({ default: module.FractalGeometryPage })))
 
 const titles: Record<string, string> = {
   '/': 'Graphics Playground',
@@ -27,6 +30,9 @@ const titles: Record<string, string> = {
   '/3d/visibility': 'Visibility & Rasterization',
   '/3d/pipeline': 'Rendering Pipeline',
   '/3d/scenes': '3D Compositions',
+  '/fractals/mandelbrot-julia': 'Mandelbrot & Julia',
+  '/fractals/orbits': 'Complex Plane & Orbits',
+  '/fractals/geometry': 'Nature & Geometry',
   '/gallery': 'Gallery',
   '/about': 'About Graphics Playground',
 }
@@ -35,6 +41,7 @@ const familyRedirects: Record<string, string> = {
   '/curves': '/experiments#curves',
   '/rasterization': '/experiments#rasterization',
   '/3d': '/experiments#3d',
+  '/fractals': '/experiments#fractals',
 }
 
 export const repositoryUrl = 'https://github.com/devpytony/graphics-playground'
@@ -43,7 +50,7 @@ export function App() {
   const { pathname, search, hash } = useLocation()
   const navigation = useNavigationType()
   const path = pathname.replace(/\/+$/, '') || '/'
-  const inExperiments = path === '/experiments' || /^\/(curves|rasterization|3d)(\/|$)/.test(path)
+  const inExperiments = path === '/experiments' || /^\/(curves|rasterization|3d|fractals)(\/|$)/.test(path)
 
   useEffect(() => {
     if (path in familyRedirects) return
@@ -97,6 +104,9 @@ export function App() {
             <Route path="/3d/visibility" element={<ThreeDVisibilityPage key={search} />} />
             <Route path="/3d/pipeline" element={<ThreeDPipelinePage key={search} />} />
             <Route path="/3d/scenes" element={<ThreeDScenesPage key={search} />} />
+            <Route path="/fractals/mandelbrot-julia" element={<FractalMandelbrotJuliaPage key={search} />} />
+            <Route path="/fractals/orbits" element={<FractalOrbitsPage key={search} />} />
+            <Route path="/fractals/geometry" element={<FractalGeometryPage key={search} />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<section className="panel page-panel">

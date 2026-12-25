@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CurveCanvas } from '../components/CurveCanvas'
-import { UpcomingExperimentCards } from '../components/ExperimentCatalog'
 import { createSamplingPlan } from '../modules/curves/algorithms/sampling'
 import { curatedPresets } from '../modules/curves/presets'
 import { curveUrl } from '../modules/curves/sharing'
+import { LazyFractalCatalogPreview } from '../modules/fractals/components/LazyFractalShowcasePreviews'
+import type { FractalCatalogCard } from '../modules/fractals/components/FractalShowcasePreviews'
 import { LazyCubeWavePreview, LazyThreeDCatalogPreview } from '../modules/graphics3d/components/LazyShowcasePreviews'
 import type { ThreeDCatalogWorkbench } from '../modules/graphics3d/components/ThreeDShowcasePreviews'
 import { RasterPreviewCanvas } from '../modules/rasterization/components/RasterPreviewCanvas'
@@ -109,6 +110,42 @@ const threeDCards: ExperimentCard[] = [
   },
 ]
 
+const fractalCards: ExperimentCard[] = ([
+  {
+    card: 'mandelbrot-julia',
+    name: 'Mandelbrot & Julia',
+    href: '/fractals/mandelbrot-julia',
+    preview: 'University Coursework',
+    description: 'Pick c on the Mandelbrot set, watch its Julia set, take guided zooms, and find where floating point breaks.',
+    featured: true,
+  },
+  {
+    card: 'orbits',
+    name: 'Complex Plane & Orbits',
+    href: '/fractals/orbits',
+    preview: 'Orbit Spiral',
+    description: 'Turn, square, and iterate complex numbers, then test your patience at the cusp.',
+  },
+  {
+    card: 'geometry',
+    name: 'Nature & Geometry',
+    href: '/fractals/geometry',
+    preview: 'Barnsley Fern',
+    description: 'Measure coastlines, grow Koch snowflakes and ferns, and build one triangle three ways.',
+  },
+] satisfies { card: FractalCatalogCard; name: string; href: string; preview: string; description: string; featured?: boolean }[])
+  .map(({ card, preview, ...rest }) => ({
+    ...rest,
+    artwork: (
+      <div
+        className={`artwork-stage curve-catalog-artwork fractal-catalog-artwork${card === 'mandelbrot-julia' ? ' fractal-featured-artwork' : ''}`}
+        aria-hidden="true"
+      >
+        <LazyFractalCatalogPreview card={card} label={`${preview} artwork`} />
+      </div>
+    ),
+  }))
+
 const families = [
   {
     id: 'curves',
@@ -130,6 +167,13 @@ const families = [
     title: '3D Graphics',
     description: 'Build a cube from vertices, edges, and faces, then follow it through the camera to the screen.',
     cards: threeDCards,
+  },
+  {
+    id: 'fractals',
+    icon: '❋',
+    title: 'Fractal Explorer',
+    description: 'See how one small rule repeats across scales, and where computers run out of precision.',
+    cards: fractalCards,
   },
 ]
 
@@ -173,15 +217,6 @@ export function ExperimentsPage() {
           </div>
         </section>
       ))}
-      <section className="experiment-family" id="coming-next" aria-labelledby="coming-next-title">
-        <div className="experiment-family-heading">
-          <h2 id="coming-next-title">Coming next</h2>
-          <p className="muted">More experiments are on the way.</p>
-        </div>
-        <div className="catalog-grid curve-grid">
-          <UpcomingExperimentCards />
-        </div>
-      </section>
     </section>
   )
 }

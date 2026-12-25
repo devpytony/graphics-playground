@@ -6,6 +6,8 @@ import { useCurveAnimation, useReducedMotion } from '../components/useCurveAnima
 import { createSamplingPlan } from '../modules/curves/algorithms/sampling'
 import { curatedPresets } from '../modules/curves/presets'
 import { curveUrl } from '../modules/curves/sharing'
+import { LazyFractalShowcasePreview } from '../modules/fractals/components/LazyFractalShowcasePreviews'
+import { escapeShowcaseSettings, homeFractalShowcases } from '../modules/fractals/showcase'
 import { LazyCompositionPreview } from '../modules/graphics3d/components/LazyShowcasePreviews'
 import { useViewportWidth } from '../modules/graphics3d/components/useViewportWidth'
 import { ShowcaseCycleController, type ShowcaseCyclePhase } from '../modules/graphics3d/playback/showcaseCycle'
@@ -26,11 +28,14 @@ const [aurora, goldenOrbit, sakura, prism] = curatedPresets.slice(0, 4).map(pres
 }))
 const [stringArt, trapezoidClip] = rasterShowcases.map(showcase => ({ kind: 'raster' as const, ...showcase }))
 const [cubeWave, infiniteTunnel] = homeThreeDShowcases.map(showcase => ({ kind: 'three-d' as const, ...showcase }))
-const featured = [aurora, cubeWave, stringArt, goldenOrbit, infiniteTunnel, trapezoidClip, sakura, prism]
+const [seahorse, juliaSpiral] = homeFractalShowcases.map(showcase => ({ kind: 'fractal' as const, ...showcase }))
+const featured = [aurora, seahorse, cubeWave, stringArt, goldenOrbit, juliaSpiral, infiniteTunnel, trapezoidClip, sakura, prism]
 
 type Showcase = (typeof featured)[number]
 type RasterItem = Extract<Showcase, { kind: 'raster' }>
-type ThreeDItem = Extract<Showcase, { kind: 'three-d' }>
+type CycleItem = Extract<Showcase, { kind: 'three-d' | 'fractal' }>
+
+const FRACTAL_SHOWCASE_CYCLE_MS = 5000
 
 function subscribeVisibility(listener: () => void) {
   document.addEventListener('visibilitychange', listener)
@@ -66,10 +71,11 @@ function useRasterPlayback(item: RasterItem | null, startPlaying: boolean, visib
   return { controller, state }
 }
 
-function useThreeDPlayback(item: ThreeDItem | null, startPlaying: boolean, visible: boolean) {
-  // Each 3D composition runs one timed cycle on a fresh clock; React only follows its phase, the canvas reads `t` per frame.
+function useCyclePlayback(item: CycleItem | null, startPlaying: boolean, visible: boolean) {
+  // Each 3D or fractal item runs one timed cycle on a fresh clock; React only follows its phase, the canvas reads `t`.
   const controller = useMemo(() => item && ShowcaseCycleController.withBrowserClock(
-    THREE_D_SHOWCASE_CYCLE_MS / 1000, { stillTime: item.stillTime, playing: startPlaying },
+    (item.kind === 'three-d' ? THREE_D_SHOWCASE_CYCLE_MS : FRACTAL_SHOWCASE_CYCLE_MS) / 1000,
+    { stillTime: item.kind === 'three-d' ? item.stillTime : 0, playing: startPlaying },
   ), [item])
   const phase = useSyncExternalStore(controller?.subscribe ?? subscribeNothing, controller ? () => controller.getSnapshot().phase : noPhase)
 
@@ -89,14 +95,18 @@ function LiveExperimentPreview() {
   const viewportWidth = useViewportWidth()
   const curveItem = item.kind === 'curve' ? item : null
   const threeDItem = item.kind === 'three-d' ? item : null
+  const fractalItem = item.kind === 'fractal' ? item : null
   const curve = useCurveAnimation(curveItem?.plan ?? aurora.plan, curveItem !== null)
   const raster = useRasterPlayback(item.kind === 'raster' ? item : null, !reducedMotion && shouldPlay, visible)
-  const threeD = useThreeDPlayback(threeDItem, !reducedMotion && shouldPlay, visible)
-  const player = curveItem ? curve.controller : raster.controller ?? threeD.controller
-  const phase = curveItem ? curve.state.phase : raster.state?.phase ?? threeD.phase ?? 'completed'
+  const cycle = useCyclePlayback(threeDItem ?? fractalItem, !reducedMotion && shouldPlay, visible)
+  const player = curveItem ? curve.controller : raster.controller ?? cycle.controller
+  const phase = curveItem ? curve.state.phase : raster.state?.phase ?? cycle.phase ?? 'completed'
   const canPause = shouldPlay && !(reducedMotion && phase === 'completed')
-  const running = threeDItem ? 'Animating' : item.kind === 'raster' && item.category === 'Line Clipping' ? 'Clipping' : 'Drawing'
+  const running = threeDItem || fractalItem ? 'Animating' : item.kind === 'raster' && item.category === 'Line Clipping' ? 'Clipping' : 'Drawing'
   const phaseLabel = phase === 'completed' ? 'Finished' : phase === 'running' ? running : 'Paused'
+  const settings = item.kind === 'raster' ? item.settings
+    : threeDItem ? compositionSettings(threeDItem.state, viewportWidth)
+      : fractalItem?.preview.kind === 'escape' ? escapeShowcaseSettings(fractalItem.preview.state) : []
 
   useLayoutEffect(() => {
     // A curve reached with Next preview while paused is shown complete instead of starting to draw.
@@ -146,8 +156,13 @@ function LiveExperimentPreview() {
             />
           ) : item.kind === 'raster' ? (
             <RasterPreviewCanvas scene={item.scene} step={raster.state?.step} label={`${item.name} artwork`} />
-          ) : threeDItem && (
-            <LazyCompositionPreview showcase={threeDItem} label={`${item.name} artwork`} cycle={threeD.controller} />
+          ) : threeDItem ? (
+            <LazyCompositionPreview showcase={threeDItem} label={`${item.name} artwork`} cycle={cycle.controller} />
+          ) : fractalItem && (
+            <LazyFractalShowcasePreview
+              key={fractalItem.id} showcase={fractalItem} label={`${item.name} artwork`} cycle={cycle.controller}
+              cycleSeconds={FRACTAL_SHOWCASE_CYCLE_MS / 1000}
+            />
           )}
         </Link>
         <div className="live-parameters">
@@ -166,7 +181,7 @@ function LiveExperimentPreview() {
                   <dd>{(curveItem.plan.totalSteps ?? curveItem.plan.samplesPerRevolution) / curveItem.plan.samplesPerRevolution}</dd>
                 </div>
               </>
-            ) : (item.kind === 'raster' ? item.settings : threeDItem ? compositionSettings(threeDItem.state, viewportWidth) : []).map(({ label, value }) => (
+            ) : settings.map(({ label, value }) => (
               <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
             ))}
           </dl>
@@ -188,7 +203,7 @@ export function HomePage() {
     <>
       <details className="disclosure home-intro">
         <summary>About the project <span>· Where mathematics becomes art.</span></summary>
-        <p>Explore mathematical curves, see how lines become pixels, and follow a cube from vertices to the screen. Watch each experiment take shape, and turn curves into artwork of your own.</p>
+        <p>Explore mathematical curves, see how lines become pixels, follow a cube from vertices to the screen, and zoom into fractals. Watch each experiment take shape, and turn curves and fractals into artwork of your own.</p>
       </details>
       <LiveExperimentPreview />
       <ExperimentCatalog />

@@ -35,18 +35,18 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
   - Clicking `Mandelbrot & Julia`, `Orbits`, or `Geometry` in the header switcher always opens each workbench in its clean curated default preset.
   - Explicit action links transfer exact coordinates via canonical URL parameters:
     - On `/fractals/mandelbrot-julia`, `Inspect Orbit →` opens `/fractals/orbits?mode=orbit&cr=<jr>&ci=<ji>` for the active parameter `c` (or hovered/pinned Mandelbrot point).
-    - On `/fractals/orbits`, `Open in Mandelbrot & Julia →` opens `/fractals/mandelbrot-julia?view=linked&jr=<cr>&ji=<ci>` centered on that same `c`.
+    - On `/fractals/orbits`, `Open in Mandelbrot & Julia →` opens `/fractals/mandelbrot-julia?view=linked&cx=<cr>&cy=<ci>&jr=<cr>&ji=<ci>`, with the Mandelbrot camera centered on that same `c`.
 - **Home `Live experiment` and `/gallery` Integration:**
   - Pin `Aurora` at index `0` of Home `Live experiment` and interleave all four modules in a 10-item rotation:
     `[Aurora, Seahorse Valley, Cube Wave, String Art, Golden Orbit, Julia Spiral, Infinite Tunnel, Trapezoid Clip, Sakura, Prism]`.
   - Both fractal Home items (`Seahorse Valley` and `Julia Spiral`) render through the pure escape-time engine into a lightweight `LazyFractalShowcasePreview` canvas, running one timed `5,000 ms` cycle (smoothly shifting palette phase `0 → 1` on `Seahorse Valley`, and gently orbiting `c` or shifting palette phase on `Julia Spiral`) with 4 parameter rows (`Set`, `Center / c`, `Zoom / Iter`, `Palette`), pausing on `Pause preview` / `document.hidden`, and showing a static curated frame under `prefers-reduced-motion: reduce` with `Play preview` opt-in.
-  - Append 6 curated Fractal Explorer presets to `/gallery` `Curated presets` (24 cards total, caption `Fractal Explorer`), each rendered lazily via `IntersectionObserver`:
+  - Append 6 curated Fractal Explorer presets to `/gallery` `Curated presets` (24 cards total, caption `Fractal Explorer`), each rendered lazily via `IntersectionObserver`. Hrefs use the canonical serializer (defaults omitted), so they match the destination's `Share` field; links that spell out defaults still parse to the same state:
     1. `Koch Snowflake` → `/fractals/geometry?tab=koch&iter=4`
-    2. `Barnsley Fern` → `/fractals/geometry?tab=chaos&mode=fern&points=40000&seed=42`
-    3. `Sierpiński Chaos` → `/fractals/geometry?tab=chaos&mode=sierpinski&sview=chaos&points=20000&seed=7`
-    4. `Seahorse Valley` → `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037&cy=0.131825904205&zoom=800&iter=500&color=smooth&palette=oceanic`
-    5. `Douady's Rabbit` → `/fractals/mandelbrot-julia?view=julia&jr=-0.122561&ji=0.744862&iter=300&color=smooth&palette=aurora`
-    6. `Mandelbrot × Julia` → `/fractals/mandelbrot-julia?view=linked&jr=-0.745428&ji=0.113009&iter=300&color=smooth&palette=blue-amber`
+    2. `Barnsley Fern` → `/fractals/geometry?tab=chaos&mode=fern` (40,000 points, seed `42`)
+    3. `Sierpiński Chaos` → `/fractals/geometry?tab=chaos&sview=chaos` (20,000 points, seed `7`)
+    4. `Seahorse Valley` → `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037&cy=0.131825904205&zoom=800&iter=500&palette=oceanic`
+    5. `Douady's Rabbit` → `/fractals/mandelbrot-julia?view=julia`
+    6. `Mandelbrot × Julia` → `/fractals/mandelbrot-julia?jr=-0.745428&ji=0.113009&palette=blue-amber`
 - **Alternative considered:** Adding Fractal Tree and splitting Coastlines, Koch, Box Counting, Sierpiński, and Barnsley Fern into 5 separate top-level routes. Rejected because 8 fractal routes would fragment `/experiments` and bloat OpenSpec; 3 cohesive workbenches keep navigation clean on `320px` viewports and match the scope discipline of Rasterization and 3D Graphics.
 
 ### 2. Escape-Time Kernels, `Float64` / `Float32` Precision, and Smooth Coloring (`engine/escapeTime.ts`, `engine/palettes.ts`)
@@ -69,8 +69,9 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
     - `zoom = 1_000_000` (`dx = 5.83 × 10⁻⁹`): `Float64` yields `21 / 21` distinct coordinates; `Float32` collapses to `3 / 21` distinct coordinates (~10 px wide blocks).
     - `zoom = 200_000_000_000_000` (`2 × 10¹⁴`, `dx = 2.92 × 10⁻¹⁷`): `Float64` collapses to `6 / 21` distinct coordinates, showing the identical IEEE-754 precision wall at 64 bits.
   - **Iteration Budget Telemetry:** Each render returns `{ totalIterations, interiorPixels, pixelCount, worstCaseIterations: pixelCount * maxIter, elapsedMs }`, plus the fixed `4K` reference (`3,840 × 2,160 × 1,000 = 8,294,400,000`) shown in `Precision Inspector`.
+  - **ULP Readout:** `ulp()` never returns `0` (zero and subnormals report the smallest subnormal). When the view centre has `Re = 0` (the default Julia camera), the inspector reports the ULP at the outermost probed column instead.
 - **Coloring Modes & Palettes (`engine/palettes.ts`):**
-  - `bw`: interior `#0c121a`, exterior `#e9edf2` (pure binary membership).
+  - `bw`: interior `#0c121a`, exterior `#e9edf2` (pure binary membership). Palette controls (`Palette`, `Palette shift`, `Interior color`, `Cycle palette`) are disabled, and switching to `bw` stops an active palette cycle at its current phase.
   - `discrete`: interior `interiorColor`, exterior mapped directly from integer `(n / cycle + shift) % 1` so iteration contour bands remain visibly crisp.
   - `smooth`: interior `interiorColor`, exterior mapped from continuous `(nu / cycle + shift) % 1` via smooth cosine/piecewise-sRGB gradient interpolation.
   - Five curated dark-friendly palettes matching `tokens.css`: `oceanic` (deep navy → `#58a8ef` → `#85cefa` → `#e9edf2`), `blue-amber` (`#0c121a` → `#58a8ef` → `#ffc284` → `#e9edf2`), `aurora` (`#0c121a` → `#45b88a` → `#85cefa` → `#d7bcff`), `ember` (`#0c121a` → `#9b3a4b` → `#ffc284` → `#f0eee9`), and `monochrome` (deep slate to cloud white).
@@ -84,15 +85,16 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
     1. **Pass 1 (`scale = 0.25`, `1/16` pixel count):** completes in `< 8 ms` for instant feedback while dragging `c`, panning, or zooming.
     2. **Pass 2 (`scale = 0.5`):** intermediate refinement.
     3. **Pass 3 (`scale = 1.0`):** full capped interactive resolution with final `Precision Inspector` metrics.
-  - **Cancellation:** Before posting a new `jobId`, the client marks the prior job superseded and ignores any late messages whose `jobId !== activeJobId`. Inside the worker, long renders slice work into row bands (`32` rows per tick) and check a cancel message between bands (or terminate & respawn the worker if a heavy `maxIter = 5000` render is aborted). When `typeof Worker === 'undefined'` (e.g. Vitest/jsdom), the exact same chunked band loop runs via `setTimeout(0)` with `AbortSignal`.
+  - **Animation:** While a journey or `Animate c` runs, only the canvas whose scene is changing renders single `0.5` frames; the other stays at full resolution.
+  - **Cancellation:** Before posting a new `jobId`, the client marks the prior job superseded and ignores any late messages whose `jobId !== activeJobId`. Inside the worker, long renders are time-sliced into short row bands (about `12 ms` each, so high `maxIter` cannot stall the queue) and check for a cancel message between rows and after every slice; a channel-message yield lets cancels arrive without `setTimeout` clamping. When `typeof Worker === 'undefined'` (e.g. Vitest), or the worker fails to load, the exact same pass loop (`engine/progressive.ts`) runs on the main thread, yielding via `setTimeout(0)`. Exports abort through an `AbortSignal`.
   - **Linked-Mode Pointer Ergonomics:**
-    - Desktop: moving or dragging with primary button on the left Mandelbrot canvas updates `c` live (Pass 1 per `requestAnimationFrame`, full Pass 3 after `90 ms` settle or pointer-up). Wheel zoom zooms toward the cursor; holding `Shift + drag` (or toggling `Lock c (Zoom Mode)`) pans Mandelbrot without moving `c`.
+    - Desktop: pressing or dragging with the primary button on the left Mandelbrot canvas updates `c` live; progressive cancellation gives a coarse pass per update and completes the full pass as soon as the pointer rests. Wheel zoom zooms toward the cursor; holding `Shift + drag` (or toggling `Lock c (Zoom Mode)`) pans Mandelbrot without moving `c`.
     - Mobile / Touch: tapping Mandelbrot sets `c`; toggling the `>= 44px` `Lock c (Zoom Mode)` button switches drags and `+ / −` zoom buttons cleanly between moving `c` and panning/zooming. Right Julia canvas always supports independent pan/zoom while sharing `c`.
     - Double-click / `+` / `−` / keyboard zoom buttons (`Zoom in 2×`, `Zoom out 2×`, `Reset view`) ensure full keyboard accessibility without requiring a scroll wheel.
 - **PNG Wallpaper Studio (`export/fractalWallpaper.ts`, `components/FractalWallpaperStudio.tsx`):**
   - Reuses `wallpaperSizes` (`Phone 1290×2796`, `Tablet 2360×1640`, `Desktop 3840×2160`, `Square 2160×2160`), `wallpaperLimits` (`maxDimension = 4096`, `maxPixels = 16_000_000`), `downloadBlob`, and `exportTools.css` `<dialog>` modal layout from `src/core/export/wallpaper.ts`.
   - In `Linked` mode, lets the visitor choose export target `Julia` *(default)* or `Mandelbrot`; in solo modes exports the active view.
-  - Renders a live scaled preview (`maxSide = 720`) matching exact aspect ratio and active coloring/palette/iterations, then runs cancellable band-by-band off-thread PNG rendering (`AbortController` + progress `%` + `Cancel` button) and downloads a watermark-free `image/png` file (`fractal-mandelbrot.png` or `fractal-julia.png`). Intentionally omits SVG export since escape-time fractals are pixel-sampled raster fields.
+  - Renders a live scaled preview (`maxSide = 720`) matching exact aspect ratio and active coloring/palette/iterations. The export keeps the on-screen centre and widens the framing just enough to contain the whole visible view at the output aspect ratio. It then runs cancellable band-by-band off-thread PNG rendering (`AbortController` + progress `%` + `Cancel` button) and downloads a watermark-free `image/png` file (`fractal-mandelbrot.png` or `fractal-julia.png`). Intentionally omits SVG export since escape-time fractals are pixel-sampled raster fields.
 
 ### 4. Guided Journeys & Playback (`presets.ts`, `playback/`)
 
@@ -102,8 +104,9 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
     2. `Elephant Valley`: Mandelbrot `(cx = 0.275, cy = 0.006, zoom: 1 → 80, iter: 400, smooth, ember)`
     3. `Double Spiral`: Mandelbrot `(cx = -0.745428, cy = 0.113009, zoom: 1 → 1200, iter: 500, smooth, aurora)`
     4. `Mini Mandelbrot`: Mandelbrot `(cx = -1.7685, cy = 0.0, zoom: 1 → 35, iter: 400, smooth, blue-amber)`
-    5. `Julia Rabbit`: Linked/Julia `(jr = -0.122561, ji = 0.744862, zoom: 1 → 4.5, iter: 300, smooth, aurora)`
-    6. `Julia Dragon`: Linked/Julia `(jr = -0.8, ji = 0.156, zoom: 1 → 5, iter: 350, smooth, ember)`
+    5. `Julia Rabbit`: Julia view `(jr = -0.122561, ji = 0.744862, zoom: 1 → 4.5, iter: 300, smooth, aurora)`
+    6. `Julia Dragon`: Julia view `(jr = -0.8, ji = 0.156, zoom: 1 → 5, iter: 350, smooth, ember)`
+  - Julia journeys zoom into the boundary rather than the solid interior: their destination centre is the repelling fixed point `z = (1 − √(1 − 4c)) / 2`. A Mandelbrot journey switches to the `Mandelbrot` view and a Julia journey to the `Julia` view.
   - Plus two linked boundary-mirror presets:
     - `Misiurewicz Spiral`: `Linked`, `jr = -0.77568377, ji = 0.13646737`, left Mandelbrot zoomed to `zoom = 250` centered on `c`, right Julia at `zoom = 1` — visually displaying local similarity.
     - `Misiurewicz Antenna`: `Linked`, `jr = -0.10109636, ji = 0.95628651`, left Mandelbrot zoomed to `zoom = 150` centered on `c`.
@@ -126,11 +129,11 @@ See [proposal.md](proposal.md) for motivation and scope, and the delta specifica
   - Bundles verified static metric polylines `(x_km, y_km)` extracted from **Public Domain Natural Earth `1:10m` Coastline (`ne_10m_coastline`)** (source, license, projection, and exact WGS-84 endpoints recorded in `public/notices.txt` and `Mathematical Insight`):
     - **Georgia (Black Sea):** Sarpi `(41.52°N, 41.55°E)` → Psou `(43.39°N, 40.01°E)`, straight-line chord `~243 km`.
     - **Norway (Western Fjords):** Bergen `(60.39°N, 5.32°E)` → Ålesund `(62.47°N, 6.15°E)`, straight-line chord `~236 km`.
-  - **Divider-Walk Algorithm (`measureCoastline`):** Starting at vertex `0`, steps forward along consecutive polyline segments to find the exact circle-segment intersection at Euclidean distance `s` from the current divider point; repeats until no forward intersection exists, adding the final straight-line `remainder` distance to the terminal endpoint (`totalKm = steps * s + remainderKm`).
-  - **Resolution Floor & Richardson Plot:** Computes median polyline segment spacing `medianSegKm` and resolution floor `sMinKm = Math.max(2, 2 * medianSegKm)`. Evaluates canonical scales `[100, 60, 40, 25, 15, 10, 6, 4]` km, draws a synchronized side-by-side map view (or focused single-coast view on `< 480px`) plus a live log-log plot (`log(1/s)` vs `log(L(s))`) displaying OLS Richardson dimension `D = 1 + slope` computed strictly over valid scales `s >= sMinKm`. When the visitor drags the ruler slider below `sMinKm`, shows an explicit badge `"Map resolution limit reached — below ~<sMinKm> km this contour has no finer detail"`.
+  - **Divider-Walk Algorithm (`measureCoastline`):** Starting at vertex `0`, steps forward along consecutive polyline segments to find the exact circle-segment intersection at Euclidean distance `s` from the current divider point; repeats until no forward intersection exists, adding the final straight-line `remainder` distance to the terminal endpoint (`totalKm = steps * s + remainderKm`). The walk is kept faithful: because each value depends on where the steps land, totals grow across the canonical ruler scales but may fluctuate between neighbouring intermediate rulers (notably across Norway's fjord mouths), which the inspector states.
+  - **Resolution Floor & Richardson Plot:** Computes median polyline segment spacing `medianSegKm` and resolution floor `sMinKm = Math.max(2, 2 * medianSegKm)`. Evaluates canonical scales `[100, 60, 40, 25, 15, 10, 6, 4]` km, draws synchronized side-by-side maps at one shared kilometre scale at every width (both contours are taller than wide, so two columns stay legible on phones; `Georgia only` / `Norway only` give a focused view) plus a live log-log plot (`log(1/s)` vs `log(L(s))`) displaying OLS Richardson dimension `D = 1 + slope` computed strictly over valid scales `s >= sMinKm`. When the visitor drags the ruler slider below `sMinKm`, shows an explicit badge `"Map resolution limit reached — below ~<sMinKm> km this contour has no finer detail"`.
 - **Tab 2 — `Koch & Box Counting` (`geometry/koch.ts`, `geometry/boxCounting.ts`):**
   - **Koch Snowflake (`n ∈ 0..5`):** Exact deterministic subdivision from unit equilateral triangle (`3 × 4ⁿ` segments: `3, 12, 48, 192, 768, 3,072`; perimeter `3 × (4/3)ⁿ`; area `A₀ × (1 + (3/5)(1 − (4/9)ⁿ))`, approaching `(8/5) A₀` asymptotically).
-  - **Box Counting (`shape ∈ {'line', 'koch', 'sierpinski', 'square'}`, `gridN ∈ {4, 8, 16, 32, 64}`):** Pure analytical segment/triangle box-intersection counter (exact Liang–Barsky segment-AABB intersection for `Line` and `Koch Curve` at `n = 5`, triangle-AABB intersection for `Sierpiński Triangle` at depth `6`, full interior occupancy for `Square`) so counts are 100% deterministic and resolution-independent. Computes multi-scale OLS log-log slope over `N ∈ {4, 8, 16, 32, 64}` and displays measured `D_est` beside theoretical `D` (`1.00`, `1.26`, `1.58`, `2.00`).
+  - **Box Counting (`shape ∈ {'line', 'koch', 'sierpinski', 'square'}`, `gridN ∈ {4, 8, 16, 32, 64}`):** Pure analytical segment/triangle box-intersection counter (exact Liang–Barsky segment-AABB intersection for `Line` and `Koch Curve` at `n = 5`, triangle-AABB intersection for a right-isosceles `Sierpiński Triangle` at depth `6` (the Pascal mod 2 orientation, so counts are exactly `3^k` on `2^k` grids), full interior occupancy for `Square`; grid-line touches never count) so counts are 100% deterministic and resolution-independent. Computes multi-scale OLS log-log slope over `N ∈ {4, 8, 16, 32, 64}` and displays measured `D_est` beside theoretical `D` (`1.00`, `1.26`, `1.58`, `2.00`). The `Koch iteration n` slider is disabled while `Box Counting` is on, because the counter always measures the level-`5` curve.
 - **Tab 3 — `Chaos Game & Fern` (`geometry/ifs.ts`):**
   - Deterministic `Mulberry32` PRNG (`seed ∈ [1, 999999]`, default `seed = 7` for Sierpiński, `seed = 42` for Barnsley Fern) so every random composition is 100% reproducible by share URL.
   - **Sierpiński Mode (`sview ∈ {'compare', 'geometric', 'pascal', 'chaos'}`):**
@@ -151,10 +154,11 @@ Canonical relative URLs strictly validated and capped at `MAX_SHARED_URL_LENGTH 
 |---|---|---|
 | `/fractals/mandelbrot-julia` | `view`: `linked` *(default)*, `mandelbrot`, `julia` | `view`, `cx`, `cy`, `zoom` (Mandelbrot camera), `jx`, `jy`, `jzoom` (Julia camera), `jr`, `ji` (Julia parameter `c`), `iter` (`10..5000`), `color` (`bw\|discrete\|smooth`), `palette` (`oceanic\|blue-amber\|aurora\|ember\|monochrome`), `shift` (`0..1`), `interior` (`#0c121a` hex 6-digit), `prec` (`f64\|f32`), `inspector=1` (Precision Inspector open), `journey` (`seahorse\|elephant\|spiral\|mini\|rabbit\|dragon`), `ju` (`0..1`, paused journey progress), `lock=1` |
 | `/fractals/orbits` | `mode`: `orbit` *(default)*, `complex`, `patience` | `mode`, `zr`, `zi` (for `complex`), `cr`, `ci` (complex parameter `c`), `limit` (`1..100000`), `step` (paused orbit step `0..limit`) |
-| `/fractals/geometry` | `tab`: `coastlines` *(default)*, `koch`, `chaos` | `tab`, `coast` (`both\|georgia\|norway`), `ruler` (`2..100` km), `iter` (`0..5`, Koch), `box=1`, `shape` (`line\|koch\|sierpinski\|square`), `grid` (`4\|8\|16\|32\|64`), `mode` (`sierpinski\|fern`), `sview` (`compare\|geometric\|pascal\|chaos`), `depth` (`0..6`), `rows` (`8\|16\|32\|64`), `verts` (`3..6`), `ratio` (`0.25..0.75`), `rule` (`any\|no-repeat\|no-adjacent`), `points` (`500..60000`), `seed` (`1..999999`), `fcolor` (`vertex\|mono`) |
+| `/fractals/geometry` | `tab`: `coastlines` *(default)*, `koch`, `chaos` | `tab`, `coast` (`both\|georgia\|norway`), `ruler` (`2..100` km), `iter` (`0..5`, Koch), `box=1`, `shape` (`line\|koch\|sierpinski\|square`), `grid` (`4\|8\|16\|32\|64`), `mode` (`sierpinski\|fern`), `sview` (`compare\|geometric\|pascal\|chaos`), `depth` (`0..6`), `rows` (`8\|16\|32\|64`), `verts` (`3..6`), `ratio` (`0.25..0.75`), `rule` (`any\|no-repeat\|no-adjacent`), `points` (`500..60000`), `seed` (`1..999999`), `fcolor` (`vertex\|mono`), `f1`–`f4` (edited fern transforms as `a,b,c,d,e,f,p`, omitted when canonical) |
 
 Codec rules:
-- Coordinate keys (`cx, cy, jx, jy, jr, ji`) preserve up to `15` significant digits so deep `Float64` zoom URLs (`zoom` up to `5e14`) round-trip losslessly; `zoom` / `jzoom` accept finite positive numbers `[0.5, 5e14]` formatted cleanly.
+- Coordinate keys (`cx, cy, jx, jy, jr, ji`, `zr, zi, cr, ci`) are serialized with JavaScript's shortest round-trip representation (at most `17` significant digits), so deep `Float64` zoom URLs (`zoom` up to `5e14`) round-trip losslessly; `zoom` / `jzoom` accept finite positive numbers `[0.5, 5e14]` formatted cleanly.
+- A `journey` link derives that set's camera from `ju` (default `1`, the destination), so combining it with that camera's keys is rejected.
 - `cx`/`cy`, `jx`/`jy`, `jr`/`ji`, `zr`/`zi`, `cr`/`ci` pairs must appear together when present.
 - Canonical serializer omits defaults and keys unused by the active mode/tab and emits keys in deterministic table order.
 
@@ -163,11 +167,11 @@ Codec rules:
 | Experiment | Curated Preset & Canonical URL | Expected Observable Result |
 |---|---|---|
 | **First Screen** | `University Coursework` — `/fractals/mandelbrot-julia` | Linked dual view: Mandelbrot left (`cx=-0.5, cy=0, zoom=1`), Julia right for default `c = -0.122561 + 0.744862i` (*Douady's Rabbit*), crosshair synced, `Lock c` off on desktop, `Inspect Orbit →` and `Wallpaper Studio` available. |
-| **Boundary Transition** | `Fatou Dust` — `/fractals/mandelbrot-julia?jr=0.35&ji=0.35` | `c` sits outside the Mandelbrot boundary; inspector reports escaped `c` and right Julia canvas renders disconnected dust. |
+| **Boundary Transition** | `Fatou Dust` — `/fractals/mandelbrot-julia?jr=0.36&ji=0.36` | `c` sits outside the Mandelbrot boundary (escapes on step `26`); inspector reports escaped `c` and right Julia canvas renders disconnected dust. |
 | **Boundary Mirror** | `Misiurewicz Spiral` — `/fractals/mandelbrot-julia?cx=-0.77568377&cy=0.13646737&zoom=250&jr=-0.77568377&ji=0.13646737&iter=400&color=smooth&palette=aurora` | Left Mandelbrot zoomed `250×` around `c` visually mirrors the spiral geometry of the right Julia set. |
 | **Guided Journeys** | `Seahorse Valley` — `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037&cy=0.131825904205&zoom=800&iter=500&color=smooth&palette=oceanic` | Smooth spirals with `0%` interior; journey pauses immediately on `Pause` or manual zoom; `Elephant Valley`, `Double Spiral`, `Mini Mandelbrot`, `Julia Rabbit`, and `Julia Dragon` reproduce identically. |
 | **Precision Inspector (Float32)** | `Float32 Wall` — `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037159&cy=0.131825904205312&zoom=1000000&iter=600&prec=f32&inspector=1` | `Float32` collapses 21 adjacent horizontal pixels into `<= 5/21` distinct coordinates with obvious blocky artifacts; toggling `Float64` restores `21/21` crisp spirals immediately. |
-| **Precision Inspector (Float64)** | `Float64 Wall` — `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037159&cy=0.131825904205312&zoom=200000000000000&iter=1000&prec=f64&inspector=1` | Pixel step drops below `Float64` `1 ULP` (`~1.11e-16`), visibly collapsing adjacent pixels even in 64-bit IEEE-754 arithmetic. |
+| **Precision Inspector (Float64)** | `Float64 Wall` — `/fractals/mandelbrot-julia?view=mandelbrot&cx=-0.743643887037159&cy=0.131825904205312&zoom=200000000000000&iter=5000&prec=f64&inspector=1` | Pixel step drops below `Float64` `1 ULP` (`~1.11e-16`), visibly collapsing adjacent pixels even in 64-bit IEEE-754 arithmetic. Points here need `~3,000–5,500` iterations to escape, so `iter=1000` would render a solid interior. |
 | **Coloring & Wallpaper** | `Coloring Comparison` — `/fractals/mandelbrot-julia?view=julia&jr=-0.8&ji=0.156&iter=350&color=discrete&palette=ember` | Switching `bw → discrete → smooth` on the locked Julia Dragon frame removes iteration contour bands; `Wallpaper Studio` previews and downloads exact PNG dimensions. |
 | **Complex & Orbits** | `Julia Rabbit Orbit` — `/fractals/orbits?mode=orbit&cr=-0.122561&ci=0.744862` | 2D period-3 triangle inside `|z| = 2`; `c = 0`, `-1`, `1` show fixed point, period-2, and step-3 escape (`|z_3| = 5`). |
 | **Patience Test** | `Patience Test (0.2501)` — `/fractals/orbits?mode=patience&cr=0.2501&ci=0&limit=100` | Reports `"Escape not detected after 100 steps"`; raising limit to `500` reports strict `|z| > 2` escape at step `312` (`N·√(c−0.25) = 3.120`); control presets verify `30`, `312`, `3,140`, `31,414`, and bounded `0.25`. |
@@ -233,17 +237,20 @@ src/
     │   ├── escapeTime.ts (+ escapeTime.test.ts)     # Pure Float64/Float32 kernels, smooth coloring, precision probe
     │   ├── palettes.ts                              # Curated dark-theme palettes & interior color mapping
     │   ├── orbits.ts (+ orbits.test.ts)             # Complex ops, Orbit Explorer, Patience Test
+    │   ├── progressive.ts                           # Time-sliced 3-pass loop shared by worker and fallback
     │   ├── fractalWorker.ts                         # Vite module Web Worker with row-band cancellation
-    │   └── workerClient.ts                          # Progressive 3-pass client + chunked main-thread fallback
+    │   └── workerClient.ts (+ workerClient.test.ts) # jobId client, coalescing, chunked main-thread fallback
     ├── geometry/
     │   ├── coastlineData.ts                         # Bundled Public Domain Natural Earth 1:10m Georgia & Norway km polylines
     │   ├── coastlines.ts                            # Divider walk, resolution floor, Richardson log-log slope
     │   ├── koch.ts                                  # Koch Snowflake subdivision, perimeter & area
     │   ├── boxCounting.ts                           # Analytical box occupancy across 4 reference shapes
+    │   ├── fit.ts                                   # OLS line fit shared by Richardson and Box Counting
     │   ├── ifs.ts                                   # Seeded Mulberry32 PRNG, Sierpinski (3-way) & Barnsley Fern
     │   └── geometry.test.ts
     ├── export/
     │   └── fractalWallpaper.ts (+ fractalWallpaper.test.ts) # PNG Wallpaper Studio renderer reusing core wallpaper constants
+    ├── constants.ts                                 # Limits and catalog data with no compute code (safe for eager pages)
     ├── presets.ts (+ presets.test.ts)               # Curated presets & Guided Journeys
     ├── sharing.ts (+ sharing.test.ts)               # Canonical URL encoder/validator for all 3 routes
     ├── showcase.ts                                  # Home (2) & Gallery (6) showcase descriptors
@@ -254,13 +261,18 @@ src/
         ├── FractalShareTools.tsx
         ├── FractalMathInsight.tsx                   # KaTeX insight panels per workbench
         ├── FractalWallpaperStudio.tsx               # PNG Wallpaper Studio modal reusing exportTools.css
+        ├── hooks.ts                                 # Document visibility and animation-frame loop hooks
         ├── MandelbrotJuliaStage.tsx                 # Linked / solo interactive canvases + crosshair + zoom/pan
         ├── MandelbrotJuliaControls.tsx              # View, Guided Journeys, Precision Inspector, Coloring, Presets
+        ├── EscapeCanvas.tsx                         # Progressive escape-time canvas with recolor-only repaints
+        ├── canvasText.ts, valueStore.ts, fields.tsx # Clamped canvas labels, animation values, form fields
         ├── OrbitsStage.tsx                          # Complex Plane / Orbit Explorer / Patience Test canvas
+        ├── PaintCanvas.tsx                          # DPR-aware 2D canvas that repaints on render and resize
         ├── OrbitsControls.tsx
         ├── GeometryStage.tsx                        # Coastlines / Koch & Box Counting / Chaos Game & Fern canvases
         ├── GeometryControls.tsx
         ├── FractalShowcasePreviews.tsx
         ├── LazyFractalShowcasePreviews.tsx
+        ├── fractalPreview.css
         └── fractals.css
 ```

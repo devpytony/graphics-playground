@@ -12,6 +12,9 @@ const routes = [
   ['/3d/visibility', 'Visibility & Rasterization'],
   ['/3d/pipeline', 'Rendering Pipeline'],
   ['/3d/scenes', '3D Compositions'],
+  ['/fractals/mandelbrot-julia', 'Mandelbrot & Julia'],
+  ['/fractals/orbits', 'Complex Plane & Orbits'],
+  ['/fractals/geometry', 'Nature & Geometry'],
   ['/gallery', 'Gallery'],
   ['/about', 'About Graphics Playground'],
 ] as const;
@@ -23,7 +26,7 @@ for (const [path, title] of routes) {
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
     const experiments = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Experiments' });
-    if (/^\/(experiments|curves|rasterization|3d)/.test(path)) {
+    if (/^\/(experiments|curves|rasterization|3d|fractals)/.test(path)) {
       await expect(experiments).toHaveAttribute('aria-current', 'page');
     } else {
       await expect(experiments).not.toHaveAttribute('aria-current');
@@ -67,39 +70,33 @@ async function expectRenderedPreview(card: Locator) {
   }))).toBe(false);
 }
 
-function expectUpcomingCards(scope: Locator) {
-  return Promise.all([['Fractal Explorer', 'Coming next']].map(async ([name, status]) => {
-    const card = scope.locator('article').filter({ has: scope.page().getByRole('heading', { name, exact: true }) });
-    await expect(card).toContainText(status);
-    await expect(card.getByRole('link')).toHaveCount(0);
-  }));
-}
-
-test('shows catalog availability on /', async ({ page }) => {
+test('shows every experiment family as Available on /', async ({ page }) => {
   await page.goto('/');
   const catalog = page.getByRole('region', { name: 'Experiments', exact: true });
   for (const [name, href] of [
     ['Mathematical Curves', '/experiments#curves'],
     ['Rasterization', '/experiments#rasterization'],
     ['3D Graphics', '/experiments#3d'],
+    ['Fractal Explorer', '/experiments#fractals'],
   ]) {
     const card = catalog.getByRole('link', { name: new RegExp(`^.*${name}`) });
     await expect(card).toHaveAttribute('href', href);
     await expect(card).toContainText('Available');
   }
-  await expectUpcomingCards(catalog);
-  await catalog.getByRole('link', { name: /Rasterization/ }).click();
-  await expect(page).toHaveURL(/\/experiments#rasterization$/);
+  await expect(catalog.getByRole('link')).toHaveCount(4);
+  await expect(catalog.getByRole('article')).toHaveCount(0);
+  await expect(catalog).not.toContainText(/Coming next|Planned/);
+  await catalog.getByRole('link', { name: /Fractal Explorer/ }).click();
+  await expect(page).toHaveURL(/\/experiments#fractals$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Experiments', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Rasterization', exact: true })).toBeInViewport();
-  await expect(catalog.getByRole('article').filter({ hasText: '3D Playground' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: 'Fractal Explorer', exact: true })).toBeInViewport();
 });
 
 test('groups every experiment family into sections on /experiments', async ({ page }) => {
   await page.goto('/experiments');
   const sections = page.locator('main section section');
   await expect(sections.getByRole('heading', { level: 2 }))
-    .toHaveText([/Mathematical Curves$/, /Rasterization$/, /3D Graphics$/, /^Coming next$/]);
+    .toHaveText([/Mathematical Curves$/, /Rasterization$/, /3D Graphics$/, /Fractal Explorer$/]);
   for (const [family, cards] of [
     ['Mathematical Curves', [['Epicycloid', /^\/curves\/epicycloid\?config=/], ['Epitrochoid', /^\/curves\/epitrochoid\?config=/]]],
     ['Rasterization', [['Line Drawing', /^\/rasterization\/line-drawing$/], ['Line Clipping', /^\/rasterization\/line-clipping$/]]],
@@ -110,6 +107,11 @@ test('groups every experiment family into sections on /experiments', async ({ pa
       ['Rendering Pipeline', /^\/3d\/pipeline$/],
       ['3D Compositions', /^\/3d\/scenes$/],
     ]],
+    ['Fractal Explorer', [
+      ['Mandelbrot & Julia', /^\/fractals\/mandelbrot-julia$/],
+      ['Complex Plane & Orbits', /^\/fractals\/orbits$/],
+      ['Nature & Geometry', /^\/fractals\/geometry$/],
+    ]],
   ] as const) {
     const section = page.getByRole('region', { name: family, exact: true });
     await expect(section.getByRole('link')).toHaveCount(cards.length);
@@ -117,11 +119,20 @@ test('groups every experiment family into sections on /experiments', async ({ pa
       const card = section.getByRole('link').filter({ has: page.getByRole('heading', { level: 3, name, exact: true }) });
       await expect(card).toHaveAttribute('href', href);
       await expect(card).toContainText('Open experiment');
+      await card.scrollIntoViewIfNeeded();
+      await expect.poll(() => card.locator('canvas').count()).toBeGreaterThan(0);
       await expectRenderedPreview(card);
     }
   }
-  await expectUpcomingCards(page.getByRole('region', { name: 'Coming next', exact: true }));
+  await expect(page.getByRole('heading', { name: 'Coming next' })).toHaveCount(0);
+  const fractals = page.getByRole('region', { name: 'Fractal Explorer', exact: true });
+  const [featured, orbits, geometry] = await Promise.all(['Mandelbrot & Julia', 'Complex Plane & Orbits', 'Nature & Geometry']
+    .map(async name => (await fractals.getByRole('link').filter({ has: page.getByRole('heading', { name, exact: true }) }).boundingBox())!));
+  expect(featured.y + featured.height).toBeLessThanOrEqual(orbits.y);
+  expect(orbits.y).toBeCloseTo(geometry.y, 0);
+  expect(featured.width).toBeCloseTo(geometry.x + geometry.width - orbits.x, 0);
 
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('#main-content').focus();
   await page.keyboard.press('Tab');
   const first = page.getByRole('link', { name: /Epicycloid/ });
@@ -133,6 +144,7 @@ for (const [legacy, id, family] of [
   ['/curves', 'curves', 'Mathematical Curves'],
   ['/rasterization', 'rasterization', 'Rasterization'],
   ['/3d', '3d', '3D Graphics'],
+  ['/fractals', 'fractals', 'Fractal Explorer'],
 ]) {
   test(`redirects ${legacy} to its section on /experiments`, async ({ page }) => {
     const response = await page.goto(legacy);
