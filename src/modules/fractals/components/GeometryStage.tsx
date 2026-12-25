@@ -6,7 +6,7 @@ import { dividerWalk, type DividerWalk, type Point, type Richardson } from '../g
 import { pascalOdd, polygonVertices, sierpinskiTriangles, type IfsRun } from '../geometry/ifs'
 import { kochSnowflake } from '../geometry/koch'
 import type { FrameSize } from '../types'
-import { drawLabel } from './canvasText'
+import { LABEL_HEIGHT, drawLabel, labelWidth } from './canvasText'
 import { PaintCanvas } from './PaintCanvas'
 
 export const COAST_COLORS = { georgia: '#ffc284', norway: '#d7bcff' } as const
@@ -120,10 +120,13 @@ export function RichardsonPlot({ series, ruler }: {
   ruler: number
 }) {
   const paint = (context: CanvasRenderingContext2D, size: FrameSize) => {
-    const left = 46
+    const left = 40
     const right = size.width - 12
     const top = 12
     const bottom = size.height - 24
+    const axisTitle = 'log L(s), km'
+    const titleBottom = top + 14
+    const titleRight = left + 4 + labelWidth(context, axisTitle)
     const xMin = Math.log(1 / 100)
     const xMax = Math.log(1 / 2)
     const values = series.flatMap(({ fit: richardson, walk }) => [walk.totalKm, ...richardson.samples.map(sample => sample.totalKm)])
@@ -181,11 +184,12 @@ export function RichardsonPlot({ series, ruler }: {
       }
       context.fillStyle = color
       context.fillRect(x(ruler) - 4, y(walk.totalKm) - 4, 8, 8)
-      // Below the top edge and, on narrow plots, right of the axis title.
-      const labelX = Math.max(left + 100, right - 150)
-      drawLabel(context, `${contour.name} D = ${richardson.dimension.toFixed(3)}`, labelX, Math.max(top + 18, y(line(4)) - 8), size, color)
+      const labelY = Math.max(top + 18, y(line(4)) - 8)
+      // A fit label level with the axis title starts after it.
+      const minX = labelY - LABEL_HEIGHT < titleBottom ? titleRight : 0
+      drawLabel(context, `${contour.name} D = ${richardson.dimension.toFixed(3)}`, right - 150, labelY, size, color, minX)
     }
-    drawLabel(context, 'log L(s), km', left + 4, top + 14, size, MUTED)
+    drawLabel(context, axisTitle, left + 4, titleBottom, size, MUTED)
   }
   return (
     <div className="fractal-canvas-box fractal-richardson">

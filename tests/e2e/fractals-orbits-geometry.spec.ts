@@ -254,41 +254,53 @@ test.describe('Nature & Geometry', () => {
     await expect(slider(page, 'Koch iteration n')).toBeEnabled()
   })
 
-  test('keeps the Norway fit label clear of the plot edge, axis title, and data points on phones', async ({ page }) => {
-    await page.addInitScript(() => {
-      const { arc, fillText } = CanvasRenderingContext2D.prototype
-      let points: number[][] = []
-      let norway: number[] = []
-      CanvasRenderingContext2D.prototype.arc = function (...args) {
-        if (args[2] === 3.5) points.push([args[0], args[1]])
-        arc.apply(this, args)
-      }
-      CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
-        if (text.startsWith('Norway D = ')) norway = [x, y, maxWidth!]
-        // The axis title is drawn last, so it closes one paint of the plot.
-        if (text === 'log L(s), km') {
-          this.canvas.dataset.layout = JSON.stringify({ norway, title: [x, y, maxWidth], points })
-          points = []
+  // Scaling the canvas font stands in for platforms whose monospace fonts are wider than this one's.
+  for (const fontScale of [1, 1.1]) {
+    test(`keeps the Norway fit label clear of the edges, axis title, and data points with ${fontScale}× wide labels`, async ({ page }) => {
+      await page.addInitScript(scale => {
+        const font = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font')!
+        Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', {
+          ...font,
+          set(value: string) {
+            font.set!.call(this, value.replace('11px', `${11 * scale}px`))
+          },
+        })
+        const { arc, fillText } = CanvasRenderingContext2D.prototype
+        let points: number[][] = []
+        let norway: number[] = []
+        CanvasRenderingContext2D.prototype.arc = function (...args) {
+          if (args[2] === 3.5) points.push([args[0], args[1]])
+          arc.apply(this, args)
         }
-        fillText.call(this, text, x, y, maxWidth)
+        CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
+          if (text.startsWith('Norway D = ')) norway = [x, y, maxWidth!]
+          // The axis title is drawn last, so it closes one paint of the plot.
+          if (text === 'log L(s), km') {
+            this.canvas.dataset.layout = JSON.stringify({ norway, title: [x, y, maxWidth], points })
+            points = []
+          }
+          fillText.call(this, text, x, y, maxWidth)
+        }
+      }, fontScale)
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 })
+        await page.goto(geometry)
+        const plot = page.getByRole('img', { name: /^Richardson log-log plot/ })
+        await expect(plot).toHaveAttribute('data-layout', /./)
+        const { norway: [x, y, textWidth], title, points } = JSON.parse((await plot.getAttribute('data-layout'))!)
+        // Label boxes pad the text by 4px on each side and are 17px tall around it.
+        const box = { left: x - 4, right: x + textWidth + 4, top: y - 9, bottom: y + 8 }
+        const titleRight = title[0] + title[2] + 4
+        expect(box.top, `${width}px: below the plot's top edge`).toBeGreaterThan(12)
+        expect(box.left, `${width}px: right of the axis title`).toBeGreaterThanOrEqual(titleRight)
+        expect(box.right, `${width}px: inside the plot`).toBeLessThanOrEqual(await plot.evaluate(element => element.clientWidth))
+        expect(points.length).toBeGreaterThan(8)
+        const covered = points.filter(([px, py]: number[]) =>
+          px + 3.5 > box.left && px - 3.5 < box.right && py + 3.5 > box.top && py - 3.5 < box.bottom)
+        expect(covered, `${width}px: data points under the label`).toEqual([])
       }
     })
-    for (const width of [390, 320]) {
-      await page.setViewportSize({ width, height: 844 })
-      await page.goto(geometry)
-      const plot = page.getByRole('img', { name: /^Richardson log-log plot/ })
-      await expect(plot).toHaveAttribute('data-layout', /./)
-      const { norway: [x, y, textWidth], title, points } = JSON.parse((await plot.getAttribute('data-layout'))!)
-      // Label boxes pad the text by 4px on each side and are 17px tall around it.
-      const box = { left: x - 4, right: x + textWidth + 4, top: y - 9, bottom: y + 8 }
-      expect(box.top, `${width}px: below the plot's top edge`).toBeGreaterThan(12)
-      expect(x, `${width}px: right of the axis title`).toBeGreaterThanOrEqual(title[0] + title[2])
-      expect(points.length).toBeGreaterThan(8)
-      const covered = points.filter(([px, py]: number[]) =>
-        px + 3.5 > box.left && px - 3.5 < box.right && py + 3.5 > box.top && py - 3.5 < box.bottom)
-      expect(covered, `${width}px: data points under the label`).toEqual([])
-    }
-  })
+  }
 
   test('compares three Sierpiński constructions and reproduces a seeded Chaos Game', async ({ page }) => {
     await page.goto(geometry)
